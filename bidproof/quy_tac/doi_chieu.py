@@ -25,6 +25,15 @@ def ket_luan_dong(yc: YeuCau, goi: GoiThau, hs: HoSo) -> KetQua:
         giay_to = next((g for g in hs.giay_to if g.ten == yc.giay_to), None)
         if giay_to is None:
             kl, ly_do = KetLuan.THIEU, "Chưa có giấy tờ trong kho"
+        elif yc.loai == "han" and giay_to.het_han:
+            con_han = giay_to.het_han >= goi.ngay_dong_thau
+            kl = KetLuan.DAT if con_han else KetLuan.THIEU
+            ly_do = (f"Hết hạn {giay_to.het_han:%d/%m/%Y}, "
+                     f"{'sau' if con_han else 'trước'} ngày đóng thầu {goi.ngay_dong_thau:%d/%m/%Y}")
+        elif yc.loai == "han":
+            kl, ly_do = KetLuan.CHUA_KIEM_DUOC, "Không đọc được ngày hết hạn"
+        elif giay_to.da_xem:
+            kl, ly_do = KetLuan.DAT, "Nhân viên đã xem và xác nhận"
         else:
             # Chưa có quy tắc cho loại này nên để người đọc kết luận.
             kl, ly_do = KetLuan.CAN_NGUOI_XEM, giay_to.ghi_chu or "Đã có giấy tờ, chưa có quy tắc tự kiểm"

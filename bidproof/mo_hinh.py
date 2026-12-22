@@ -14,9 +14,11 @@ class KetLuan(StrEnum):
 
 class GiayTo(BaseModel):
     ten: str
+    loai: str = ""
     cua_ai: str
     het_han: date | None = None
     ghi_chu: str = ""
+    da_xem: bool = False  # nhân viên đã đọc và xác nhận
 
 
 class NhanSu(BaseModel):
@@ -35,15 +37,20 @@ class ThuBaoLanh(BaseModel):
 
 class YeuCau(BaseModel):
     ma: str
-    loai: str  # "bao_lanh", "nhan_su" hoặc "khac"
+    loai: str  # "bao_lanh", "nhan_su", "han" (chỉ xét hạn giấy tờ) hoặc "khac"
+    nhom: str = ""
     noi_dung: str
     trang: int
     phong: str
+    nguoi: str = ""
     giay_to: str = ""
+    truoc_dong_thau: int = 7  # việc phải xong trước ngày đóng thầu bao nhiêu ngày
+    trang_thai: str = "Chưa làm"
 
 
 class GoiThau(BaseModel):
     ten: str
+    ma: str = ""
     ben_moi_thau: str
     ngay_dong_thau: date
     bao_lanh_so_ngay: int
@@ -72,6 +79,8 @@ class KetQua(BaseModel):
     muc: str
     ket_luan: KetLuan
     ly_do: str
+    trong_ho_so: str = ""
+    phai_la: str = ""
 
 
 def ap_dung_sua_doi(goi: GoiThau, sua_doi: SuaDoi) -> GoiThau:

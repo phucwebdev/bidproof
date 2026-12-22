@@ -1,38 +1,444 @@
 {
-  "goi": {
-    "ten": "Gói số hóa tài liệu (dữ liệu giả)",
-    "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
-    "ngay_dong_thau": "2027-01-19",
-    "bao_lanh_so_ngay": 120,
-    "bao_lanh_so_tien": 150000000,
-    "nhan_su_can": {"Trưởng nhóm": 3, "Biên mục": 2, "Quét": 2},
-    "yeu_cau": [
-      {"ma": "YC1", "loai": "bao_lanh", "noi_dung": "Bảo lãnh dự thầu đúng tên, số tiền và thời hạn", "trang": 12, "phong": "Kế toán", "giay_to": "Thư bảo lãnh"},
-      {"ma": "YC2", "loai": "nhan_su", "noi_dung": "Nhân sự chủ chốt có chứng chỉ còn hạn", "trang": 31, "phong": "Nhân sự", "giay_to": "Chứng chỉ nhân sự"},
-      {"ma": "YC3", "loai": "khac", "noi_dung": "Hợp đồng tương tự đã hoàn thành", "trang": 28, "phong": "Kinh doanh", "giay_to": "Hợp đồng số hóa 2025"},
-      {"ma": "YC4", "loai": "khac", "noi_dung": "Báo cáo tài chính năm gần nhất", "trang": 29, "phong": "Kế toán", "giay_to": "Báo cáo tài chính 2025"}
-    ]
+ "goi": {
+  "ten": "Số hóa tài liệu lưu trữ giai đoạn 2",
+  "ma": "MAU-2027-014",
+  "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+  "ngay_dong_thau": "2027-01-19",
+  "bao_lanh_so_ngay": 120,
+  "bao_lanh_so_tien": 150000000,
+  "nhan_su_can": {
+   "Quản lý dự án": 1,
+   "Trưởng nhóm": 5,
+   "Biên mục": 6,
+   "Quét": 6,
+   "Kiểm tra": 4
   },
-  "sua_doi": {"ngay_dong_thau": "2027-01-26"},
-  "giay_to": [
-    {"ten": "Thư bảo lãnh", "cua_ai": "Công ty", "het_han": "2027-05-22"},
-    {"ten": "Hợp đồng số hóa 2025", "cua_ai": "Công ty", "ghi_chu": "Chưa có biên bản nghiệm thu"},
-    {"ten": "Máy quét A3", "cua_ai": "Công ty", "ghi_chu": "Chưa rõ công suất"}
-  ],
-  "nhan_su": [
-    {"ho_ten": "Nguyễn Văn A", "so_dinh_danh": "MAU-001", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2028-04-20"},
-    {"ho_ten": "Nguyen Van A", "so_dinh_danh": "MAU-001", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2028-04-20"},
-    {"ho_ten": "Trần Thị B", "so_dinh_danh": "MAU-002", "vai_tro": ["Trưởng nhóm", "Biên mục"], "chung_chi_het_han": "2027-12-31"},
-    {"ho_ten": "Lê Văn C", "so_dinh_danh": "MAU-003", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2026-11-30"},
-    {"ho_ten": "Phạm Thị D", "so_dinh_danh": "MAU-004", "vai_tro": ["Biên mục", "Quét"], "chung_chi_het_han": "2028-01-15"},
-    {"ho_ten": "Hoàng Văn E", "so_dinh_danh": "MAU-005", "vai_tro": ["Biên mục"], "chung_chi_het_han": "2028-06-30"},
-    {"ho_ten": "Vũ Thị G", "so_dinh_danh": "MAU-006", "vai_tro": ["Quét"], "chung_chi_het_han": "2027-09-01"},
-    {"ho_ten": "Đỗ Văn H", "so_dinh_danh": null, "vai_tro": ["Quét"], "chung_chi_het_han": "2028-02-01"}
-  ],
-  "bao_lanh": {
-    "ben_thu_huong": "Trung tâm Lưu Mẫu",
-    "so_tien": 150000000,
-    "ngay_hieu_luc": null,
-    "ngay_het_han": "2027-05-22"
+  "yeu_cau": [
+   {
+    "ma": "YC-01",
+    "loai": "bao_lanh",
+    "nhom": "Bảo lãnh",
+    "noi_dung": "Bảo lãnh dự thầu đúng tên bên thụ hưởng, số tiền và thời hạn",
+    "trang": 12,
+    "phong": "Kế toán",
+    "nguoi": "Đặng Thu Hà",
+    "giay_to": "Thư bảo lãnh dự thầu",
+    "truoc_dong_thau": 11,
+    "trang_thai": "Đang chờ"
+   },
+   {
+    "ma": "YC-02",
+    "loai": "khac",
+    "nhom": "Tư cách",
+    "noi_dung": "Đăng ký doanh nghiệp có ngành nghề lưu trữ hoặc xử lý dữ liệu",
+    "trang": 22,
+    "phong": "Hành chính",
+    "nguoi": "Lý Quốc Bảo",
+    "giay_to": "Giấy đăng ký doanh nghiệp",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đã gửi"
+   },
+   {
+    "ma": "YC-03",
+    "loai": "khac",
+    "nhom": "Tư cách",
+    "noi_dung": "Cam kết không đang trong thời gian bị cấm dự thầu",
+    "trang": 23,
+    "phong": "Đấu thầu",
+    "nguoi": "Phan Minh Tú",
+    "giay_to": "Bản cam kết tư cách",
+    "truoc_dong_thau": 7,
+    "trang_thai": "Chưa làm"
+   },
+   {
+    "ma": "YC-04",
+    "loai": "khac",
+    "nhom": "Tài chính",
+    "noi_dung": "Báo cáo tài chính ba năm gần nhất",
+    "trang": 26,
+    "phong": "Kế toán",
+    "nguoi": "Đặng Thu Hà",
+    "giay_to": "Báo cáo tài chính 2023-2025",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đã gửi"
+   },
+   {
+    "ma": "YC-05",
+    "loai": "khac",
+    "nhom": "Tài chính",
+    "noi_dung": "Xác nhận hoàn thành nghĩa vụ thuế năm gần nhất",
+    "trang": 26,
+    "phong": "Kế toán",
+    "nguoi": "Đặng Thu Hà",
+    "giay_to": "Xác nhận nghĩa vụ thuế 2025",
+    "truoc_dong_thau": 10,
+    "trang_thai": "Chưa làm"
+   },
+   {
+    "ma": "YC-06",
+    "loai": "khac",
+    "nhom": "Kinh nghiệm",
+    "noi_dung": "Hợp đồng số hóa tương tự đã hoàn thành",
+    "trang": 28,
+    "phong": "Kinh doanh",
+    "nguoi": "Mai Đức Long",
+    "giay_to": "Hợp đồng số hóa 2025",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đang chờ"
+   },
+   {
+    "ma": "YC-07",
+    "loai": "khac",
+    "nhom": "Kinh nghiệm",
+    "noi_dung": "Hợp đồng chỉnh lý tài liệu đã hoàn thành",
+    "trang": 28,
+    "phong": "Kinh doanh",
+    "nguoi": "Mai Đức Long",
+    "giay_to": "Hợp đồng chỉnh lý 2024",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đã gửi"
+   },
+   {
+    "ma": "YC-08",
+    "loai": "nhan_su",
+    "nhom": "Nhân sự",
+    "noi_dung": "Đủ nhân sự chủ chốt theo vai trò, chứng chỉ còn hạn",
+    "trang": 31,
+    "phong": "Nhân sự",
+    "nguoi": "Tạ Ngọc Ánh",
+    "giay_to": "Hồ sơ nhân sự",
+    "truoc_dong_thau": 8,
+    "trang_thai": "Đang chờ"
+   },
+   {
+    "ma": "YC-09",
+    "loai": "khac",
+    "nhom": "Thiết bị",
+    "noi_dung": "Máy quét khổ A3 đạt công suất yêu cầu",
+    "trang": 35,
+    "phong": "Kỹ thuật",
+    "nguoi": "Cao Văn Sơn",
+    "giay_to": "Máy quét A3",
+    "truoc_dong_thau": 9,
+    "trang_thai": "Đang chờ"
+   },
+   {
+    "ma": "YC-10",
+    "loai": "han",
+    "nhom": "Kỹ thuật",
+    "noi_dung": "Chứng nhận an toàn thông tin còn hiệu lực đến ngày đóng thầu",
+    "trang": 38,
+    "phong": "Kỹ thuật",
+    "nguoi": "Cao Văn Sơn",
+    "giay_to": "Chứng nhận an toàn thông tin",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đã gửi"
+   },
+   {
+    "ma": "YC-11",
+    "loai": "han",
+    "nhom": "Kỹ thuật",
+    "noi_dung": "Chứng nhận quản lý chất lượng còn hiệu lực đến ngày đóng thầu",
+    "trang": 38,
+    "phong": "Kỹ thuật",
+    "nguoi": "Cao Văn Sơn",
+    "giay_to": "Chứng nhận quản lý chất lượng",
+    "truoc_dong_thau": 12,
+    "trang_thai": "Đang chờ"
+   },
+   {
+    "ma": "YC-12",
+    "loai": "khac",
+    "nhom": "Kỹ thuật",
+    "noi_dung": "Thuyết minh quy trình số hóa và phương án bảo quản tài liệu",
+    "trang": 41,
+    "phong": "Kỹ thuật",
+    "nguoi": "Cao Văn Sơn",
+    "giay_to": "Thuyết minh kỹ thuật",
+    "truoc_dong_thau": 6,
+    "trang_thai": "Chưa làm"
+   }
+  ]
+ },
+ "sua_doi": {
+  "ngay_dong_thau": "2027-01-26"
+ },
+ "giay_to": [
+  {
+   "ten": "Thư bảo lãnh dự thầu",
+   "loai": "Bảo lãnh",
+   "cua_ai": "Công ty",
+   "het_han": "2027-05-22",
+   "ghi_chu": "",
+   "da_xem": false
+  },
+  {
+   "ten": "Giấy đăng ký doanh nghiệp",
+   "loai": "Pháp lý",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "",
+   "da_xem": true
+  },
+  {
+   "ten": "Báo cáo tài chính 2023-2025",
+   "loai": "Tài chính",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "",
+   "da_xem": true
+  },
+  {
+   "ten": "Hợp đồng số hóa 2025",
+   "loai": "Hợp đồng",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "Chưa có biên bản nghiệm thu",
+   "da_xem": false
+  },
+  {
+   "ten": "Hợp đồng chỉnh lý 2024",
+   "loai": "Hợp đồng",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "",
+   "da_xem": true
+  },
+  {
+   "ten": "Máy quét A3",
+   "loai": "Thiết bị",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "Tài liệu máy không ghi công suất",
+   "da_xem": false
+  },
+  {
+   "ten": "Chứng nhận an toàn thông tin",
+   "loai": "Chứng nhận",
+   "cua_ai": "Công ty",
+   "het_han": null,
+   "ghi_chu": "Ngày hết hạn bị mờ, chưa đọc được",
+   "da_xem": false
+  },
+  {
+   "ten": "Chứng nhận quản lý chất lượng",
+   "loai": "Chứng nhận",
+   "cua_ai": "Công ty",
+   "het_han": "2027-01-22",
+   "ghi_chu": "",
+   "da_xem": false
+  },
+  {
+   "ten": "Hồ sơ nhân sự",
+   "loai": "Nhân sự",
+   "cua_ai": "Phòng Nhân sự",
+   "het_han": null,
+   "ghi_chu": "24 người trong danh sách",
+   "da_xem": false
   }
+ ],
+ "nhan_su": [
+  {
+   "ho_ten": "Nguyễn Văn An",
+   "so_dinh_danh": "MAU-001",
+   "vai_tro": [
+    "Quản lý dự án"
+   ],
+   "chung_chi_het_han": "2028-04-20"
+  },
+  {
+   "ho_ten": "Trần Thị Bình",
+   "so_dinh_danh": "MAU-002",
+   "vai_tro": [
+    "Trưởng nhóm",
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2027-12-31"
+  },
+  {
+   "ho_ten": "Lê Hoàng Cường",
+   "so_dinh_danh": "MAU-003",
+   "vai_tro": [
+    "Trưởng nhóm"
+   ],
+   "chung_chi_het_han": "2026-11-30"
+  },
+  {
+   "ho_ten": "Phạm Thu Dung",
+   "so_dinh_danh": "MAU-004",
+   "vai_tro": [
+    "Trưởng nhóm"
+   ],
+   "chung_chi_het_han": "2028-01-15"
+  },
+  {
+   "ho_ten": "Pham Thu Dung",
+   "so_dinh_danh": "MAU-004",
+   "vai_tro": [
+    "Trưởng nhóm"
+   ],
+   "chung_chi_het_han": "2028-01-15"
+  },
+  {
+   "ho_ten": "Hoàng Văn Em",
+   "so_dinh_danh": "MAU-005",
+   "vai_tro": [
+    "Trưởng nhóm",
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": "2028-06-30"
+  },
+  {
+   "ho_ten": "Vũ Thị Giang",
+   "so_dinh_danh": "MAU-006",
+   "vai_tro": [
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2027-09-01"
+  },
+  {
+   "ho_ten": "Đỗ Quang Hải",
+   "so_dinh_danh": "MAU-007",
+   "vai_tro": [
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2028-02-01"
+  },
+  {
+   "ho_ten": "Bùi Thị Hoa",
+   "so_dinh_danh": "MAU-008",
+   "vai_tro": [
+    "Biên mục",
+    "Quét"
+   ],
+   "chung_chi_het_han": "2027-08-12"
+  },
+  {
+   "ho_ten": "Ngô Đức Khánh",
+   "so_dinh_danh": "MAU-009",
+   "vai_tro": [
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2027-11-05"
+  },
+  {
+   "ho_ten": "Dương Thị Lan",
+   "so_dinh_danh": "MAU-010",
+   "vai_tro": [
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2028-05-19"
+  },
+  {
+   "ho_ten": "Trịnh Văn Minh",
+   "so_dinh_danh": "MAU-011",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2027-07-30"
+  },
+  {
+   "ho_ten": "Đinh Thị Nga",
+   "so_dinh_danh": "MAU-012",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2027-10-10"
+  },
+  {
+   "ho_ten": "Lương Văn Phú",
+   "so_dinh_danh": "MAU-013",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2028-03-03"
+  },
+  {
+   "ho_ten": "Hồ Thị Quyên",
+   "so_dinh_danh": "MAU-014",
+   "vai_tro": [
+    "Quét",
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": "2027-06-25"
+  },
+  {
+   "ho_ten": "Võ Thanh Sang",
+   "so_dinh_danh": "MAU-015",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2027-01-22"
+  },
+  {
+   "ho_ten": "Huỳnh Thị Thảo",
+   "so_dinh_danh": "MAU-016",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2028-01-08"
+  },
+  {
+   "ho_ten": "Châu Văn Toàn",
+   "so_dinh_danh": null,
+   "vai_tro": [
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": "2028-02-14"
+  },
+  {
+   "ho_ten": "Tô Thị Uyên",
+   "so_dinh_danh": "MAU-017",
+   "vai_tro": [
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": "2027-12-01"
+  },
+  {
+   "ho_ten": "Kiều Văn Việt",
+   "so_dinh_danh": "MAU-018",
+   "vai_tro": [
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": null
+  },
+  {
+   "ho_ten": "Đoàn Thị Xuân",
+   "so_dinh_danh": "MAU-019",
+   "vai_tro": [
+    "Kiểm tra"
+   ],
+   "chung_chi_het_han": "2028-07-07"
+  },
+  {
+   "ho_ten": "Lâm Văn Yên",
+   "so_dinh_danh": "MAU-020",
+   "vai_tro": [
+    "Biên mục"
+   ],
+   "chung_chi_het_han": "2027-04-18"
+  },
+  {
+   "ho_ten": "Thái Bảo Trân",
+   "so_dinh_danh": "MAU-021",
+   "vai_tro": [
+    "Trưởng nhóm"
+   ],
+   "chung_chi_het_han": "2028-08-21"
+  },
+  {
+   "ho_ten": "Từ Gia Huy",
+   "so_dinh_danh": "MAU-022",
+   "vai_tro": [
+    "Quét"
+   ],
+   "chung_chi_het_han": "2027-05-05"
+  }
+ ],
+ "bao_lanh": {
+  "ben_thu_huong": "Trung tâm Lưu Mẫu",
+  "so_tien": 150000000,
+  "ngay_hieu_luc": null,
+  "ngay_het_han": "2027-05-22"
+ }
 }

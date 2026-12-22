@@ -8,6 +8,10 @@ def _dong(so: int) -> str:
     return f"{so:,}".replace(",", ".") + " đồng"
 
 
+def _ngay(d: date) -> str:
+    return f"{d:%d/%m/%Y}"
+
+
 def han_toi_thieu(goi: GoiThau) -> date:
     # TODO: đối chiếu cách đếm ngày (có tính ngày đóng thầu hay không) với hồ sơ mời thầu thật.
     return goi.ngay_dong_thau + timedelta(days=goi.bao_lanh_so_ngay)
@@ -16,29 +20,29 @@ def han_toi_thieu(goi: GoiThau) -> date:
 def ra_bao_lanh(thu: ThuBaoLanh, goi: GoiThau) -> list[KetQua]:
     kq = []
 
-    def ghi(muc, gia_tri, dat, ly_do):
-        if gia_tri is None:
-            kq.append(KetQua(muc=muc, ket_luan=KetLuan.CHUA_KIEM_DUOC, ly_do="Không đọc được trong thư"))
+    def ghi(muc: str, trong_thu: str | None, dat: bool, phai_la: str, ly_do: str):
+        if not trong_thu:
+            ket_luan, ly_do = KetLuan.CHUA_KIEM_DUOC, "Không đọc được trong thư"
         else:
-            kq.append(KetQua(muc=muc, ket_luan=KetLuan.DAT if dat else KetLuan.THIEU, ly_do=ly_do))
+            ket_luan = KetLuan.DAT if dat else KetLuan.THIEU
+        kq.append(KetQua(muc=muc, ket_luan=ket_luan, ly_do=ly_do,
+                         trong_ho_so=trong_thu or "Không đọc được", phai_la=phai_la))
 
-    ten = thu.ben_thu_huong and " ".join(thu.ben_thu_huong.split())
-    ghi("Tên bên thụ hưởng", ten or None, ten == " ".join(goi.ben_moi_thau.split()),
-        f"Thư ghi “{ten}”, hồ sơ mời thầu ghi “{goi.ben_moi_thau}”")
+    ten, dung_ten = " ".join((thu.ben_thu_huong or "").split()), " ".join(goi.ben_moi_thau.split())
+    ghi("Tên bên thụ hưởng", ten, ten == dung_ten, dung_ten,
+        "Khớp tên bên mời thầu" if ten == dung_ten else f"Thư ghi “{ten}”, hồ sơ mời thầu ghi “{dung_ten}”")
 
-    tien = thu.so_tien
-    ghi("Số tiền", tien, tien is not None and tien >= goi.bao_lanh_so_tien,
-        f"Thư ghi {_dong(tien or 0)}, cần từ {_dong(goi.bao_lanh_so_tien)}")
+    tien, can_tien = thu.so_tien, goi.bao_lanh_so_tien
+    ghi("Số tiền", None if tien is None else _dong(tien), tien is not None and tien >= can_tien,
+        f"từ {_dong(can_tien)}", f"Thư ghi {_dong(tien or 0)}, cần từ {_dong(can_tien)}")
 
-    hl = thu.ngay_hieu_luc
-    ghi("Ngày hiệu lực", hl, hl is not None and hl <= goi.ngay_dong_thau,
-        f"Hiệu lực từ {hl:%d/%m/%Y}, đóng thầu {goi.ngay_dong_thau:%d/%m/%Y}" if hl else "")
+    hl, dong = thu.ngay_hieu_luc, goi.ngay_dong_thau
+    ghi("Ngày hiệu lực", hl and _ngay(hl), hl is not None and hl <= dong, f"không muộn hơn {_ngay(dong)}",
+        f"Hiệu lực từ {_ngay(hl)}, đóng thầu {_ngay(dong)}" if hl else "")
 
     het, can = thu.ngay_het_han, han_toi_thieu(goi)
-    if het:
-        ly_do = (f"{goi.ngay_dong_thau:%d/%m/%Y} + {goi.bao_lanh_so_ngay} ngày = {can:%d/%m/%Y}; "
-                 f"thư ghi {het:%d/%m/%Y}")
-        if het < can:
-            ly_do += f", thiếu {(can - het).days} ngày"
-    ghi("Hạn bảo lãnh", het, het is not None and het >= can, ly_do if het else "")
+    ly_do = f"{_ngay(dong)} + {goi.bao_lanh_so_ngay} ngày = {_ngay(can)}"
+    if het and het < can:
+        ly_do += f", thư thiếu {(can - het).days} ngày"
+    ghi("Hạn bảo lãnh", het and _ngay(het), het is not None and het >= can, f"từ {_ngay(can)}", ly_do)
     return kq

@@ -1,4 +1,6 @@
 """Năm trang của BidProof, hiện chạy trên một gói thầu giả."""
+from collections import Counter
+from datetime import timedelta
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -16,19 +18,33 @@ GOC = Path(__file__).parent
 app = FastAPI(title="BidProof")
 app.mount("/static", StaticFiles(directory=GOC / "static"), name="static")
 mau = Jinja2Templates(directory=GOC / "templates")
+mau.env.filters["ngay"] = lambda d: d.strftime("%d/%m/%Y") if d else ""
+mau.env.globals.update(
+    KetLuan=KetLuan,
+    lop={KetLuan.DAT: "dat", KetLuan.THIEU: "thieu", KetLuan.CAN_NGUOI_XEM: "xem", KetLuan.CHUA_KIEM_DUOC: "chua"})
 _, _, smartbot = tao_dich_vu()
 
-TRANG = [("/kho", "Kho giấy tờ"), ("/yeu-cau", "Bảng yêu cầu"), ("/nhan-su", "Xếp nhân sự"),
-         ("/viec", "Việc của tôi"), ("/ra-soat", "Rà soát")]
+CAU_HOI_MAU = ["Nhân sự cần chứng chỉ gì?", "Bảo lãnh dự thầu yêu cầu những gì?", "Có được nộp hồ sơ bản giấy không?"]
 
 
-def _nap(sua_doi: bool):
-    hs = HoSo.model_validate_json((GOC.parent / "du_lieu_mau" / "goi_mau.json").read_text(encoding="utf-8"))
-    return hs, ap_dung_sua_doi(hs.goi, hs.sua_doi) if sua_doi else hs.goi
+def nap_ho_so() -> HoSo:
+    return HoSo.model_validate_json((GOC.parent / "du_lieu_mau" / "goi_mau.json").read_text(encoding="utf-8"))
 
 
-def _hien(request: Request, ten: str, sua_doi: bool, goi, **them):
-    return mau.TemplateResponse(request, ten, {"trang": TRANG, "goi": goi, "sua_doi": sua_doi, **them})
+def _hien(request: Request, ten: str, sua_doi: bool, **them):
+    hs = nap_ho_so()
+    goi = ap_dung_sua_doi(hs.goi, hs.sua_doi) if sua_doi else hs.goi
+    goc = {yc.ma: k for yc, k in bang_yeu_cau(hs.goi, hs)}
+    bang = [{"yc": yc, "kq": k, "han": goi.ngay_dong_thau - timedelta(days=yc.truoc_dong_thau),
+             "doi": k.ket_luan != goc[yc.ma].ket_luan or k.ly_do != goc[yc.ma].ly_do}
+            for yc, k in bang_yeu_cau(goi, hs)]
+    ra_soat = ra_bao_lanh(hs.bao_lanh, goi)
+    return mau.TemplateResponse(request, ten, {
+        "hs": hs, "goi": goi, "sua_doi": sua_doi, "bang": bang,
+        "dem": Counter(d["kq"].ket_luan for d in bang),
+        "viec": [d for d in bang if d["kq"].ket_luan != KetLuan.DAT],
+        "ra_soat": ra_soat, "loi_ra_soat": sum(k.ket_luan != KetLuan.DAT for k in ra_soat),
+        "xep": xep_nhan_su(hs.nhan_su, goi.nhan_su_can, goi.ngay_dong_thau), **them})
 
 
 @app.get("/")
@@ -36,36 +52,28 @@ def goc():
     return RedirectResponse("/yeu-cau")
 
 
-@app.get("/kho")
-def kho(request: Request, sua_doi: bool = False):
-    hs, goi = _nap(sua_doi)
-    return _hien(request, "kho.html", sua_doi, goi, giay_to=hs.giay_to)
-
-
 @app.get("/yeu-cau")
-def yeu_cau(request: Request, sua_doi: bool = False, hoi: str = ""):
-    hs, goi = _nap(sua_doi)
-    return _hien(request, "yeu_cau.html", sua_doi, goi, bang=bang_yeu_cau(goi, hs), hoi=hoi,
-                 tra_loi=smartbot.hoi(hoi, goi.yeu_cau) if hoi else None)
+def yeu_cau(request: Request, sua_doi: bool = False):
+    yeu_cau_goi = nap_ho_so().goi.yeu_cau
+    hoi_dap = [(c, smartbot.hoi(c, yeu_cau_goi)) for c in CAU_HOI_MAU]
+    return _hien(request, "yeu_cau.html", sua_doi, hoi_dap=hoi_dap)
 
 
 @app.get("/nhan-su")
 def nhan_su(request: Request, sua_doi: bool = False):
-    hs, goi = _nap(sua_doi)
-    return _hien(request, "nhan_su.html", sua_doi, goi,
-                 xep=xep_nhan_su(hs.nhan_su, goi.nhan_su_can, goi.ngay_dong_thau))
+    return _hien(request, "nhan_su.html", sua_doi)
 
 
 @app.get("/viec")
 def viec(request: Request, sua_doi: bool = False):
-    hs, goi = _nap(sua_doi)
-    return _hien(request, "viec.html", sua_doi, goi,
-                 viec=[(y, k) for y, k in bang_yeu_cau(goi, hs) if k.ket_luan != KetLuan.DAT])
+    return _hien(request, "viec.html", sua_doi)
 
 
 @app.get("/ra-soat")
 def ra_soat(request: Request, sua_doi: bool = False):
-    hs, goi = _nap(sua_doi)
-    kq = ra_bao_lanh(hs.bao_lanh, goi)
-    return _hien(request, "ra_soat.html", sua_doi, goi, kq=kq,
-                 con_lai=sum(k.ket_luan != KetLuan.DAT for k in kq))
+    return _hien(request, "ra_soat.html", sua_doi)
+
+
+@app.get("/kho")
+def kho(request: Request, sua_doi: bool = False):
+    return _hien(request, "kho.html", sua_doi)

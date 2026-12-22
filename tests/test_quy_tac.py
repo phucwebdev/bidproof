@@ -2,13 +2,18 @@ from datetime import date
 
 import pytest
 
-from bidproof.main import _nap
-from bidproof.mo_hinh import KetLuan, NhanSu, ThuBaoLanh
+from bidproof.main import nap_ho_so
+from bidproof.mo_hinh import KetLuan, NhanSu, ThuBaoLanh, ap_dung_sua_doi
 from bidproof.quy_tac.bao_lanh import han_toi_thieu, ra_bao_lanh
 from bidproof.quy_tac.doi_chieu import bang_yeu_cau
 from bidproof.quy_tac.nhan_su import xep_nhan_su
 
 DONG_THAU = date(2027, 1, 26)
+
+
+def _nap(sua_doi):
+    hs = nap_ho_so()
+    return hs, ap_dung_sua_doi(hs.goi, hs.sua_doi) if sua_doi else hs.goi
 
 
 def nguoi(ma, *vai_tro, han=date(2028, 1, 1)):
@@ -64,7 +69,17 @@ def test_chung_chi_het_han_va_thieu_ngay():
     assert xep_nhan_su([chua_ro], {"Quét": 1}, DONG_THAU).ket_luan == KetLuan.CHUA_KIEM_DUOC
 
 
-def test_goi_mau_khong_co_dong_dat():
+def test_chung_nhan_het_han_khi_doi_ngay_dong_thau():
+    kq = []
+    for sua_doi in (False, True):
+        hs, goi = _nap(sua_doi)
+        kq.append({yc.giay_to: k.ket_luan for yc, k in bang_yeu_cau(goi, hs)}["Chứng nhận quản lý chất lượng"])
+    assert kq == [KetLuan.DAT, KetLuan.THIEU]
+
+
+def test_chi_xac_nhan_tay_moi_dat_khi_chua_co_quy_tac():
     hs, goi = _nap(True)
-    assert [k.ket_luan for _, k in bang_yeu_cau(goi, hs)] == [
-        KetLuan.THIEU, KetLuan.THIEU, KetLuan.CAN_NGUOI_XEM, KetLuan.THIEU]
+    da_xem = {g.ten: g.da_xem for g in hs.giay_to}
+    for yc, k in bang_yeu_cau(goi, hs):
+        if yc.loai == "khac":
+            assert (k.ket_luan == KetLuan.DAT) == da_xem.get(yc.giay_to, False)
