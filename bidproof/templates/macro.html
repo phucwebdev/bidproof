@@ -1,0 +1,11 @@
+{% macro nhan(k) %}<span class="kl {{ lop[k] }}">{{ k.value }}</span>{% endmacro %}
+{% macro hinh(ten) %}<svg class="hinh" viewBox="0 0 20 20" aria-hidden="true"><path d="{{ {
+"yeu-cau": "M3 3h14v14H3zM3 8h14M8 8v9",
+"nhan-su": "M7 3h6v6H7zM3 17v-5h14v5",
+"viec": "M3 4h3v3H3zM3 12h3v3H3zM9 5.500h8M9 13.500h8",
+"ra-soat": "M3 3h9v9H3zM12 12l5 5M5.500 7.500l1.500 1.500 3-3",
+"kho": "M3 3h14v5H3zM3 8h14v9H3zM8 12h4",
+"menu": "M3 5h14M3 10h14M3 15h14",
+"dong": "M4 4l12 12M16 4L4 16"}[ten] }}"/></svg>{% endmacro %}
+{% macro loc(cot, ten, gia_tri) %}<label class="o">{{ ten }}<select data-loc="{{ cot }}"><option value="">Tất cả</option>{% for g in gia_tri %}<option>{{ g }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro tim(goi_y) %}<label class="o tim">Tìm<input type="search" data-tim placeholder="{{ goi_y }}"></label>{% endmacro %}

@@ -8,6 +8,7 @@ __pycache__/
 # Giấy tờ thật của công ty và ảnh căn cước: không bao giờ đưa lên repo
 du_lieu_that/
 tai_len/
+demo.html
 *.pdf
 *.docx
 *.jpg

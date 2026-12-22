@@ -1,8 +1,14 @@
 {% extends "khung.html" %}
+{% from "macro.html" import nhan, loc, tim with context %}
 {% block ten %}Việc của tôi{% endblock %}
 {% block noi_dung %}
-<div class="bang"><table>
-<tr><th>Phòng</th><th>Yêu cầu còn vướng</th><th>Kết luận</th><th>Vì sao</th></tr>
-{% for y, k in viec %}<tr><td>{{ y.phong }}</td><td>{{ y.noi_dung }}</td><td><b>{{ k.ket_luan.value }}</b></td><td>{{ k.ly_do }}</td></tr>
-{% endfor %}</table></div>
+<div class="dau"><h1>Việc của tôi</h1><p>{{ viec | length }} việc sinh ra từ những yêu cầu chưa đạt. Hạn tính lùi từ ngày đóng thầu.</p></div>
+<div class="thanh">{{ tim("Việc, người phụ trách") }}{{ loc("phong", "Phòng", viec | map(attribute="yc.phong") | unique | sort) }}{{ loc("tt", "Trạng thái", ["Chưa làm", "Đang chờ", "Đã gửi"]) }}</div>
+<table class="xep">
+<thead><tr><th>Hạn</th><th>Việc</th><th>Phụ trách</th><th>Kết luận</th><th>Trạng thái</th></tr></thead>
+<tbody>{% for d in viec | sort(attribute="han") %}<tr data-phong="{{ d.yc.phong }}" data-tt="{{ d.yc.trang_thai }}"><td class="ngay">{{ d.han | ngay }}</td>
+<td><b>{{ d.yc.giay_to }}</b><span class="phu">{{ d.kq.ly_do }}</span></td><td class="gon">{{ d.yc.nguoi }}<span class="phu">{{ d.yc.phong }}</span></td><td>{{ nhan(d.kq.ket_luan) }}</td>
+<td><select data-viec="{{ d.yc.ma }}" aria-label="Trạng thái của {{ d.yc.giay_to }}">{% for t in ["Chưa làm", "Đang chờ", "Đã gửi"] %}<option{% if t == d.yc.trang_thai %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></td></tr>
+{% endfor %}</tbody></table>
+<p class="trong" hidden>Không có việc nào khớp bộ lọc.</p>
 {% endblock %}
