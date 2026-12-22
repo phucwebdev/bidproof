@@ -1,0 +1,12 @@
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #222; background: #fff; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 12px 20px; border-bottom: 1px solid #bbb; }
+nav a[aria-current] { color: #222; font-weight: 600; text-decoration: none; }
+main { max-width: 1000px; margin: 0 auto; padding: 8px 20px 40px; }
+h1 { font-size: 24px; margin: 8px 0 16px; }
+.bang { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 10px; border: 1px solid #ccc; text-align: left; vertical-align: top; }
+th { background: #f2f2f2; }
+form { margin-top: 24px; }
+label { display: block; }
+input, button { font: inherit; padding: 6px 10px; max-width: 100%; }

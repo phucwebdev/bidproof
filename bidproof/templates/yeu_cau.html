@@ -1,0 +1,14 @@
+{% extends "khung.html" %}
+{% block ten %}Bảng yêu cầu{% endblock %}
+{% block noi_dung %}
+<div class="bang"><table>
+<tr><th>Yêu cầu</th><th>Trang</th><th>Giấy tờ</th><th>Kết luận</th><th>Vì sao</th></tr>
+{% for y, k in bang %}<tr><td>{{ y.noi_dung }}</td><td>{{ y.trang }}</td><td>{{ y.giay_to }}</td><td><b>{{ k.ket_luan.value }}</b></td><td>{{ k.ly_do }}</td></tr>
+{% endfor %}</table></div>
+<form>
+{% if sua_doi %}<input type="hidden" name="sua_doi" value="true">{% endif %}
+<label for="hoi">Hỏi về gói thầu (bản mẫu, chưa nối SmartBot)</label>
+<input id="hoi" name="hoi" value="{{ hoi }}"> <button>Hỏi</button>
+</form>
+{% if tra_loi %}<p>{{ tra_loi.noi_dung }}{% if tra_loi.trang %} (trang {{ tra_loi.trang | join(", ") }}){% endif %}</p>{% endif %}
+{% endblock %}

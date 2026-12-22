@@ -1,0 +1,10 @@
+{% extends "khung.html" %}
+{% block ten %}Xếp nhân sự{% endblock %}
+{% block noi_dung %}
+<p>Kết luận: <b>{{ xep.ket_luan.value }}</b></p>
+<div class="bang"><table>
+<tr><th>Vai trò</th><th>Cần</th><th>Còn thiếu</th><th>Người được xếp</th></tr>
+{% for d in xep.dong %}<tr><td>{{ d.vai_tro }}</td><td>{{ d.can }}</td><td>{{ d.thieu }}</td><td>{{ d.nguoi | join(", ") }}</td></tr>
+{% endfor %}</table></div>
+{% if xep.ghi_chu %}<ul>{% for g in xep.ghi_chu %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}
+{% endblock %}

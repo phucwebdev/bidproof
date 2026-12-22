@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block ten %}{% endblock %} - BidProof</title>
+<link rel="stylesheet" href="/static/kieu.css">
+</head>
+<body>
+{% set q = "?sua_doi=true" if sua_doi else "" %}
+<nav><strong>BidProof</strong>
+{% for url, ten in trang %}<a href="{{ url }}{{ q }}"{% if request.url.path == url %} aria-current="page"{% endif %}>{{ ten }}</a>
+{% endfor %}</nav>
+<main>
+<p class="goi">{{ goi.ten }}, đóng thầu {{ goi.ngay_dong_thau.strftime("%d/%m/%Y") }}.
+{% if sua_doi %}Đã áp dụng văn bản sửa đổi. <a href="{{ request.url.path }}">Xem bản gốc</a>
+{% else %}<a href="{{ request.url.path }}?sua_doi=true">Áp dụng văn bản sửa đổi</a>{% endif %}</p>
+<h1>{{ self.ten() }}</h1>
+{% block noi_dung %}{% endblock %}
+</main>
+</body>
+</html>

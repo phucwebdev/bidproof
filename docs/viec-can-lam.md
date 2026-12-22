@@ -1,0 +1,27 @@
+# Việc cần làm
+
+Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay bằng tên người.
+
+## Trước khi viết thêm mã
+
+- [ ] Hỏi Ban tổ chức: đội Track 1 có được viết mã trước 30/12 không, có được dùng mã viết sẵn không
+- [ ] Hỏi SmartReader có những mẫu giấy tờ nào, có cho tự đặt trường không, hạn mức bao nhiêu trang
+- [ ] Hỏi SmartBot có trả nguồn trích dẫn không, eKYC có dùng riêng phần đọc giấy tờ được không
+- [ ] Đối chiếu cách đếm ngày bảo lãnh và mốc tính hạn chứng chỉ với hồ sơ mời thầu thật
+
+## Bản thử (MVP)
+
+| Ngày | Việc | Chỗ sửa | Phụ trách |
+|---|---|---|---|
+| 30/12 | Nối SmartReader, SmartBot | `bidproof/vnpt/` | AI |
+| 30/12 | Tải hồ sơ mời thầu lên, tách yêu cầu kèm số trang | `bidproof/main.py`, mô-đun mới | AI, Backend |
+| 30/12 | Đọc văn bản sửa đổi thành `SuaDoi` | mô-đun mới | AI |
+| 31/12 | Lưu dữ liệu vào SQLite thay cho tệp JSON mẫu | `bidproof/main.py` | Backend |
+| 31/12 | Tải và sửa giấy tờ trong kho | trang Kho giấy tờ | Backend, Giao diện |
+| 31/12 | Nối eKYC, có ô nhập tay số định danh | `bidproof/vnpt/`, trang Xếp nhân sự | AI |
+| 01/01 | Hạn và trạng thái cho từng việc | trang Việc của tôi | Backend, Giao diện |
+| 01/01 | Trang tóm tắt cho giám đốc | trang Rà soát | Giao diện |
+| 02/01 | Người ngoài dùng thử, sửa lỗi, tài liệu Việt và Anh | | Cả đội |
+
+Phải giữ: bảng yêu cầu có văn bản sửa đổi, đối chiếu giấy tờ, xếp nhân sự, rà bảo lãnh.
+Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu cầu bất thường, SmartVoice, eKYC, trang cho giám đốc.

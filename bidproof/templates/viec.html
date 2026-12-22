@@ -1,0 +1,8 @@
+{% extends "khung.html" %}
+{% block ten %}Việc của tôi{% endblock %}
+{% block noi_dung %}
+<div class="bang"><table>
+<tr><th>Phòng</th><th>Yêu cầu còn vướng</th><th>Kết luận</th><th>Vì sao</th></tr>
+{% for y, k in viec %}<tr><td>{{ y.phong }}</td><td>{{ y.noi_dung }}</td><td><b>{{ k.ket_luan.value }}</b></td><td>{{ k.ly_do }}</td></tr>
+{% endfor %}</table></div>
+{% endblock %}

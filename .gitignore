@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+.pytest_cache/
+*.db
+# Giấy tờ thật của công ty và ảnh căn cước: không bao giờ đưa lên repo
+du_lieu_that/
+tai_len/
+*.pdf
+*.docx
+*.jpg
+*.jpeg
+*.png
