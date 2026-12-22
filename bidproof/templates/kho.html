@@ -1,0 +1,8 @@
+{% extends "khung.html" %}
+{% block ten %}Kho giấy tờ{% endblock %}
+{% block noi_dung %}
+<div class="bang"><table>
+<tr><th>Giấy tờ</th><th>Của ai</th><th>Hết hạn</th><th>Ghi chú</th></tr>
+{% for g in giay_to %}<tr><td>{{ g.ten }}</td><td>{{ g.cua_ai }}</td><td>{{ g.het_han.strftime("%d/%m/%Y") if g.het_han else "" }}</td><td>{{ g.ghi_chu }}</td></tr>
+{% endfor %}</table></div>
+{% endblock %}

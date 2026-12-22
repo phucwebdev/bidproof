@@ -1,0 +1,38 @@
+{
+  "goi": {
+    "ten": "Gói số hóa tài liệu (dữ liệu giả)",
+    "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+    "ngay_dong_thau": "2027-01-19",
+    "bao_lanh_so_ngay": 120,
+    "bao_lanh_so_tien": 150000000,
+    "nhan_su_can": {"Trưởng nhóm": 3, "Biên mục": 2, "Quét": 2},
+    "yeu_cau": [
+      {"ma": "YC1", "loai": "bao_lanh", "noi_dung": "Bảo lãnh dự thầu đúng tên, số tiền và thời hạn", "trang": 12, "phong": "Kế toán", "giay_to": "Thư bảo lãnh"},
+      {"ma": "YC2", "loai": "nhan_su", "noi_dung": "Nhân sự chủ chốt có chứng chỉ còn hạn", "trang": 31, "phong": "Nhân sự", "giay_to": "Chứng chỉ nhân sự"},
+      {"ma": "YC3", "loai": "khac", "noi_dung": "Hợp đồng tương tự đã hoàn thành", "trang": 28, "phong": "Kinh doanh", "giay_to": "Hợp đồng số hóa 2025"},
+      {"ma": "YC4", "loai": "khac", "noi_dung": "Báo cáo tài chính năm gần nhất", "trang": 29, "phong": "Kế toán", "giay_to": "Báo cáo tài chính 2025"}
+    ]
+  },
+  "sua_doi": {"ngay_dong_thau": "2027-01-26"},
+  "giay_to": [
+    {"ten": "Thư bảo lãnh", "cua_ai": "Công ty", "het_han": "2027-05-22"},
+    {"ten": "Hợp đồng số hóa 2025", "cua_ai": "Công ty", "ghi_chu": "Chưa có biên bản nghiệm thu"},
+    {"ten": "Máy quét A3", "cua_ai": "Công ty", "ghi_chu": "Chưa rõ công suất"}
+  ],
+  "nhan_su": [
+    {"ho_ten": "Nguyễn Văn A", "so_dinh_danh": "MAU-001", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2028-04-20"},
+    {"ho_ten": "Nguyen Van A", "so_dinh_danh": "MAU-001", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2028-04-20"},
+    {"ho_ten": "Trần Thị B", "so_dinh_danh": "MAU-002", "vai_tro": ["Trưởng nhóm", "Biên mục"], "chung_chi_het_han": "2027-12-31"},
+    {"ho_ten": "Lê Văn C", "so_dinh_danh": "MAU-003", "vai_tro": ["Trưởng nhóm"], "chung_chi_het_han": "2026-11-30"},
+    {"ho_ten": "Phạm Thị D", "so_dinh_danh": "MAU-004", "vai_tro": ["Biên mục", "Quét"], "chung_chi_het_han": "2028-01-15"},
+    {"ho_ten": "Hoàng Văn E", "so_dinh_danh": "MAU-005", "vai_tro": ["Biên mục"], "chung_chi_het_han": "2028-06-30"},
+    {"ho_ten": "Vũ Thị G", "so_dinh_danh": "MAU-006", "vai_tro": ["Quét"], "chung_chi_het_han": "2027-09-01"},
+    {"ho_ten": "Đỗ Văn H", "so_dinh_danh": null, "vai_tro": ["Quét"], "chung_chi_het_han": "2028-02-01"}
+  ],
+  "bao_lanh": {
+    "ben_thu_huong": "Trung tâm Lưu Mẫu",
+    "so_tien": 150000000,
+    "ngay_hieu_luc": null,
+    "ngay_het_han": "2027-05-22"
+  }
+}

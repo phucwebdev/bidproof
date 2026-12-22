@@ -1,0 +1,9 @@
+{% extends "khung.html" %}
+{% block ten %}Rà soát{% endblock %}
+{% block noi_dung %}
+<p>{% if con_lai %}Thư bảo lãnh còn {{ con_lai }} chỗ phải xem. Chưa nên trình.{% else %}Thư bảo lãnh không còn chỗ sai.{% endif %}</p>
+<div class="bang"><table>
+<tr><th>Mục</th><th>Kết luận</th><th>Vì sao</th></tr>
+{% for k in kq %}<tr><td>{{ k.muc }}</td><td><b>{{ k.ket_luan.value }}</b></td><td>{{ k.ly_do }}</td></tr>
+{% endfor %}</table></div>
+{% endblock %}
