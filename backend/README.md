@@ -8,6 +8,8 @@ cargo test                         # kiểm thử; Postgres chỉ chạy khi có
 cargo run -- nap-mau               # tạo bảng và nạp gói mẫu vào DATABASE_URL
 cargo run -- migrate               # chỉ chạy migration
 cargo run -- xuat-demo demo.html   # gộp giao diện Jinja thành một tệp, dùng dữ liệu mẫu
+cargo run -- thu-thap              # thu tin đấu thầu một lượt rồi thoát (cron, CronJob)
+cargo run -- tach-lai              # tách lại loại, tỉnh, giá trị, nhà thầu cho mọi tin đã lưu
 ```
 
 Kiểm thử Postgres xóa sạch các bảng của database trong `TEST_DATABASE_URL`, nên chỉ trỏ vào database dùng riêng để thử, không trỏ vào Supabase.
@@ -23,6 +25,8 @@ Kiểm thử Postgres xóa sạch các bảng của database trong `TEST_DATABAS
 | `BIDPROOF_NAP_MAU` | 0 | `1` thì nạp gói mẫu nếu chưa có |
 | `HOST`, `PORT` | 127.0.0.1, 8000 | Địa chỉ nghe |
 | `BIDPROOF_VNPT` | `mau` | Dịch vụ VNPT; hiện chỉ có bản mẫu |
+| `BIDPROOF_THU_THAP` | 1 | `0` thì máy chủ không tự thu tin đấu thầu (vẫn đẩy sự kiện SSE khi nơi khác thu) |
+| `BIDPROOF_THU_GIAY` | 300 | Chu kỳ thu mỗi nguồn, tối thiểu 60; feed khai `<ttl>` dài hơn thì theo `<ttl>` |
 
 ## Mã nguồn
 
@@ -36,6 +40,7 @@ src/
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
   xuat_demo.rs   gộp mọi trang Jinja thành một tệp
+  thu_thap/      thu tin đấu thầu: nguồn, đọc RSS, tách thông tin, lưu Postgres, API và SSE
 templates/, static/   giao diện Jinja cũ, nhúng vào binary lúc biên dịch
 migrations/       lược đồ Postgres
 du_lieu_mau/      gói thầu dùng để chạy thử
@@ -44,6 +49,69 @@ tests/
 ```
 
 JSON của `/api/du-lieu` giữ đúng dạng của bản FastAPI trước đây, kiểu nằm ở `frontend/src/lib/types.ts`. Đổi tên hay bỏ trường nào thì sửa cả hai nơi.
+
+## Thu thập tin thầu
+
+Máy chủ tự đọc RSS công khai của Báo Đấu thầu (cơ quan của Bộ Tài chính; robots.txt cho phép, feed khai `<ttl>5</ttl>`): [Đấu thầu](https://baodauthau.vn/rss/dau-thau-2.rss), [Hồ sơ nhà thầu](https://baodauthau.vn/rss/ho-so-nha-thau-57.rss), [Đấu giá](https://baodauthau.vn/rss/dau-gia-16.rss), [Dự án đầu tư](https://baodauthau.vn/rss/dau-tu-3.rss). Không dùng muasamcong.mof.gov.vn vì API tìm kiếm của trang đó đòi token reCAPTCHA mỗi lần gọi.
+
+- Chỉ chạy khi có `DATABASE_URL`. `BIDPROOF_THU_THAP` khác `0` thì lúc khởi động mỗi feed có một vòng riêng: lượt đầu chạy ngay, các feed lệch nhau 7 giây, sau đó mỗi `BIDPROOF_THU_GIAY` giây cộng lệch ngẫu nhiên tới 15 giây. Gửi `If-None-Match` theo ETag lần trước. Lỗi tải thì chờ 1, 2, 4... phút, tối đa 1 giờ. User-Agent: `BidProofBot/0.1 (+thu thap tin dau thau cong khai)`, timeout 20 giây, feed quá 5 MB thì bỏ.
+- Nhiều pod cùng thu không sao: `link` là khóa duy nhất, ghi bằng `on conflict (link) do nothing`. Muốn chỉ một nơi thu thì đặt `BIDPROOF_THU_THAP=0` cho Deployment và chạy `bidproof thu-thap` bằng CronJob; lệnh trả mã lỗi khi mọi nguồn đều lỗi.
+- Mỗi lượt của mỗi feed ghi một dòng `lan_thu` (kể cả lỗi, ghi ở cột `loi`); dòng cũ hơn 30 ngày tự xóa.
+- Trigger Postgres gọi `pg_notify('tin_thau_moi', id)` và `pg_notify('lan_thu_moi', id)`. Mỗi máy chủ LISTEN hai kênh này bằng một kết nối riêng rồi phát qua SSE, nên mọi pod đều đẩy tin mới, kể cả tin do CronJob thu. Pooler kiểu transaction (cổng 6543) không giữ LISTEN; dùng Session pooler như đã dặn ở `DATABASE_URL`.
+
+`loai`, `tinh`, `gia_tri_dong`, `nha_thau` do `thu_thap/tach.rs` đọc từ tiêu đề và tóm tắt bằng quy tắc, chưa ai xác nhận, nên mỗi tin có `"tach_tu_dong": true`. Không chắc thì để `null` (loại thì `khac`): ví dụ tiêu đề nêu hai tỉnh, "đường Hồ Chí Minh", tên phường trùng tên tỉnh, "Liên danh 3 thành viên" (không phải tên). Tỉnh trả về theo 34 tỉnh, thành sau sắp xếp 2025, tên tỉnh cũ đứng sau chữ "tỉnh" được quy về tỉnh mới; TP. Hồ Chí Minh ghi `TP.HCM`. "hơn 12 tỷ", "gần 300 tỷ" lấy đúng con số nêu. Đổi quy tắc thì tăng `PHIEN_BAN` trong `tach.rs` rồi chạy `bidproof tach-lai`.
+
+### API
+
+Không có `DATABASE_URL` thì các API dưới vẫn trả 200 với dữ liệu rỗng và `"co_csdl": false`. Tham số sai trả 422 `{ "loi": "..." }`.
+
+`GET /api/tin-thau?q=&loai=&tinh=&tu=YYYY-MM-DD&den=YYYY-MM-DD&trang=1&so=30`
+
+- `q`: tìm không phân biệt hoa thường trong tiêu đề, tóm tắt, nhà thầu (tối đa 200 ký tự). `loai`: `trung_thau`, `moi_thau`, `chi_dinh`, `dau_gia`, `khac`. `tinh`: đúng tên như trong `theo_tinh`, ví dụ `Hà Nội`, `TP.HCM`. `tu`, `den`: ngày đăng theo giờ Việt Nam, tính cả hai đầu. `so` tối đa 100.
+- Sắp theo `dang_luc` mới nhất trước.
+
+```json
+{
+  "tong": 204, "trang": 1, "so": 30, "co_csdl": true,
+  "muc": [{
+    "id": 12, "nguon": "baodauthau.vn", "chuyen_muc": "Đấu thầu",
+    "tieu_de": "Đầu tư Kinh doanh Điện lực TP.HCM trúng gói thầu cải tạo lưới điện trung thế 26,546 tỷ đồng",
+    "tom_tat": "Công ty CP Đầu tư Kinh doanh Điện lực Thành phố Hồ Chí Minh vừa được ...",
+    "link": "https://baodauthau.vn/...-post216415.html",
+    "anh": "https://cdn.baodauthau.vn/images/.../bai-2.jpg.avif",
+    "dang_luc": "2026-12-23T09:33:43Z", "thu_luc": "2026-12-23T13:40:02.512Z",
+    "loai": "trung_thau", "tinh": "TP.HCM", "gia_tri_dong": 26546000000,
+    "nha_thau": "Đầu tư Kinh doanh Điện lực TP.HCM", "tach_tu_dong": true
+  }]
+}
+```
+
+`anh`, `tinh`, `gia_tri_dong`, `nha_thau` có thể `null`. Thời điểm là RFC 3339 theo UTC.
+
+`GET /api/tin-thau/thong-ke`
+
+```json
+{
+  "tong": 204, "hom_nay": 31,
+  "theo_loai": [{ "loai": "trung_thau", "so": 74 }],
+  "theo_tinh": [{ "tinh": "Hà Nội", "so": 30, "tong_gia_tri": 2650000000000 }],
+  "theo_ngay": [{ "ngay": "2026-12-10", "so": 0 }],
+  "lan_thu_cuoi": { "nguon": "baodauthau/dau-tu", "bat_dau": "...", "ket_thuc": "...", "so_doc": 50, "so_moi": 0, "loi": null },
+  "dang_thu": false, "chu_ky_giay": 300, "co_csdl": true, "tu_thu": true
+}
+```
+
+- `theo_loai` sắp theo số tin giảm dần. `theo_tinh` là 15 tỉnh nhiều tin nhất; `tong_gia_tri` (đồng) chỉ cộng giá trị tách được của tin trúng thầu, chỉ định, mời thầu.
+- `theo_ngay` luôn đủ 14 ngày (giờ Việt Nam), cũ trước, hôm nay cuối, ngày không có tin thì `so: 0`.
+- `lan_thu_cuoi` là lượt gần nhất của bất kỳ nguồn nào, `null` nếu chưa thu lần nào. `hom_nay` đếm theo ngày đăng.
+- `dang_thu`: máy chủ trả lời đang tải một feed. `tu_thu`: máy chủ này có chạy vòng thu định kỳ.
+
+`GET /api/tin-thau/su-kien` (Server-Sent Events, không nén, keep-alive mỗi 15 giây bằng dòng chú thích `: song`)
+
+- `event: tin`, `id: <id>`, `data:` một tin như trong `muc` ở trên.
+- `event: lan_thu`, `data:` như `lan_thu_cuoi`, gửi sau mỗi lượt của mỗi feed.
+- `event: tre`, `data:` số sự kiện bị lỡ vì trình duyệt đọc chậm; nhận thì tải lại `/api/tin-thau`.
+- Kết nối lại sau 5 giây (`retry`). Sự kiện xảy ra lúc mất kết nối không được gửi bù, nên sau khi nối lại nên tải lại danh sách.
 
 ## Hiệu năng
 

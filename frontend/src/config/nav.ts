@@ -7,6 +7,7 @@ import {
   LayoutDashboardIcon,
   ListChecksIcon,
   ListTodoIcon,
+  RadioTowerIcon,
   ReceiptTextIcon,
   ShieldCheckIcon,
   TriangleAlertIcon,
@@ -39,6 +40,7 @@ export const NAV: { label?: string; items: NavItem[] }[] = [
     label: "Tìm hiểu gói thầu",
     items: [
       { href: "/thi-truong", title: "Thị trường", icon: ChartColumnIcon },
+      { href: "/tin-thau", title: "Tin thầu toàn quốc", icon: RadioTowerIcon },
       { href: "/ben-moi-thau", title: "Bên mời thầu", icon: BuildingIcon },
       { href: "/du-tru", title: "Dự trù chi phí", icon: CalculatorIcon },
       { href: "/bao-gia", title: "Báo giá đối tác", icon: ReceiptTextIcon },

@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { TEN_TRANG } from "@/config/nav"
-import { useSessionState } from "@/hooks/use-session-state"
+import { luuTrangThai } from "@/lib/actions"
 import type { NghiVan } from "@/lib/types"
 
 const TRANG_THAI = ["Chưa hỏi", "Đã hỏi", "Đã rõ"] as const
@@ -32,8 +32,27 @@ async function chep(n: NghiVan) {
   }
 }
 
-export function VerifyList({ items }: { items: NghiVan[] }) {
-  const [tt, setTt] = useSessionState<Record<string, string>>("xac-minh", {})
+export function VerifyList({
+  items,
+  maGoi,
+  daLuu,
+}: {
+  items: NghiVan[]
+  maGoi: string
+  /** Khóa nghi vấn -> trạng thái đã lưu ở backend. */
+  daLuu: Record<string, string>
+}) {
+  const [tt, datLacQuan] = React.useOptimistic(daLuu, (p: Record<string, string>, [k, v]: [string, string]) => ({
+    ...p,
+    [k]: v,
+  }))
+  const [, startTransition] = React.useTransition()
+  const doi = (n: NghiVan, v: string) =>
+    startTransition(async () => {
+      datLacQuan([khoa(n), v])
+      const { loi } = await luuTrangThai(maGoi, khoa(n), v)
+      if (loi) toast.error("Chưa lưu được trạng thái", { description: loi })
+    })
   const [q, setQ] = React.useState("")
   const [muc, setMuc] = React.useState("tat-ca")
   const [trangThai, setTrangThai] = React.useState("")
@@ -94,7 +113,7 @@ export function VerifyList({ items }: { items: NghiVan[] }) {
                     <h3 className="text-[15px] leading-snug font-medium text-pretty">{n.van_de}</h3>
                     <p className="text-sm text-pretty text-muted-foreground">{n.can_cu}</p>
                   </div>
-                  <Select value={ttCua(n)} onValueChange={(v) => setTt((p) => ({ ...p, [khoa(n)]: v }))}>
+                  <Select value={ttCua(n)} onValueChange={(v) => doi(n, v)}>
                     <SelectTrigger size="sm" aria-label={`Trạng thái: ${n.van_de}`} className="w-32 shrink-0">
                       <SelectValue />
                     </SelectTrigger>

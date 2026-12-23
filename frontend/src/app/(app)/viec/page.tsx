@@ -13,9 +13,9 @@ export default async function ViecPage() {
     <>
       <PageHeader
         title="Việc của tôi"
-        description="Việc cần làm cho các yêu cầu chưa đạt, xếp theo hạn tính lùi từ ngày đóng thầu; trạng thái lưu trong phiên trình duyệt này."
+        description="Việc cần làm cho các yêu cầu chưa đạt, xếp theo hạn tính lùi từ ngày đóng thầu; trạng thái lưu chung cho cả đội."
       />
-      <TaskBoard rows={viec} />
+      <TaskBoard rows={viec} maGoi={d.goi.ma} />
     </>
   )
 }

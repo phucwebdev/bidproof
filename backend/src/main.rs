@@ -1,10 +1,12 @@
 //! Chạy máy chủ: `bidproof`. Nạp gói mẫu vào Postgres: `bidproof nap-mau`.
 //! Xuất bản demo một tệp: `bidproof xuat-demo demo.html`.
+//! Thu tin đấu thầu một lượt rồi thoát: `bidproof thu-thap`.
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::Context;
 use bidproof::kho::{self, Kho};
+use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
 use tracing_subscriber::EnvFilter;
@@ -32,6 +34,18 @@ async fn tao_kho(chay_migration: bool) -> anyhow::Result<Kho> {
         pool,
         Duration::from_secs(bien_so("BIDPROOF_CACHE_GIAY", 30)?),
     ))
+}
+
+/// Chu kỳ thu (`BIDPROOF_THU_GIAY`), tối thiểu 60 giây.
+fn chu_ky_thu() -> anyhow::Result<Duration> {
+    let giay = bien_so("BIDPROOF_THU_GIAY", thu_thap::CHU_KY_MAC_DINH)?;
+    if giay < thu_thap::CHU_KY_TOI_THIEU {
+        tracing::warn!(
+            "BIDPROOF_THU_GIAY={giay} nhỏ quá, dùng {} giây",
+            thu_thap::CHU_KY_TOI_THIEU
+        );
+    }
+    Ok(Duration::from_secs(giay.max(thu_thap::CHU_KY_TOI_THIEU)))
 }
 
 async fn tat() {
@@ -114,9 +128,36 @@ async fn main() -> anyhow::Result<()> {
             println!("Đã ghi {duong}");
         }
         Some("kiem-tra-song") => kiem_tra_song(bien_so("PORT", 8000u16)?).await?,
+        Some("thu-thap") => {
+            let kho = tao_kho(bien("BIDPROOF_MIGRATE").as_deref() != Some("0")).await?;
+            let pool = kho.pool().context("thu-thap cần DATABASE_URL")?;
+            let mut loi = 0;
+            for l in thu_thap::thu_mot_luot(pool).await? {
+                match &l.loi {
+                    Some(e) => {
+                        loi += 1;
+                        println!("{}: lỗi: {e}", l.nguon);
+                    }
+                    None => println!("{}: đọc {}, mới {}", l.nguon, l.so_doc, l.so_moi),
+                }
+            }
+            // Mọi nguồn đều lỗi thì trả mã lỗi để cron/CronJob báo.
+            anyhow::ensure!(
+                loi < thu_thap::nguon::NGUON_MAC_DINH.len(),
+                "không thu được nguồn nào"
+            );
+        }
+        Some("tach-lai") => {
+            let kho = tao_kho(true).await?;
+            let pool = kho.pool().context("tach-lai cần DATABASE_URL")?;
+            println!(
+                "Đã tách lại, {} tin thay đổi",
+                thu_thap::luu::tach_lai(pool).await?
+            );
+        }
         Some(khac) => {
             anyhow::bail!(
-                "không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>, kiem-tra-song"
+                "không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>, kiem-tra-song, thu-thap, tach-lai"
             )
         }
         None => {
@@ -136,8 +177,23 @@ async fn main() -> anyhow::Result<()> {
             let nghe = tokio::net::TcpListener::bind(&dia_chi)
                 .await
                 .with_context(|| format!("không mở được {dia_chi}"))?;
+            let tt = Arc::new(TrungTam::moi(chu_ky_thu()?));
+            match kho.pool() {
+                Some(pool) => {
+                    thu_thap::nghe_postgres(pool.clone(), tt.clone());
+                    if bien("BIDPROOF_THU_THAP").as_deref() != Some("0") {
+                        thu_thap::chay_nen(pool.clone(), tt.clone())?;
+                        tracing::info!("tự thu tin đấu thầu mỗi {} giây", tt.chu_ky.as_secs());
+                    } else {
+                        tracing::info!("BIDPROOF_THU_THAP=0: không tự thu, chỉ đẩy sự kiện");
+                    }
+                }
+                None => tracing::info!("không có DATABASE_URL: không thu tin đấu thầu"),
+            }
+            let mut st = AppState::moi(kho, dich_vu);
+            st.thu_thap = tt;
             tracing::info!("BidProof chạy ở http://{dia_chi}");
-            axum::serve(nghe, app(Arc::new(AppState::moi(kho, dich_vu))))
+            axum::serve(nghe, app(Arc::new(st)))
                 .with_graceful_shutdown(tat())
                 .await?;
         }

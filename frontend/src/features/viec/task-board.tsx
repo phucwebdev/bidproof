@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "sonner"
 
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -11,7 +12,7 @@ import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { useSessionState } from "@/hooks/use-session-state"
+import { luuTrangThai } from "@/lib/actions"
 import { conNgay, ngay } from "@/lib/format"
 import type { DongYeuCau } from "@/lib/types"
 import { cn } from "@/lib/utils"
@@ -24,8 +25,19 @@ function ConLai({ con, className }: { con: number; className?: string }) {
   return <span className={cn("so block text-xs", mau, className)}>{con < 0 ? "Quá hạn" : `còn ${con} ngày`}</span>
 }
 
-export function TaskBoard({ rows }: { rows: DongYeuCau[] }) {
-  const [tt, setTt] = useSessionState<Record<string, string>>("viec", {})
+export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }) {
+  // Trạng thái đã lưu nằm ở yc.trang_thai (backend ghép theo mã yêu cầu); khi đang lưu thì hiện lạc quan.
+  const [tt, datLacQuan] = React.useOptimistic(
+    React.useMemo(() => Object.fromEntries(rows.map((r) => [r.yc.ma, r.yc.trang_thai])), [rows]),
+    (p: Record<string, string>, [k, v]: [string, string]) => ({ ...p, [k]: v }),
+  )
+  const [, startTransition] = React.useTransition()
+  const doi = (r: DongYeuCau, v: string) =>
+    startTransition(async () => {
+      datLacQuan([r.yc.ma, v])
+      const { loi } = await luuTrangThai(maGoi, r.yc.ma, v)
+      if (loi) toast.error("Chưa lưu được trạng thái", { description: loi })
+    })
   const [q, setQ] = React.useState("")
   const [phong, setPhong] = React.useState("")
   const [tab, setTab] = React.useState("tat-ca")
@@ -133,7 +145,7 @@ export function TaskBoard({ rows }: { rows: DongYeuCau[] }) {
                       <StatusBadge value={r.kq.ket_luan} />
                     </TableCell>
                     <TableCell className="pr-4 align-top">
-                      <Select value={trangThai(r)} onValueChange={(v) => setTt((p) => ({ ...p, [r.yc.ma]: v }))}>
+                      <Select value={trangThai(r)} onValueChange={(v) => doi(r, v)}>
                         <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
                           <SelectValue />
                         </SelectTrigger>

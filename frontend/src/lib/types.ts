@@ -153,6 +153,8 @@ export interface DuLieu {
   cua_ben: GoiTuongTu[]
   nha_thau_ben: { ten: string; so_goi: number; tien: number }[]
   nghi_van: NghiVan[]
+  /** Trạng thái người dùng đã lưu, theo khóa. */
+  trang_thai: Record<string, string>
 }
 
 export interface HoiDap {

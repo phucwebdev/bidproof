@@ -21,6 +21,7 @@ use crate::dinh_dang;
 use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, nap_cong_khai};
 use crate::mo_hinh::{GiayTo, HoSo, KetLuan};
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
+use crate::thu_thap::{self, TrungTam};
 use crate::tinh_toan::{TinhToan, tinh};
 use crate::vnpt::{DichVu, TraLoi};
 
@@ -70,6 +71,8 @@ pub struct AppState {
     pub kho: Kho,
     pub ck: CongKhai,
     pub dich_vu: DichVu,
+    /// Thu tin đấu thầu: kênh sự kiện SSE và trạng thái lượt thu.
+    pub thu_thap: Arc<TrungTam>,
     mau: Environment<'static>,
 }
 
@@ -147,6 +150,7 @@ impl AppState {
             kho,
             ck: nap_cong_khai(),
             dich_vu,
+            thu_thap: Arc::new(TrungTam::default()),
             mau: tao_moi_truong(),
         }
     }
@@ -322,6 +326,8 @@ pub fn du_lieu_frontend(dl: &DuLieuGoi, ck: &CongKhai, sua_doi: bool) -> serde_j
         "cua_ben": &t.cua_ben,
         "nha_thau_ben": &t.nha_thau_ben,
         "nghi_van": &t.nghi_van,
+        // Trạng thái người dùng đã lưu, theo khóa (mã yêu cầu hoặc điểm cần xác minh).
+        "trang_thai": &dl.trang_thai,
     })
 }
 
@@ -465,6 +471,9 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/goi/{ma}", get(api_goi))
         .route("/goi/{ma}/trang-thai", put(api_trang_thai))
         .route("/giay-to", get(api_ds_giay_to).post(api_them_giay_to))
+        .route("/tin-thau", get(thu_thap::api::ds_tin))
+        .route("/tin-thau/thong-ke", get(thu_thap::api::thong_ke))
+        .route("/tin-thau/su-kien", get(thu_thap::api::su_kien))
         .layer(RequestBodyLimitLayer::new(16 * 1024));
     Router::new()
         .route("/", get(|| async { Redirect::to("/thi-truong") }))

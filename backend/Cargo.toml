@@ -12,15 +12,20 @@ dotenvy = "0.15.7"
 indexmap = { version = "2.15.0", features = ["serde"] }
 minijinja = { version = "3.1.0", features = ["preserve_order", "json", "loop_controls", "serde", "urlencode"] }
 minijinja-contrib = { version = "3.1.0", features = ["pycompat"] }
+quick-xml = "0.43.0"
 regex = "1.13.2"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "gzip", "http2", "charset"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json", "macros", "migrate", "tls-rustls-ring-webpki"] }
 thiserror = "2.0.22"
 tokio = { version = "1.55.0", features = ["full"] }
+tokio-stream = { version = "0.1.19", features = ["sync"] }
 tower-http = { version = "0.7.1", features = ["compression-gzip", "compression-br", "trace", "limit", "set-header"] }
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+unicode-normalization = "0.1.26"
 
 [dev-dependencies]
 http-body-util = "0.1.5"

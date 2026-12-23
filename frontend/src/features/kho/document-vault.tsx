@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -24,12 +24,15 @@ import { ExportCsvButton } from "@/components/shared/export-csv"
 import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
-import { useSessionState } from "@/hooks/use-session-state"
+import { luuGiayTo } from "@/lib/actions"
 import { ngay } from "@/lib/format"
 import type { GiayTo } from "@/lib/types"
 
-/** Giấy tờ nhập tay, lưu ở sessionStorage khóa "them" theo dạng giao_dien.js cũ. */
 type GiayToThem = { ten: string; loai: string; cua_ai: string; het_han: string }
+
+// Backend ghi câu này vào ghi_chu của mọi giấy tờ nhập tay (web.rs, api_them_giay_to); /api/du-lieu không trả cột nhap_tay.
+const GHI_CHU_NHAP_TAY = "Nhập tay, chưa xác nhận"
+const laNhapTay = (g: GiayTo) => !g.da_xem && g.ghi_chu === GHI_CHU_NHAP_TAY
 
 type Dong = { g: GiayTo; them: boolean; id: string }
 
@@ -42,20 +45,25 @@ export function DocumentVault({
   ngayDongThau: string
   initialQ?: string
 }) {
-  const [them, setThem] = useSessionState<GiayToThem[]>("them", [])
+  // Giấy tờ đang gửi lên máy chủ hiện ngay; lưu xong thì trang tải lại danh sách thật, lỗi thì tự bỏ.
+  const [dangGui, themLacQuan] = React.useOptimistic<GiayToThem[], GiayToThem>([], (p, g) => [...p, g])
+  const [dangLuu, startTransition] = React.useTransition()
+  const [loiNhap, setLoiNhap] = React.useState<string | null>(null)
   const [q, setQ] = React.useState(initialQ)
   const [loai, setLoai] = React.useState("")
   const [mo, setMo] = React.useState(false)
 
   const dsLoai = [...new Set(rows.map((g) => g.loai))].sort()
   // Giấy tờ nhập tay hiện ở đầu bảng, mới nhất lên trước như insertRow(0) ở bản cũ.
+  const daLuu = rows.map((g, i) => ({ g, them: laNhapTay(g), id: `kho-${i}` }))
   const tatCa: Dong[] = [
-    ...[...them].reverse().map((t, i) => ({
-      id: `them-${i}`,
-      g: { ten: t.ten, loai: t.loai, cua_ai: t.cua_ai, het_han: t.het_han || null, ghi_chu: "", da_xem: false },
+    ...dangGui.map((t, i) => ({
+      id: `gui-${i}`,
+      g: { ten: t.ten.trim(), loai: t.loai, cua_ai: t.cua_ai.trim(), het_han: t.het_han || null, ghi_chu: GHI_CHU_NHAP_TAY, da_xem: false },
       them: true,
     })),
-    ...rows.map((g, i) => ({ g, them: false, id: `kho-${i}` })),
+    ...daLuu.filter((d) => d.them).reverse(),
+    ...daLuu.filter((d) => !d.them),
   ]
   const loc = tatCa.filter(({ g }) => (!loai || g.loai === loai) && khop(g.ten, q))
   const { sorted, sort, toggle } = useSort(loc, {
@@ -73,9 +81,18 @@ export function DocumentVault({
       cua_ai: String(f.get("cua_ai") ?? ""),
       het_han: String(f.get("het_han") ?? ""),
     }
-    setThem((p) => [...p, g])
-    setMo(false)
-    toast("Đã thêm vào kho")
+    setLoiNhap(null)
+    startTransition(async () => {
+      themLacQuan(g)
+      const { loi } = await luuGiayTo(g)
+      if (loi) {
+        setLoiNhap(loi)
+        toast.error("Chưa lưu được giấy tờ", { description: loi })
+        return
+      }
+      setMo(false)
+      toast.success("Đã thêm vào kho")
+    })
   }
 
   return (
@@ -152,12 +169,18 @@ export function DocumentVault({
         </p>
       </div>
 
-      <Dialog open={mo} onOpenChange={setMo}>
+      <Dialog
+        open={mo}
+        onOpenChange={(m) => {
+          setMo(m)
+          if (m) setLoiNhap(null)
+        }}
+      >
         <DialogContent>
           <form onSubmit={luu} className="flex flex-col gap-4">
             <DialogHeader>
               <DialogTitle>Thêm giấy tờ</DialogTitle>
-              <DialogDescription>Giấy tờ thêm ở đây chỉ lưu trong trình duyệt này và cần người xác nhận lại.</DialogDescription>
+              <DialogDescription>Giấy tờ thêm ở đây dùng chung cho cả đội và cần người xác nhận lại.</DialogDescription>
             </DialogHeader>
             <FieldGroup>
               <Field>
@@ -190,13 +213,16 @@ export function DocumentVault({
                 <Input id="them-het-han" name="het_han" type="date" className="so" />
               </Field>
             </FieldGroup>
+            {loiNhap && <FieldError role="alert">{loiNhap}</FieldError>}
             <DialogFooter>
               <DialogClose asChild>
                 <Button type="button" variant="outline">
                   Hủy
                 </Button>
               </DialogClose>
-              <Button type="submit">Lưu vào kho</Button>
+              <Button type="submit" disabled={dangLuu}>
+                {dangLuu ? "Đang lưu" : "Lưu vào kho"}
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -207,7 +233,7 @@ export function DocumentVault({
 
 /** Chữ ghi chú cho CSV, cùng thứ tự điều kiện với GhiChu bên dưới. */
 function ghiChuChu(g: GiayTo, nhapTay: boolean, ngayDongThau: string) {
-  if (nhapTay) return "Nhập tay, chưa xác nhận"
+  if (nhapTay) return GHI_CHU_NHAP_TAY
   if (g.het_han && g.het_han < ngayDongThau) return "Hết hạn trước ngày đóng thầu"
   if (g.da_xem) return "Đã xem và xác nhận"
   return g.ghi_chu
@@ -215,7 +241,7 @@ function ghiChuChu(g: GiayTo, nhapTay: boolean, ngayDongThau: string) {
 
 /** Quy tắc hiển thị giữ nguyên từ kho.html: so chuỗi ISO với ngày đóng thầu. */
 function GhiChu({ g, nhapTay, ngayDongThau }: { g: GiayTo; nhapTay: boolean; ngayDongThau: string }) {
-  if (nhapTay) return <Badge variant="warning">Nhập tay, chưa xác nhận</Badge>
+  if (nhapTay) return <Badge variant="warning">{GHI_CHU_NHAP_TAY}</Badge>
   if (g.het_han && g.het_han < ngayDongThau)
     return <Badge variant="destructive">Hết hạn trước ngày đóng thầu</Badge>
   if (g.da_xem) return <Badge variant="success">Đã xem và xác nhận</Badge>

@@ -3,6 +3,7 @@ pub mod dinh_dang;
 pub mod kho;
 pub mod mo_hinh;
 pub mod quy_tac;
+pub mod thu_thap;
 pub mod tinh_toan;
 pub mod vnpt;
 pub mod web;

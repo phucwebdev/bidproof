@@ -10,13 +10,14 @@ export const metadata: Metadata = { title: "Cần xác minh" }
 
 export default async function XacMinhPage() {
   const d = await duLieu()
+  const daLuu = d.trang_thai
   return (
     <>
       <PageHeader
         title="Cần xác minh"
         description="Những điểm nên hỏi rõ trước khi quyết định dự thầu; mức nhắc do đội tự đặt, không phải kết luận về bên mời thầu hay đối tác."
       />
-      <VerifyList items={d.nghi_van} />
+      <VerifyList items={d.nghi_van} maGoi={d.goi.ma} daLuu={daLuu} />
       <Card className="gap-0 pb-0">
         <CardHeader className="pb-4">
           <CardTitle>Câu hỏi chung cho gói số hóa</CardTitle>
