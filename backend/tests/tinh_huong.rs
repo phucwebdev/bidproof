@@ -37,6 +37,9 @@ enum DuKien {
 
 #[derive(Deserialize)]
 struct Goi {
+    phat_hanh: Option<NaiveDate>,
+    #[serde(default)]
+    vi_pham_dieu_20: bool,
     dong_thau: NaiveDate,
     gia_han_den: Option<NaiveDate>,
     bao_lanh_ngay: i64,
@@ -50,11 +53,29 @@ struct Thu {
     so_tien: Option<i64>,
     hieu_luc_tu: Option<NaiveDate>,
     het_han: Option<NaiveDate>,
+    ngay_ky: Option<NaiveDate>,
+    so_tien_chu: Option<i64>,
+    thieu_cam_ket: Option<String>,
+    nguoi_ky_co_uy_quyen: Option<bool>,
+}
+
+/// Tệp tình huống ghi giá trị của phần chữ, còn quy tắc đọc chữ như trên thư.
+fn viet_chu(so: i64) -> String {
+    match so {
+        14_000_000 => "Mười bốn triệu đồng",
+        139_000_000 => "Một trăm ba mươi chín triệu đồng",
+        140_000_000 => "Một trăm bốn mươi triệu đồng",
+        150_000_000 => "Một trăm năm mươi triệu đồng",
+        420_000_000 => "Bốn trăm hai mươi triệu đồng",
+        khac => panic!("chưa có chữ cho {khac}"),
+    }
+    .into()
 }
 
 fn ket_luan(dk: DuKien) -> KetLuan {
     match dk {
         DuKien::BaoLanh { goi, thu } => {
+            let (phat_hanh, vi_pham) = (goi.phat_hanh, goi.vi_pham_dieu_20);
             let goi = GoiThau {
                 ten: "Gói mẫu".into(),
                 ma: String::new(),
@@ -70,6 +91,12 @@ fn ket_luan(dk: DuKien) -> KetLuan {
                 so_tien: thu.so_tien,
                 ngay_hieu_luc: thu.hieu_luc_tu,
                 ngay_het_han: thu.het_han,
+                so_tien_chu: thu.so_tien_chu.map(viet_chu),
+                ngay_ky: thu.ngay_ky,
+                ngay_phat_hanh: phat_hanh,
+                du_cam_ket: Some(thu.thieu_cam_ket.is_none()),
+                nguoi_ky_co_uy_quyen: thu.nguoi_ky_co_uy_quyen,
+                nop_gap_ba: Some(vi_pham),
             };
             let kq = ra_bao_lanh(&thu, &goi);
             [KetLuan::Thieu, KetLuan::ChuaKiemDuoc, KetLuan::CanNguoiXem]

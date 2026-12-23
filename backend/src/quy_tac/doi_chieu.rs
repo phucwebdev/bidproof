@@ -1,6 +1,6 @@
 //! Kết luận từng dòng của bảng yêu cầu và danh sách việc còn thiếu.
-use crate::dinh_dang::ngay;
-use crate::mo_hinh::{GoiThau, HoSo, KetLuan, KetQua, YeuCau};
+use crate::dinh_dang::{khoa_ten, ngay};
+use crate::mo_hinh::{GiayTo, GoiThau, HoSo, KetLuan, KetQua, YeuCau};
 use crate::quy_tac::bao_lanh::ra_bao_lanh;
 use crate::quy_tac::nhan_su::xep_nhan_su;
 
@@ -24,6 +24,12 @@ fn gop(ds: &[KetQua]) -> (KetLuan, String) {
     (xau_nhat, ly_do)
 }
 
+/// Giấy tờ dùng cho một yêu cầu. Trùng tên thì lấy bản nhập sau cùng, bản cũ chỉ để tra lại.
+fn ban_moi_nhat<'a>(ds: &'a [GiayTo], ten: &str) -> Option<&'a GiayTo> {
+    let khoa = khoa_ten(ten);
+    ds.iter().rev().find(|g| khoa_ten(&g.ten) == khoa)
+}
+
 pub fn ket_luan_dong(yc: &YeuCau, goi: &GoiThau, hs: &HoSo) -> KetQua {
     let (kl, ly_do) = match yc.loai.as_str() {
         "bao_lanh" => gop(&ra_bao_lanh(&hs.bao_lanh, goi)),
@@ -42,7 +48,7 @@ pub fn ket_luan_dong(yc: &YeuCau, goi: &GoiThau, hs: &HoSo) -> KetQua {
             };
             (xep.ket_luan, ly_do)
         }
-        loai => match hs.giay_to.iter().find(|g| g.ten == yc.giay_to) {
+        loai => match ban_moi_nhat(&hs.giay_to, &yc.giay_to) {
             None => (KetLuan::Thieu, "Chưa có giấy tờ trong kho".into()),
             Some(g) if loai == "han" => match g.het_han {
                 Some(het) => {

@@ -83,6 +83,22 @@ pub struct ThuBaoLanh {
     pub ngay_hieu_luc: Option<NaiveDate>,
     #[serde(default)]
     pub ngay_het_han: Option<NaiveDate>,
+    /// Số tiền viết bằng chữ, chép đúng như trên thư.
+    #[serde(default)]
+    pub so_tien_chu: Option<String>,
+    #[serde(default)]
+    pub ngay_ky: Option<NaiveDate>,
+    /// Ngày phát hành hồ sơ mời thầu, để so với ngày ký thư.
+    #[serde(default)]
+    pub ngay_phat_hanh: Option<NaiveDate>,
+    /// Ba mục dưới do nhân viên trả lời, `None` là chưa rõ.
+    #[serde(default)]
+    pub du_cam_ket: Option<bool>,
+    #[serde(default)]
+    pub nguoi_ky_co_uy_quyen: Option<bool>,
+    /// Công ty phải nộp gấp 3 lần vì vi phạm trước đó.
+    #[serde(default)]
+    pub nop_gap_ba: Option<bool>,
 }
 
 fn bay() -> i64 {

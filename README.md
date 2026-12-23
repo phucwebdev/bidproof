@@ -8,7 +8,7 @@ Công cụ cho nhân viên phòng đấu thầu ở công ty số hóa tài li�
 
 | Phần | Tình trạng |
 |---|---|
-| Rà thư bảo lãnh: tên, số tiền, ngày hiệu lực, hạn | Chạy được, có kiểm thử |
+| Rà thư bảo lãnh: tên, số tiền bằng số và chữ, ngày hiệu lực, hạn, ngày ký, cam kết, người ký | Chạy được, có kiểm thử |
 | Xếp nhân sự, mỗi người một vai trò | Chạy được, có kiểm thử |
 | Tính lại khi có văn bản sửa đổi | Chạy được với sửa đổi mẫu |
 | Tìm hiểu gói thầu: thị trường, bên mời thầu, dự trù, báo giá, điểm cần xác minh | Chạy được, có kiểm thử. Thị trường, đơn giá tham khảo và giá máy quét là số thật kèm nguồn, còn lại là số mẫu |
@@ -92,7 +92,7 @@ Trừ đăng nhập, dữ liệu mẫu, tin thầu và hai đường kiểm tra 
 | GET | `/api/goi/{ma}?sua_doi=true` | Bảng yêu cầu, rà bảo lãnh, xếp nhân sự, dự trù, điểm nghi vấn đã tính sẵn |
 | PUT | `/api/goi/{ma}/trang-thai` | Lưu trạng thái, thân `{"khoa": "YC-03", "gia_tri": "Đã gửi"}` |
 | GET, POST | `/api/giay-to` | Xem, thêm giấy tờ vào kho chung |
-| GET | `/healthz`, `/readyz` | Máy chủ còn sống; còn kết nối được database |
+| GET | `/healthz`, `/readyz` | Máy chủ còn sống; còn đọc được dữ liệu gói thầu từ database |
 
 ## Docker
 

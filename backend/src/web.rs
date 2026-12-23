@@ -17,7 +17,7 @@ use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
 
-use crate::dinh_dang;
+use crate::dinh_dang::{self, khoa_ten};
 use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, TomTatGoi, nap_cong_khai};
 use crate::mo_hinh::{GiayTo, HoSo, KetLuan};
 use crate::nguoi_dung::{self, NguoiDung};
@@ -228,13 +228,22 @@ pub enum Loi {
 
 impl From<anyhow::Error> for Loi {
     fn from(e: anyhow::Error) -> Self {
+        // Postgres không lưu được ký tự rỗng (U+0000) trong chữ (22021) và JSON (22P05).
+        // Đó là lỗi của dữ liệu gửi lên, không phải của máy chủ.
+        let ma = e
+            .downcast_ref::<sqlx::Error>()
+            .and_then(|e| e.as_database_error())
+            .and_then(|e| e.code());
+        if matches!(ma.as_deref(), Some("22021" | "22P05")) {
+            return Self::SaiDuLieu("Dữ liệu có ký tự không hợp lệ".into());
+        }
         Self::MayChu(e)
     }
 }
 
 impl From<sqlx::Error> for Loi {
     fn from(e: sqlx::Error) -> Self {
-        Self::MayChu(e.into())
+        anyhow::Error::from(e).into()
     }
 }
 
@@ -396,8 +405,13 @@ fn loc_theo_quyen(mut v: serde_json::Value, nd: &NguoiDung) -> serde_json::Value
                     .into();
             }
         }
+        let ten_can: std::collections::HashSet<String> = bang
+            .iter()
+            .filter_map(|d| d["yc"]["giay_to"].as_str().map(khoa_ten))
+            .collect();
         giu(&mut v, "giay_to", &|g| {
-            g["nguoi_them_id"] == nd.id || bang.iter().any(|d| d["yc"]["giay_to"] == g["ten"])
+            g["nguoi_them_id"] == nd.id
+                || ten_can.contains(&khoa_ten(g["ten"].as_str().unwrap_or_default()))
         });
         if nd.phong != "Nhân sự" {
             v["xep"]["nguoi"] = json!([]);
@@ -518,6 +532,17 @@ pub struct DatTrangThai {
     gia_tri: String,
 }
 
+/// Khóa phải là mã yêu cầu hoặc một điểm cần xác minh của gói, trước hoặc sau văn bản sửa đổi.
+fn co_viec(dl: &DuLieuGoi, ck: &CongKhai, khoa: &str) -> bool {
+    dl.ho_so.goi.yeu_cau.iter().any(|y| y.ma == khoa)
+        || [false, true].into_iter().any(|sd| {
+            tinh(dl, ck, sd)
+                .nghi_van
+                .iter()
+                .any(|n| format!("{} {}", n.van_de, n.hoi_ai) == khoa)
+        })
+}
+
 async fn api_trang_thai(
     State(st): State<Arc<AppState>>,
     nd: NguoiDung,
@@ -548,6 +573,9 @@ async fn api_trang_thai(
                 "Chỉ đổi được trạng thái việc của phòng mình".into(),
             ));
         }
+    }
+    if !co_viec(&dl, &st.ck, khoa) {
+        return Err(Loi::KhongCo("Không có việc này trong gói".into()));
     }
     let goi_id = match st.kho.pool() {
         Some(pool) => Some(quy_trinh::kiem_con_lam(pool, &nd, &ma).await?),

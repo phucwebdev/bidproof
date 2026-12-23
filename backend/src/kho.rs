@@ -150,9 +150,11 @@ impl Kho {
         *self.dem_ds.write().expect("khóa bộ đệm") = None;
     }
 
+    /// Chạy đúng truy vấn mà mỗi trang dùng, nên thiếu bảng hay thiếu cột cũng lộ ra. Không đọc
+    /// nội dung: một gói có dữ liệu hỏng không được làm cả máy chủ bị gỡ khỏi Service.
     pub async fn kiem_tra(&self) -> anyhow::Result<()> {
         if let Nguon::Pg(pool) = &self.nguon {
-            sqlx::query("select 1").execute(pool).await?;
+            sqlx::query(NAP_GOI).bind("").execute(pool).await?;
         }
         Ok(())
     }
