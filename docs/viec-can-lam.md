@@ -25,3 +25,10 @@ Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay
 
 Phải giữ: bảng yêu cầu có văn bản sửa đổi, đối chiếu giấy tờ, xếp nhân sự, rà bảo lãnh.
 Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu cầu bất thường, SmartVoice, eKYC, trang cho giám đốc.
+
+## Phần tìm hiểu gói thầu
+
+- [ ] Nhập báo giá và gói tương tự ngay trên giao diện, thay cho tệp JSON
+- [ ] Lưu dự trù đã sửa để trang Cần xác minh và trang tóm tắt dùng theo
+- [ ] Hỏi người làm thầu xem các ngưỡng cảnh báo có hợp lý không
+- [ ] Mở lại từng nguồn trong `du_lieu_cong_khai/` trước khi đưa vào bài thi

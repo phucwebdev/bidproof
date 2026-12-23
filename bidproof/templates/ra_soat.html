@@ -22,6 +22,8 @@
 <dialog data-ten="tom-tat"><div class="dau-hop"><h2>Tóm tắt cho giám đốc</h2><button type="button" class="nut-hinh" data-dong aria-label="Đóng">{{ hinh("dong") }}</button></div>
 <p><b>{{ goi.ten }}</b><br>{{ goi.ben_moi_thau }}, đóng thầu {{ goi.ngay_dong_thau | ngay }}</p>
 <p>{{ dem[KetLuan.DAT] }} trong {{ bang | length }} yêu cầu đã đạt, còn {{ viec | length }} yêu cầu phải xử lý.</p>
+<p>{% if tong %}Dự trù chi phí {{ tong | ty }} trên giá gói {{ nc.quy_mo.gia_goi | ty }}.{% else %}Chưa lập được tổng dự trù.{% endif %} Có {{ nghi_van | selectattr("quan_trong") | list | length }} điểm phải xác minh trước khi quyết định:</p>
+<ul>{% for n in nghi_van if n.quan_trong %}<li>{{ n.van_de }}</li>{% endfor %}</ul>
 <table><thead><tr><th>Còn vướng</th><th>Phụ trách</th><th>Hạn</th></tr></thead><tbody>{% for d in viec | sort(attribute="han") %}<tr><td>{{ d.yc.giay_to }}<span class="phu">{{ d.kq.ket_luan.value }}</span></td><td>{{ d.yc.nguoi }}</td><td class="ngay">{{ d.han | ngay }}</td></tr>{% endfor %}</tbody></table>
 <p class="phu">Quyết định dự thầu, ký và nộp do công ty tự làm ngoài BidProof.</p></dialog>
 {% endblock %}

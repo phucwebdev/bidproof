@@ -1,4 +1,4 @@
-"""Gộp năm trang, trước và sau văn bản sửa đổi, thành một tệp HTML để gửi xem thử.
+"""Gộp mọi trang, trước và sau văn bản sửa đổi, thành một tệp HTML để gửi xem thử.
 
 Chạy từ thư mục gốc: python -m scripts.xuat_demo demo.html
 """
@@ -10,15 +10,16 @@ from fastapi.testclient import TestClient
 
 from bidproof.main import GOC, app
 
-TRANG = ["yeu-cau", "nhan-su", "viec", "ra-soat", "kho"]
-MO_TA = ("Bản demo giao diện BidProof, công cụ rà hồ sơ dự thầu gói số hóa tài liệu. Người xem chuyển giữa năm trang "
-         "bằng thanh bên, lọc bảng, mở chi tiết từng yêu cầu và áp dụng văn bản sửa đổi. Nền trắng, góc vuông, dữ liệu mẫu.")
+TRANG = ["thi-truong", "ben-moi-thau", "du-tru", "bao-gia", "xac-minh",
+         "yeu-cau", "nhan-su", "viec", "ra-soat", "kho"]
+MO_TA = ("Bản demo giao diện BidProof, công cụ rà hồ sơ dự thầu gói số hóa tài liệu. Người xem chuyển giữa các trang "
+         "bằng thanh bên: thị trường, bên mời thầu, dự trù, báo giá, điểm cần xác minh và hồ sơ dự thầu; sửa dự trù thì tổng tính lại. Nền trắng, góc vuông, dữ liệu mẫu.")
 CHUYEN = """
 {
   let sd = "0";
   const ds = [...document.querySelectorAll(".app")];
   const hien = () => {
-    const url = ds.some((a) => a.dataset.url === location.hash.slice(1)) ? location.hash.slice(1) : "yeu-cau";
+    const url = ds.some((a) => a.dataset.url === location.hash.slice(1)) ? location.hash.slice(1) : "thi-truong";
     for (const a of ds) { a.hidden = a.dataset.url !== url || a.dataset.sd !== sd; a.querySelector(".ben").classList.remove("mo"); }
     scrollTo(0, 0);
   };

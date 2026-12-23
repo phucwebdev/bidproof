@@ -1,0 +1,27 @@
+{% extends "khung.html" %}
+{% from "macro.html" import nguon with context %}
+{% block ten %}Dự trù chi phí{% endblock %}
+{% block noi_dung %}
+{% set q = nc.quy_mo %}{% set gia_trang = q.gia_goi / q.so_trang %}
+{% set co = nc.goi_tuong_tu | selectattr("so_trang") | list | sort(attribute="don_gia") %}{% set lon = [gia_trang, co[-1].don_gia if co else 0] | max %}
+<div class="dau"><h1>Dự trù chi phí</h1><p>Giá gói {{ q.gia_goi | so }} đồng, {{ q.so_trang | so }} trang, làm trong {{ q.so_ngay }} ngày. Dữ liệu mẫu.</p></div>
+<h2>Đơn giá mỗi trang so với gói trước</h2>
+<div class="cot"><div class="nay"><span><b>Gói đang làm</b></span><i><b style="width:{{ (100 * gia_trang / lon) | round(1) }}%"></b></i><span>{{ gia_trang | so }} đồng</span></div>
+{% for g in co %}<div><span>{{ g.ben_moi_thau }}, {{ g.nam }}</span><i><b style="width:{{ (100 * g.don_gia / lon) | round(1) }}%"></b></i><span>{{ g.don_gia | so }} đồng</span></div>{% endfor %}</div>
+<p class="ghi">Gói đang làm tính theo giá gói, các gói trước tính theo giá trúng. {% if giua %}Mức giữa của các gói trước là {{ giua | so }} đồng mỗi trang. {% endif %}Chưa quy đổi trượt giá giữa các năm.</p>
+<h2>Tham khảo từ nguồn công khai</h2>
+<table class="xep"><thead><tr><th>Nguồn số liệu</th><th class="so">Tổng tiền</th><th class="so">Số trang</th><th class="so">Đồng/trang</th><th>Liên kết</th></tr></thead>
+<tbody>{% for d in ck.don_gia_trang %}<tr><td><b>{{ d.nguon_so_lieu }}</b></td><td class="so">{{ d.tong_dong | ty }}</td><td class="so">{{ d.so_trang | so }}</td><td class="so">{{ d.dong_moi_trang | so }}</td><td>{{ nguon(d.nguon) }}</td></tr>{% endfor %}</tbody></table>
+<p class="ghi">Số thật, lấy tổng tiền chia số trang. Phần việc của ba nguồn có thể khác nhau, nên chỉ để tham khảo, không phải giá thành.</p>
+<h2>Bảng dự trù</h2>
+<table class="xep du-tru" data-gia="{{ q.gia_goi }}" data-trang="{{ q.so_trang }}">
+<thead><tr><th>Hạng mục</th><th>Đơn vị</th><th class="so">Khối lượng</th><th class="so">Đơn giá (đồng)</th><th class="so">Thành tiền (đồng)</th></tr></thead>
+<tbody>{% for d in du_tru %}<tr data-hang><td><b>{{ d.hang_muc.ten }}</b><span class="phu">{{ d.nguon }}</span></td><td class="gon">{{ d.hang_muc.don_vi }}</td>
+<td class="so"><input class="o-so" type="number" min="0" step="any" value="{{ d.hang_muc.khoi_luong }}" aria-label="Khối lượng {{ d.hang_muc.ten }}"></td>
+<td class="so"><input class="o-so" type="number" min="0" step="any" value="{{ d.don_gia if d.don_gia is not none }}" aria-label="Đơn giá {{ d.hang_muc.ten }}"></td><td class="so"><output></output></td></tr>
+{% endfor %}<tr><td><b>Dự phòng</b><span class="phu">Phần trăm trên tổng các hạng mục</span></td><td>%</td><td class="so"><input class="o-so" data-du-phong type="number" min="0" max="100" step="any" value="{{ nc.du_phong_phan_tram }}" aria-label="Phần trăm dự phòng"></td><td></td><td></td></tr></tbody>
+<tfoot><tr class="lon"><th colspan="3">Tổng dự trù</th><td colspan="2" class="so" data-ra="tong"></td></tr>
+<tr><th colspan="3">Còn lại so với giá gói</th><td colspan="2" class="so" data-ra="con"></td></tr>
+<tr><th colspan="3">Dự trù trên mỗi trang</th><td colspan="2" class="so" data-ra="trang"></td></tr></tfoot></table>
+<p class="ghi">Sửa khối lượng hoặc đơn giá thì tổng tính lại ngay. Phần còn lại chưa trừ chi phí quản lý công ty, thuế thu nhập và lãi vay, nên không phải là lãi. Các trang khác vẫn dùng dự trù ban đầu.</p>
+{% endblock %}
