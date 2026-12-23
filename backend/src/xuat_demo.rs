@@ -84,7 +84,7 @@ pub async fn xuat(st: &AppState) -> anyhow::Result<String> {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Demo giao diện BidProof</title>
-<meta name="claude:search" content="{MO_TA}">
+<meta name="description" content="{MO_TA}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 {CSS}</style>
