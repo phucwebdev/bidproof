@@ -13,8 +13,8 @@ def _ngay(d: date) -> str:
 
 
 def han_toi_thieu(goi: GoiThau) -> date:
-    # TODO: đối chiếu cách đếm ngày (có tính ngày đóng thầu hay không) với hồ sơ mời thầu thật.
-    return goi.ngay_dong_thau + timedelta(days=goi.bao_lanh_so_ngay)
+    # Ngày đóng thầu là ngày thứ 1 (khoản 32 Điều 4 Luật Đấu thầu 22/2023/QH15), nên trừ đi 1.
+    return goi.ngay_dong_thau + timedelta(days=goi.bao_lanh_so_ngay - 1)
 
 
 def ra_bao_lanh(thu: ThuBaoLanh, goi: GoiThau) -> list[KetQua]:
@@ -41,7 +41,7 @@ def ra_bao_lanh(thu: ThuBaoLanh, goi: GoiThau) -> list[KetQua]:
         f"Hiệu lực từ {_ngay(hl)}, đóng thầu {_ngay(dong)}" if hl else "")
 
     het, can = thu.ngay_het_han, han_toi_thieu(goi)
-    ly_do = f"{_ngay(dong)} + {goi.bao_lanh_so_ngay} ngày = {_ngay(can)}"
+    ly_do = f"{goi.bao_lanh_so_ngay} ngày, tính cả ngày đóng thầu {_ngay(dong)}, là đến {_ngay(can)}"
     if het and het < can:
         ly_do += f", thư thiếu {(can - het).days} ngày"
     ghi("Hạn bảo lãnh", het and _ngay(het), het is not None and het >= can, f"từ {_ngay(can)}", ly_do)

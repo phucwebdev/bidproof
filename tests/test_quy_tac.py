@@ -29,12 +29,12 @@ def thu(goi, **doi):
 def test_doi_ngay_dong_thau_thi_han_bao_lanh_doi_theo():
     _, goc = _nap(False)
     hs, moi = _nap(True)
-    assert han_toi_thieu(goc) == date(2027, 5, 19)
-    assert han_toi_thieu(moi) == date(2027, 5, 26)
+    assert han_toi_thieu(goc) == date(2027, 5, 18)
+    assert han_toi_thieu(moi) == date(2027, 5, 25)
     han = {g.ngay_dong_thau: ra_bao_lanh(hs.bao_lanh, g)[-1] for g in (goc, moi)}
     assert han[goc.ngay_dong_thau].ket_luan == KetLuan.DAT
     assert han[moi.ngay_dong_thau].ket_luan == KetLuan.THIEU
-    assert "thiếu 4 ngày" in han[moi.ngay_dong_thau].ly_do
+    assert "thiếu 3 ngày" in han[moi.ngay_dong_thau].ly_do
 
 
 def test_thu_bao_lanh_dung_het_thi_dat():
