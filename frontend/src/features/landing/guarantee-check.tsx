@@ -37,17 +37,7 @@ export function GuaranteeCheck({
 
   return (
     <div className="relative">
-      <div aria-hidden className="absolute -inset-x-2 -inset-y-10 -z-10 rounded-[3rem] lg:-inset-10 bg-[radial-gradient(closest-side,var(--glow),transparent)] opacity-70 blur-2xl" />
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-[0_24px_60px_-24px_oklch(0.3_0.12_263/0.35)]">
-        <div className="flex items-center gap-2 border-b px-4 py-3">
-          <span className="flex gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-foreground/15" />
-            <span className="size-2.5 rounded-full bg-foreground/15" />
-            <span className="size-2.5 rounded-full bg-foreground/15" />
-          </span>
-          <span className="ml-2 truncate text-xs text-muted-foreground">bidproof / rà soát bảo lãnh</span>
-        </div>
-
+      <div className="overflow-hidden rounded-2xl border bg-card">
         <div className="flex items-start justify-between gap-4 px-5 pt-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary ring-1 ring-primary/15">
@@ -71,7 +61,7 @@ export function GuaranteeCheck({
               <li key={k.muc} className="grid grid-cols-[1rem_1fr] gap-x-3 px-5 py-3 sm:grid-cols-[1rem_8.5rem_1fr]">
                 <I.icon className={cn("mt-0.5 size-4", I.cls)} aria-label={k.ket_luan} />
                 <span className="text-sm font-medium">{k.muc}</span>
-                <span className="col-start-2 text-[13px] leading-snug text-muted-foreground sm:col-start-3">{k.ly_do}</span>
+                <span className="col-start-2 text-[13px] leading-snug text-muted-foreground sm:col-start-3">{k.ket_luan !== "Đạt" && k.ly_do}</span>
               </li>
             )
           })}
@@ -80,9 +70,9 @@ export function GuaranteeCheck({
         <label className="flex cursor-pointer items-center gap-3 bg-muted/50 px-5 py-3.5">
           <Switch checked={doi} onCheckedChange={setDoi} />
           <span className="text-[13px] leading-snug">
-            <span className="font-medium">Văn bản sửa đổi số 1</span>
+            <span className="font-medium">Sửa đổi số 1</span>
             <span className="text-muted-foreground">
-              {" "}· đóng thầu {doi ? ngayMoi : ngayGoc}. {doi ? "Hạn bảo lãnh tự tính lại." : "Bật để xem hạn tính lại."}
+              {" "}· đóng thầu {doi ? ngayMoi : ngayGoc}
             </span>
           </span>
         </label>

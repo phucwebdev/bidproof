@@ -8,8 +8,10 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use unicode_normalization::UnicodeNormalization;
 
-/// Tăng số này khi đổi quy tắc, rồi chạy `bidproof tach-lai` để tách lại tin cũ.
-pub const PHIEN_BAN: i16 = 1;
+use super::linh_vuc::{LinhVuc, xep_linh_vuc};
+
+/// Tăng số này khi đổi quy tắc, máy chủ tự tách lại tin cũ khi khởi động (hoặc `bidproof tach-lai`).
+pub const PHIEN_BAN: i16 = 2;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -49,6 +51,7 @@ impl LoaiTin {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct KetQuaTach {
     pub loai: LoaiTin,
+    pub linh_vuc: LinhVuc,
     pub tinh: Option<&'static str>,
     pub gia_tri_dong: Option<i64>,
     pub nha_thau: Option<String>,
@@ -64,6 +67,7 @@ pub fn tach(tieu_de: &str, tom_tat: &str, chuyen_muc: &str) -> KetQuaTach {
     };
     KetQuaTach {
         loai,
+        linh_vuc: xep_linh_vuc(&tieu_de, loai),
         tinh: tach_tinh(&tieu_de, &tom_tat),
         // Bài tổng hợp, đầu tư: số trong tóm tắt thường là tổng vốn, không phải giá gói thầu.
         gia_tri_dong: tach_gia_tri(&tieu_de, if loai == LoaiTin::Khac { "" } else { &tom_tat }),
@@ -88,7 +92,7 @@ fn co_tu(chu: &str, tu: &str) -> bool {
 }
 
 /// Vị trí `tu` trong `chu` mà hai bên không dính chữ hay số (so trên chữ thường).
-fn tim_tu<'a>(chu: &'a str, tu: &'a str) -> impl Iterator<Item = usize> + 'a {
+pub(super) fn tim_tu<'a>(chu: &'a str, tu: &'a str) -> impl Iterator<Item = usize> + 'a {
     chu.match_indices(tu).filter_map(move |(i, _)| {
         let truoc = chu[..i].chars().next_back();
         let sau = chu[i + tu.len()..].chars().next();
@@ -153,7 +157,7 @@ fn tach_loai(tieu_de: &str, tom_tat: &str, chuyen_muc: &str) -> LoaiTin {
 }
 
 /// Phần tiêu đề sau tiền tố địa danh "Hà Nội: ...". Không có tiền tố thì trả cả tiêu đề.
-fn bo_tien_to(t: &str) -> &str {
+pub(super) fn bo_tien_to(t: &str) -> &str {
     match tien_to(t) {
         Some(tt) => t[tt.len() + 1..].trim_start(),
         None => t,
@@ -512,6 +516,17 @@ static CHUNG_CHUNG: LazyLock<Regex> = LazyLock::new(|| {
     )
     .unwrap()
 });
+
+/// Tiêu đề (đã bỏ tiền tố địa danh) sau khi cắt tên nhà thầu, để tên công ty không lẫn vào tên gói.
+pub(super) fn bo_ten_nha_thau(than: &str) -> String {
+    match NHA_THAU.iter().find_map(|r| r.captures(than)) {
+        Some(c) => {
+            let ten = c.get(1).expect("nhóm 1");
+            format!("{} {}", &than[..ten.start()], &than[ten.end()..])
+        }
+        None => than.to_string(),
+    }
+}
 
 fn tach_nha_thau(tieu_de: &str) -> Option<String> {
     let than = bo_tien_to(tieu_de);

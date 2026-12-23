@@ -1,7 +1,7 @@
 import { SearchXIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Empty, EmptyContent, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 
 export function NoResults({ what, onReset }: { what: string; onReset?: () => void }) {
   return (
@@ -10,8 +10,7 @@ export function NoResults({ what, onReset }: { what: string; onReset?: () => voi
         <EmptyMedia variant="icon">
           <SearchXIcon />
         </EmptyMedia>
-        <EmptyTitle>Không có {what} nào khớp bộ lọc</EmptyTitle>
-        <EmptyDescription>Thử từ khóa khác hoặc bỏ bớt điều kiện lọc.</EmptyDescription>
+        <EmptyTitle>Không có {what} nào khớp</EmptyTitle>
       </EmptyHeader>
       {onReset && (
         <EmptyContent>

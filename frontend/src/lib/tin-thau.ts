@@ -21,6 +21,37 @@ export const MAU_LOAI: Record<LoaiTin, string> = {
   khac: "bg-muted-foreground/50",
 }
 
+/** Mã lĩnh vực do backend xếp (backend/src/thu_thap/linh_vuc.rs). Tên dùng chung với lĩnh vực của gói thầu. */
+export const TEN_LINH_VUC = {
+  so_hoa: "Số hóa và lưu trữ",
+  cntt: "Công nghệ thông tin",
+  giao_thong: "Giao thông",
+  truong_hoc: "Giáo dục",
+  y_te: "Y tế",
+  dien: "Điện và năng lượng",
+  nuoc_moi_truong: "Thủy lợi và môi trường",
+  ha_tang_do_thi: "Hạ tầng đô thị",
+  xay_dung: "Xây dựng khác",
+  hang_hoa: "Hàng hóa khác",
+  tu_van: "Tư vấn và dịch vụ",
+  dau_gia_dat: "Đấu giá đất, nhà",
+  dau_gia_khac: "Đấu giá tài sản khác",
+  chua_ro: "Chưa rõ lĩnh vực",
+} as const
+export type LinhVuc = keyof typeof TEN_LINH_VUC
+
+/** Thứ tự và tiêu đề nhóm trong dropdown lĩnh vực. */
+export const NHOM_LINH_VUC: { ten: string; ma: LinhVuc[] }[] = [
+  {
+    ten: "Gói thầu",
+    ma: ["so_hoa", "cntt", "giao_thong", "truong_hoc", "y_te", "dien", "nuoc_moi_truong", "ha_tang_do_thi", "xay_dung", "hang_hoa", "tu_van"],
+  },
+  { ten: "Đấu giá tài sản", ma: ["dau_gia_dat", "dau_gia_khac"] },
+  { ten: "Khác", ma: ["chua_ro"] },
+]
+
+export const laLinhVuc = (v: string | undefined | null): v is LinhVuc => !!v && Object.hasOwn(TEN_LINH_VUC, v)
+
 export interface Tin {
   id: number
   nguon: string
@@ -32,6 +63,7 @@ export interface Tin {
   dang_luc: string
   thu_luc: string
   loai: LoaiTin
+  linh_vuc: LinhVuc
   tinh: string | null
   gia_tri_dong: number | null
   nha_thau: string | null
@@ -58,6 +90,7 @@ export interface LanThu {
 export interface ThongKeTin {
   tong: number
   hom_nay: number
+  theo_linh_vuc: { linh_vuc: LinhVuc; so: number }[]
   theo_loai: { loai: LoaiTin; so: number }[]
   theo_tinh: { tinh: string | null; so: number; tong_gia_tri: number }[]
   theo_ngay: { ngay: string; so: number }[]
@@ -71,6 +104,7 @@ export interface ThongKeTin {
 export interface BoLocTin {
   q: string
   loai: LoaiTin | ""
+  linhVuc: LinhVuc | ""
   tinh: string
 }
 
@@ -80,6 +114,7 @@ export function chuoiTruyVan(loc: BoLocTin, trang = 1, soMuc = SO_MOI_TRANG) {
   const p = new URLSearchParams()
   if (loc.q.trim()) p.set("q", loc.q.trim())
   if (loc.loai) p.set("loai", loc.loai)
+  if (loc.linhVuc) p.set("linh_vuc", loc.linhVuc)
   if (loc.tinh) p.set("tinh", loc.tinh)
   p.set("trang", String(trang))
   p.set("so", String(soMuc))

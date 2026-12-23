@@ -2,8 +2,9 @@
 
 import { Bar, BarChart, Cell, XAxis } from "recharts"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
+import { InfoTip } from "@/components/shared/info-tip"
 import { DanhSachThanh } from "@/features/charts/market-charts"
 import { TooltipRow } from "@/features/charts/tooltip-row"
 import { so, ty } from "@/lib/format"
@@ -16,8 +17,10 @@ export function TheoTinh() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Theo tỉnh</CardTitle>
-        <CardDescription>Số tin và tổng giá trị tách được của tin trúng thầu, mời thầu, chỉ định.</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+              Theo tỉnh
+              <InfoTip label="Theo tỉnh">Số tin và tổng giá trị máy tách được từ tin trúng thầu, mời thầu, chỉ định.</InfoTip>
+            </CardTitle>
       </CardHeader>
       <CardContent>
         {rows.length ? (
@@ -31,7 +34,7 @@ export function TheoTinh() {
               value: t.so,
               display: (
                 <>
-                  <span className="font-medium text-foreground">{so(t.so)} tin</span>
+                  <span className="font-medium text-foreground">{so(t.so)}</span>
                   {t.tong_gia_tri > 0 && <span> · {ty(t.tong_gia_tri)}</span>}
                 </>
               ),
@@ -58,7 +61,6 @@ export function MuoiBonNgay() {
     <Card>
       <CardHeader>
         <CardTitle>14 ngày qua</CardTitle>
-        <CardDescription>Số tin theo ngày đăng, giờ Việt Nam; cột đậm là hôm nay.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer

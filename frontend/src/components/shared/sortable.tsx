@@ -58,10 +58,10 @@ export function SortableHead<K extends string>({
         variant="ghost"
         size="sm"
         onClick={() => onSort(k)}
-        className={cn("-mx-2 h-7 px-2 font-medium", align === "right" && "ml-auto flex", !active && "text-foreground")}
+        className={cn("-mx-2 h-7 px-2 text-[13px] font-medium", align === "right" && "ml-auto flex")}
       >
         {label}
-        <Icon data-icon="inline-end" className={cn(!active && "opacity-40")} />
+        <Icon data-icon="inline-end" className={cn(!active && "opacity-35")} />
       </Button>
     </TableHead>
   )

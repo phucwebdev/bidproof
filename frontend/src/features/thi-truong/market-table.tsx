@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { SourceLink } from "@/components/shared/source-link"
@@ -29,10 +29,10 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
   })
 
   return (
-    <div className="flex flex-col gap-3">
-      <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Tên gói, nhà thầu" />
-        <FilterSelect label="Loại giá" value={loai} onChange={setLoai} options={dsLoai} />
+    <div className={KHUNG_BANG}>
+      <FilterBar
+        trai={
+          <>
         <ExportCsvButton
           filename="bidproof-thi-truong.csv"
           headers={["Gói thầu", "Nhà thầu", "Giá gói", "Giá nhà thầu", "Loại giá", "Số nhà thầu", "Nguồn"]}
@@ -46,6 +46,11 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
             g.nguon,
           ])}
         />
+          </>
+        }
+      >
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm gói" />
+        <FilterSelect label="Loại giá" value={loai} onChange={setLoai} options={dsLoai} />
       </FilterBar>
       {loc.length === 0 ? (
         <NoResults
@@ -58,15 +63,15 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
       ) : (
         <Card className="py-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <SortableHead label="Gói thầu" k="goi" sort={sort} onSort={toggle} className="pl-4" />
-                <TableHead className="hidden lg:table-cell">Nhà thầu</TableHead>
+                <SortableHead label="Gói thầu" k="goi" sort={sort} onSort={toggle} />
+                <TableHead className="hidden xl:table-cell">Nhà thầu</TableHead>
                 <SortableHead label="Giá gói" k="giaGoi" sort={sort} onSort={toggle} align="right" className="hidden sm:table-cell" />
-                <SortableHead label="Giá nhà thầu" k="giaNt" sort={sort} onSort={toggle} align="right" className="pr-4 sm:pr-2" />
+                <SortableHead label="Giá nhà thầu" k="giaNt" sort={sort} onSort={toggle} align="right" />
                 <TableHead className="hidden sm:table-cell">Loại giá</TableHead>
                 <SortableHead label="Số nhà thầu" k="soNt" sort={sort} onSort={toggle} align="right" className="hidden md:table-cell" />
-                <TableHead className="hidden pr-4 sm:table-cell">
+                <TableHead className="hidden sm:table-cell">
                   <span className="sr-only">Liên kết nguồn</span>
                 </TableHead>
               </TableRow>
@@ -74,23 +79,23 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
             <TableBody>
               {sorted.map((g) => (
                 <TableRow key={g.goi + g.nguon}>
-                  <TableCell className="pl-4 whitespace-normal">
-                    <div className="font-medium">{g.goi}</div>
-                    <div className="text-xs text-muted-foreground lg:hidden">{g.nha_thau}</div>
+                  <TableCell className="whitespace-normal">
+                    <div className="font-medium text-foreground">{g.goi}</div>
+                    <div className="text-xs text-muted-foreground xl:hidden">{g.nha_thau}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:hidden">
-                      <span className="so">Giá gói {tyStr(g.gia_goi_ty)}</span>
+                      <span className="so">Gói {tyStr(g.gia_goi_ty)}</span>
                       <span>{hoa(g.loai_gia)}</span>
                       <SourceLink href={g.nguon} />
                     </div>
                   </TableCell>
-                  <TableCell className="hidden whitespace-normal lg:table-cell">{g.nha_thau}</TableCell>
+                  <TableCell className="hidden whitespace-normal xl:table-cell">{g.nha_thau}</TableCell>
                   <TableCell className="so hidden text-right sm:table-cell">{tyStr(g.gia_goi_ty)}</TableCell>
-                  <TableCell className="so pr-4 text-right align-top sm:pr-2 sm:align-middle">{tyStr(g.gia_nha_thau_ty)}</TableCell>
+                  <TableCell className="so text-right align-top sm:align-middle">{tyStr(g.gia_nha_thau_ty)}</TableCell>
                   <TableCell className="hidden sm:table-cell">
                     <Badge variant={g.loai_gia === "trúng" ? "secondary" : "outline"}>{hoa(g.loai_gia)}</Badge>
                   </TableCell>
                   <TableCell className="so hidden text-right md:table-cell">{g.so_nha_thau}</TableCell>
-                  <TableCell className="hidden pr-4 text-right sm:table-cell">
+                  <TableCell className="hidden text-right sm:table-cell">
                     <SourceLink href={g.nguon} />
                   </TableCell>
                 </TableRow>
@@ -99,9 +104,7 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
           </Table>
         </Card>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {sorted.length}/{rows.length} gói.
-      </p>
+      <SoDong hien={sorted.length} tong={rows.length} />
     </div>
   )
 }

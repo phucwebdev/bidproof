@@ -15,10 +15,10 @@ export interface TourData {
 }
 
 const TABS = [
-  { id: "yc", icon: ListChecksIcon, ten: "Bảng yêu cầu", mo: "Mỗi yêu cầu của hồ sơ mời thầu thành một dòng, kèm kết luận và người phụ trách." },
-  { id: "ns", icon: UsersIcon, ten: "Xếp nhân sự", mo: "Mỗi người một vai trò. Thấy ngay vị trí nào còn thiếu người có chứng chỉ." },
-  { id: "lh", icon: CalendarDaysIcon, ten: "Lịch hạn", mo: "Hạn từng việc tính lùi từ ngày đóng thầu, tự dời khi có văn bản sửa đổi." },
-  { id: "tt", icon: ChartColumnIcon, ten: "Thị trường", mo: "Các gói tương tự đã công bố, mức giảm giá khi trúng. Mỗi số kèm nguồn." },
+  { id: "yc", icon: ListChecksIcon, ten: "Yêu cầu" },
+  { id: "ns", icon: UsersIcon, ten: "Nhân sự" },
+  { id: "lh", icon: CalendarDaysIcon, ten: "Lịch" },
+  { id: "tt", icon: ChartColumnIcon, ten: "Thị trường" },
 ] as const
 
 export function ProductTour({ d }: { d: TourData }) {
@@ -26,7 +26,7 @@ export function ProductTour({ d }: { d: TourData }) {
   const maxGiam = Math.max(...d.thiTruong.map((g) => g.giam), 0.01)
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[20rem_1fr] lg:gap-10">
+    <div className="grid gap-6 lg:grid-cols-[13rem_1fr] lg:gap-10">
       <div role="tablist" aria-label="Các màn hình chính" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:flex-col lg:overflow-visible">
         {TABS.map((t) => {
           const on = tab === t.id
@@ -39,15 +39,14 @@ export function ProductTour({ d }: { d: TourData }) {
               aria-controls={`panel-${t.id}`}
               onClick={() => setTab(t.id)}
               className={cn(
-                "group flex min-w-56 shrink-0 flex-col gap-1 rounded-xl border p-4 text-left transition-[background-color,border-color,box-shadow] duration-200 lg:min-w-0",
-                on ? "border-primary/30 bg-card shadow-[0_8px_24px_-12px_oklch(0.3_0.12_263/0.3)]" : "border-transparent hover:bg-card/60",
+                "group flex min-w-36 shrink-0 flex-col gap-1 rounded-xl border p-4 text-left transition-[background-color,border-color,box-shadow] duration-200 lg:min-w-0",
+                on ? "border-primary/30 bg-card" : "border-transparent hover:bg-card/60",
               )}
             >
               <span className="flex items-center gap-2 text-sm font-medium">
                 <t.icon className={cn("size-4", on ? "text-primary" : "text-muted-foreground")} />
                 {t.ten}
               </span>
-              <span className="text-[13px] leading-snug text-muted-foreground">{t.mo}</span>
             </button>
           )
         })}
@@ -91,7 +90,7 @@ export function ProductTour({ d }: { d: TourData }) {
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-medium">{v.vaiTro}</span>
                   <span className={cn("so text-[13px]", v.co < v.can ? "text-destructive" : "text-muted-foreground")}>
-                    {v.co}/{v.can} người{v.co < v.can ? ` · thiếu ${v.can - v.co}` : ""}
+                    {v.co}/{v.can}
                   </span>
                 </div>
                 <div className="flex gap-1" aria-hidden>

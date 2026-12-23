@@ -29,7 +29,7 @@ export function SiteNav() {
       <div
         className={cn(
           "mx-auto flex h-14 max-w-6xl items-center gap-4 rounded-2xl border px-3 transition-[background-color,border-color,box-shadow] duration-300 md:px-4",
-          cuon ? "border-border bg-background/80 shadow-[0_8px_30px_-12px_oklch(0.25_0.06_262/0.18)] backdrop-blur-xl" : "border-transparent",
+          cuon ? "border-border bg-background" : "border-transparent",
         )}
       >
         <Link href="/" className="flex items-center gap-2.5">

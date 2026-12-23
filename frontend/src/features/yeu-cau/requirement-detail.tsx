@@ -5,7 +5,6 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ngay } from "@/lib/format"
@@ -13,13 +12,13 @@ import type { DongYeuCau } from "@/lib/types"
 
 export function RequirementDetail({ row }: { row: DongYeuCau }) {
   const { yc, kq } = row
-  const lienKet = yc.loai === "bao_lanh" ? { href: "/ra-soat", t: "Mở rà soát thư bảo lãnh" } : yc.loai === "nhan_su" ? { href: "/nhan-su", t: "Mở xếp nhân sự" } : null
+  const lienKet = yc.loai === "bao_lanh" ? { href: "/ra-soat", t: "Mở bảo lãnh" } : yc.loai === "nhan_su" ? { href: "/nhan-su", t: "Mở nhân sự" } : null
   const thongTin: [string, React.ReactNode][] = [
-    ["Nguồn", `Hồ sơ mời thầu, trang ${yc.trang}`],
+    ["Nguồn", `Trang ${yc.trang}`],
     ["Nhóm", yc.nhom],
     ["Giấy tờ", yc.giay_to],
     ["Phụ trách", `${yc.nguoi}, ${yc.phong}`],
-    ["Hạn xong", <span key="h" className="so">{ngay(row.han)}</span>],
+    ["Hạn", <span key="h" className="so">{ngay(row.han)}</span>],
   ]
 
   return (
@@ -36,12 +35,11 @@ export function RequirementDetail({ row }: { row: DongYeuCau }) {
           </AlertTitle>
           <AlertDescription className="text-foreground">{kq.ly_do}</AlertDescription>
         </Alert>
-        <Separator />
-        <dl className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 text-sm">
+        <dl className="divide-y border text-[13px]">
           {thongTin.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd>{v}</dd>
+            <div key={k} className="grid grid-cols-[7rem_1fr]">
+              <dt className="border-r bg-muted/50 px-3 py-2">{k}</dt>
+              <dd className="px-3 py-2 font-medium">{v}</dd>
             </div>
           ))}
         </dl>

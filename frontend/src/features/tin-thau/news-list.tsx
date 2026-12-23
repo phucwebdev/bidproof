@@ -1,19 +1,21 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpIcon, ExternalLinkIcon, InfoIcon, Loader2Icon } from "lucide-react"
+import { ArrowUpIcon, ExternalLinkIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { FilterBar, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
+import { InfoTip } from "@/components/shared/info-tip"
 import { NoResults } from "@/components/shared/no-results"
 import { so } from "@/lib/format"
 import {
   LOAI_TIN,
+  NHOM_LINH_VUC,
   MAU_LOAI,
+  TEN_LINH_VUC,
   TEN_LOAI,
   chuoiTruyVan,
   giaTri,
@@ -22,6 +24,7 @@ import {
   nhanNgay,
   type BoLocTin,
   type DanhSachTin,
+  type LinhVuc,
   type LoaiTin,
   type Tin,
 } from "@/lib/tin-thau"
@@ -29,13 +32,14 @@ import { cn } from "@/lib/utils"
 
 import { useTinThau } from "./tin-thau-context"
 
-const coLoc = (l: BoLocTin) => !!(l.q.trim() || l.loai || l.tinh)
+const coLoc = (l: BoLocTin) => !!(l.q.trim() || l.loai || l.linhVuc || l.tinh)
 
 /** Ghi bộ lọc lên thanh địa chỉ để chia sẻ được, không tải lại trang. */
 function ghiUrl(l: BoLocTin) {
   const p = new URLSearchParams()
   if (l.q.trim()) p.set("q", l.q.trim())
   if (l.loai) p.set("loai", l.loai)
+  if (l.linhVuc) p.set("linh_vuc", l.linhVuc)
   if (l.tinh) p.set("tinh", l.tinh)
   const s = p.toString()
   window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname)
@@ -52,7 +56,7 @@ export function NewsList({
   dsTinh: string[]
   bayGioDau: number
 }) {
-  const { nghe, lanLo } = useTinThau()
+  const { nghe, lanLo, thongKe } = useTinThau()
   const [loc, setLoc] = React.useState(locDau)
   const [oTim, setOTim] = React.useState(locDau.q)
   const [muc, setMuc] = React.useState(dau.muc)
@@ -163,15 +167,23 @@ export function NewsList({
 
   const xoaLoc = () => {
     setOTim("")
-    doiLoc({ q: "", loai: "", tinh: "" })
+    doiLoc({ q: "", loai: "", linhVuc: "", tinh: "" })
   }
 
+  const soTheoLinhVuc = new Map(thongKe.theo_linh_vuc?.map((x) => [x.linh_vuc, x.so]))
   const conNua = muc.length < tong
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={KHUNG_BANG}>
       <FilterBar>
-        <SearchInput value={oTim} onChange={setOTim} placeholder="Tiêu đề, nhà thầu" label="Tìm tin thầu" />
+        <SearchInput value={oTim} onChange={setOTim} placeholder="Tìm tin" label="Tìm tin thầu" />
+        <FilterSelect
+          label="Lĩnh vực"
+          value={loc.linhVuc}
+          onChange={(v) => doiLoc({ ...loc, linhVuc: v as LinhVuc | "" })}
+          nhom={NHOM_LINH_VUC.map((n) => ({ ten: n.ten, options: n.ma.map((ma) => ({ value: ma, label: TEN_LINH_VUC[ma], so: soTheoLinhVuc.get(ma) ?? 0 })) }))}
+          className="col-span-2 sm:min-w-40"
+        />
         <FilterSelect
           label="Loại"
           value={loc.loai ? TEN_LOAI[loc.loai] : ""}
@@ -182,13 +194,13 @@ export function NewsList({
         {dangTai === "loc" && <Loader2Icon aria-label="Đang tải" className="size-4 animate-spin text-muted-foreground" />}
       </FilterBar>
 
-      <div ref={dauDanhSach} className="scroll-mt-20" />
+      <div ref={dauDanhSach} className="-mt-4 scroll-mt-20" />
 
       {cho.length > 0 && (
         <div className="sticky top-16 z-[5] flex justify-center">
           <Button size="sm" onClick={xemTinMoi} className="shadow-md">
             <ArrowUpIcon data-icon="inline-start" />
-            {coLoc(loc) ? `Có ${cho.length} tin mới, cập nhật danh sách` : `${cho.length} tin mới`}
+            {coLoc(loc) ? `${cho.length} tin mới, tải lại` : `${cho.length} tin mới`}
           </Button>
         </div>
       )}
@@ -205,9 +217,9 @@ export function NewsList({
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5">
         <p className="text-xs text-muted-foreground">
-          Hiển thị {so(muc.length)}/{so(tong)} tin.
+          {so(muc.length)}/{so(tong)}
         </p>
         {conNua && (
           <Button variant="outline" size="sm" onClick={() => void tai(loc, trang + 1, "them")} disabled={dangTai !== null}>
@@ -239,7 +251,7 @@ function MucTin({ t, bayGio, moi }: { t: Tin; bayGio: number; moi: boolean }) {
             <span aria-hidden className={cn("size-1.5 rounded-full", MAU_LOAI[t.loai])} />
             {TEN_LOAI[t.loai]}
           </Badge>
-          {t.chuyen_muc !== TEN_LOAI[t.loai] && <span className="text-xs text-muted-foreground">{t.chuyen_muc}</span>}
+          {!t.linh_vuc?.startsWith("dau_gia") && <span className="text-xs text-muted-foreground">{TEN_LINH_VUC[t.linh_vuc] ?? t.chuyen_muc}</span>}
           {moi && <span className="text-xs font-medium text-primary">Mới</span>}
         </div>
         <a
@@ -256,18 +268,7 @@ function MucTin({ t, bayGio, moi }: { t: Tin; bayGio: number; moi: boolean }) {
           <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <span className="min-w-0 break-words">{phu.join(" · ")}</span>
             {t.tach_tu_dong && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Máy tách từ tiêu đề, chưa xác nhận"
-                    className="-my-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    <InfoIcon className="size-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Máy tách từ tiêu đề, chưa xác nhận</TooltipContent>
-              </Tooltip>
+              <InfoTip label="thông tin tách tự động">Máy tách từ tiêu đề, chưa xác nhận.</InfoTip>
             )}
           </div>
         )}

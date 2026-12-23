@@ -13,6 +13,7 @@ use serde::Serialize;
 use tokio_stream::StreamExt;
 use tokio_stream::wrappers::BroadcastStream;
 
+use super::linh_vuc::LinhVuc;
 use super::luu::{self, Loc, SoLieu, Tin};
 use super::tach::LoaiTin;
 use super::{SuKien, TrungTam};
@@ -55,6 +56,16 @@ pub fn doc_loc(q: &HashMap<String, String>) -> Result<Loc, String> {
             })
         })
         .transpose()?;
+    let linh_vuc = o("linh_vuc")
+        .map(|s| {
+            LinhVuc::tu_ma(&s).ok_or_else(|| {
+                format!(
+                    "linh_vuc phải là một trong: {}",
+                    LinhVuc::TAT_CA.map(LinhVuc::ma).join(", ")
+                )
+            })
+        })
+        .transpose()?;
     let q_chu = o("q");
     if q_chu.as_ref().is_some_and(|s| s.chars().count() > 200) {
         return Err("q tối đa 200 ký tự".into());
@@ -62,6 +73,7 @@ pub fn doc_loc(q: &HashMap<String, String>) -> Result<Loc, String> {
     let loc = Loc {
         q: q_chu,
         loai,
+        linh_vuc,
         tinh: o("tinh"),
         tu: ngay("tu")?,
         den: ngay("den")?,
@@ -188,6 +200,9 @@ mod tests {
         ]))
         .unwrap();
         assert_eq!(l.loai, Some(LoaiTin::DauGia));
+        let l = doc_loc(&q(&[("linh_vuc", "so_hoa")])).unwrap();
+        assert_eq!(l.linh_vuc, Some(LinhVuc::SoHoa));
+        assert!(doc_loc(&q(&[("linh_vuc", "dat")])).is_err());
         assert!(doc_loc(&q(&[("loai", "dat")])).is_err());
         assert!(doc_loc(&q(&[("tu", "23/12/2026")])).is_err());
         assert!(doc_loc(&q(&[("so", "0")])).is_err());

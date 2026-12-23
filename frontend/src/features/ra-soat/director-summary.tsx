@@ -34,12 +34,12 @@ export function DirectorSummary({
       <DialogTrigger asChild>
         <Button>
           <FileTextIcon data-icon="inline-start" />
-          Tóm tắt cho giám đốc
+          Tóm tắt
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Tóm tắt cho giám đốc</DialogTitle>
+          <DialogTitle>Tóm tắt</DialogTitle>
           <DialogDescription>
             {goi.ten} · {goi.ben} · Đóng thầu {goi.dong}
           </DialogDescription>
@@ -47,7 +47,7 @@ export function DirectorSummary({
         <div className="flex flex-col gap-4 text-sm">
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-lg border p-3">
-              <dt className="text-xs text-muted-foreground">Yêu cầu đã đạt</dt>
+              <dt className="text-xs text-muted-foreground">Yêu cầu đạt</dt>
               <dd className="so text-lg font-semibold">
                 {dat}/{tongYc}
               </dd>
@@ -59,7 +59,7 @@ export function DirectorSummary({
           </dl>
           {nghiGap.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <p className="font-medium">{nghiGap.length} điểm phải xác minh trước khi quyết định:</p>
+              <p className="font-medium">{nghiGap.length} điểm cần làm rõ</p>
               <ul className="ml-5 list-disc text-muted-foreground">
                 {nghiGap.map((n) => (
                   <li key={n}>{n}</li>
@@ -69,17 +69,17 @@ export function DirectorSummary({
           )}
           <Separator />
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="pl-3">Còn vướng ({viec.length})</TableHead>
+                <TableHead>Còn vướng ({viec.length})</TableHead>
                 <TableHead className="hidden sm:table-cell">Phụ trách</TableHead>
-                <TableHead className="pr-3 text-right">Hạn</TableHead>
+                <TableHead className="text-right">Hạn</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {viec.map((v) => (
                 <TableRow key={v.giay_to}>
-                  <TableCell className="pl-3 whitespace-normal">
+                  <TableCell className="whitespace-normal">
                     <div className="flex flex-wrap items-center gap-2">
                       {v.giay_to}
                       <StatusBadge value={v.ket_luan} />
@@ -87,7 +87,7 @@ export function DirectorSummary({
                     <div className="mt-1 text-xs text-muted-foreground sm:hidden">{v.nguoi}</div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{v.nguoi}</TableCell>
-                  <TableCell className="so pr-3 text-right align-top sm:align-middle">{v.han}</TableCell>
+                  <TableCell className="so text-right align-top sm:align-middle">{v.han}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -97,7 +97,7 @@ export function DirectorSummary({
         <DialogFooter>
           <Button variant="outline" onClick={() => window.print()}>
             <PrinterIcon data-icon="inline-start" />
-            In trang này
+            In
           </Button>
         </DialogFooter>
       </DialogContent>

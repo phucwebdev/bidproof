@@ -2,13 +2,13 @@ import type { Metadata } from "next"
 import { AlarmClockIcon, CalendarClockIcon, CalendarRangeIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/shared/page-header"
-import { Stat } from "@/components/shared/stat"
+import { Stat, StatGrid } from "@/components/shared/stat"
 import { DeadlineCalendar } from "@/features/lich/deadline-calendar"
 import { gomMoc } from "@/features/lich/moc"
 import { duLieu } from "@/lib/data"
-import { conNgay, ngay } from "@/lib/format"
+import { conNgay } from "@/lib/format"
 
-export const metadata: Metadata = { title: "Lịch hạn" }
+export const metadata: Metadata = { title: "Lịch" }
 
 export default async function LichPage() {
   const d = await duLieu()
@@ -23,28 +23,24 @@ export default async function LichPage() {
 
   return (
     <>
-      <PageHeader
-        title="Lịch hạn"
-        description="Mọi mốc có ngày của gói thầu trên một trục: hạn việc, đóng thầu, hiệu lực báo giá, hạn giấy tờ và chứng chỉ."
-      />
+      <PageHeader title="Lịch" />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid cot={3}>
         <Stat
           icon={CalendarClockIcon}
           tone="primary"
-          label="Đến đóng thầu"
-          value={conDong < 0 ? "Đã đóng thầu" : `${conDong} ngày`}
-          hint={`Đóng thầu ${ngay(d.goi.ngay_dong_thau)}`}
+          label="Đóng thầu"
+          value={conDong < 0 ? "Đã đóng" : `${conDong} ngày`}
         />
         <Stat
           icon={AlarmClockIcon}
           tone={viecQuaHan ? "destructive" : viecGap.length ? "warning" : "success"}
           label="Việc gấp"
-          value={`${viecGap.length} việc`}
-          hint={viecQuaHan ? `Quá hạn hoặc trong 7 ngày, ${viecQuaHan} đã quá hạn` : "Quá hạn hoặc trong 7 ngày"}
+          value={viecGap.length}
+          info="Quá hạn hoặc trong 7 ngày tới."
         />
-        <Stat icon={CalendarRangeIcon} tone="info" label="Mốc 30 ngày tới" value={`${trong30} mốc`} hint={`Trên tổng ${moc.length} mốc`} />
-      </div>
+        <Stat icon={CalendarRangeIcon} tone="info" label="30 ngày tới" value={trong30} />
+      </StatGrid>
 
       <DeadlineCalendar moc={moc} homNay={isoHomNay} />
     </>

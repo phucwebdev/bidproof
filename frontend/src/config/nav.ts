@@ -27,27 +27,27 @@ export interface NavItem {
 export const NAV: { label?: string; items: NavItem[] }[] = [
   { items: [{ href: "/tong-quan", title: "Tổng quan", icon: LayoutDashboardIcon }] },
   {
-    label: "Hồ sơ dự thầu",
+    label: "Hồ sơ",
     items: [
-      { href: "/yeu-cau", title: "Bảng yêu cầu", icon: ListChecksIcon },
-      { href: "/viec", title: "Việc của tôi", icon: ListTodoIcon, dem: "viec" },
-      { href: "/lich", title: "Lịch hạn", icon: CalendarDaysIcon },
-      { href: "/nhan-su", title: "Xếp nhân sự", icon: UsersIcon },
-      { href: "/ra-soat", title: "Rà soát bảo lãnh", icon: ShieldCheckIcon, dem: "ra_soat" },
+      { href: "/yeu-cau", title: "Yêu cầu", icon: ListChecksIcon },
+      { href: "/viec", title: "Việc", icon: ListTodoIcon, dem: "viec" },
+      { href: "/lich", title: "Lịch", icon: CalendarDaysIcon },
+      { href: "/nhan-su", title: "Nhân sự", icon: UsersIcon },
+      { href: "/ra-soat", title: "Bảo lãnh", icon: ShieldCheckIcon, dem: "ra_soat" },
     ],
   },
   {
-    label: "Tìm hiểu gói thầu",
+    label: "Tìm hiểu",
     items: [
       { href: "/thi-truong", title: "Thị trường", icon: ChartColumnIcon },
-      { href: "/tin-thau", title: "Tin thầu toàn quốc", icon: RadioTowerIcon },
+      { href: "/tin-thau", title: "Tin thầu", icon: RadioTowerIcon },
       { href: "/ben-moi-thau", title: "Bên mời thầu", icon: BuildingIcon },
-      { href: "/du-tru", title: "Dự trù chi phí", icon: CalculatorIcon },
-      { href: "/bao-gia", title: "Báo giá đối tác", icon: ReceiptTextIcon },
-      { href: "/xac-minh", title: "Cần xác minh", icon: TriangleAlertIcon, dem: "nghi_van" },
+      { href: "/du-tru", title: "Dự trù", icon: CalculatorIcon },
+      { href: "/bao-gia", title: "Báo giá", icon: ReceiptTextIcon },
+      { href: "/xac-minh", title: "Xác minh", icon: TriangleAlertIcon, dem: "nghi_van" },
     ],
   },
-  { label: "Công ty", items: [{ href: "/kho", title: "Kho giấy tờ", icon: FolderArchiveIcon }] },
+  { label: "Công ty", items: [{ href: "/kho", title: "Giấy tờ", icon: FolderArchiveIcon }] },
 ]
 
 export const TEN_TRANG: Record<string, string> = Object.fromEntries(

@@ -55,12 +55,12 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
     <>
       <Button
         variant="outline"
-        className="hidden h-8 w-56 justify-between px-2.5 font-normal text-muted-foreground lg:inline-flex"
+        className="hidden h-9 w-72 justify-between px-2.5 font-normal text-muted-foreground lg:inline-flex"
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-2">
           <SearchIcon data-icon="inline-start" />
-          Tìm nhanh…
+          Tìm
         </span>
         <KbdGroup>
           <Kbd>⌘</Kbd>
@@ -84,9 +84,9 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
         description="Tìm trang, yêu cầu, nhân sự hoặc giấy tờ"
       >
         <Command>
-          <CommandInput placeholder="Gõ tên trang, mã yêu cầu, họ tên, giấy tờ…" />
+          <CommandInput placeholder="Tìm" />
           <CommandList>
-            <CommandEmpty>Không tìm thấy gì.</CommandEmpty>
+            <CommandEmpty>Không tìm thấy</CommandEmpty>
             <CommandGroup heading="Trang">
               {NAV.flatMap((g) => g.items).map((it) => (
                 <CommandItem
@@ -159,7 +159,7 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
                 onSelect={() => chay(() => router.push("/ra-soat?tom-tat=1"))}
               >
                 <FileTextIcon />
-                Mở tóm tắt cho giám đốc
+                Tóm tắt
               </CommandItem>
             </CommandGroup>
           </CommandList>
