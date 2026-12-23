@@ -1,0 +1,163 @@
+"use client"
+
+import * as React from "react"
+
+import { Card } from "@/components/ui/card"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ExportCsvButton } from "@/components/shared/export-csv"
+import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
+import { NoResults } from "@/components/shared/no-results"
+import { SortableHead, useSort } from "@/components/shared/sortable"
+import { StatusBadge } from "@/components/shared/status-badge"
+import { useSessionState } from "@/hooks/use-session-state"
+import { conNgay, ngay } from "@/lib/format"
+import type { DongYeuCau } from "@/lib/types"
+import { cn } from "@/lib/utils"
+
+const TRANG_THAI = ["Chưa làm", "Đang chờ", "Đã gửi"] as const
+
+// Quá hạn tô đỏ, trong 7 ngày tô cam (cần người xem), còn lại chữ phụ.
+function ConLai({ con, className }: { con: number; className?: string }) {
+  const mau = con < 0 ? "text-destructive" : con <= 7 ? "text-warning" : "text-muted-foreground"
+  return <span className={cn("so block text-xs", mau, className)}>{con < 0 ? "Quá hạn" : `còn ${con} ngày`}</span>
+}
+
+export function TaskBoard({ rows }: { rows: DongYeuCau[] }) {
+  const [tt, setTt] = useSessionState<Record<string, string>>("viec", {})
+  const [q, setQ] = React.useState("")
+  const [phong, setPhong] = React.useState("")
+  const [tab, setTab] = React.useState("tat-ca")
+
+  const trangThai = (r: DongYeuCau) => tt[r.yc.ma] ?? r.yc.trang_thai
+  const dsPhong = [...new Set(rows.map((r) => r.yc.phong))].sort()
+  const dem = (t: string) => rows.filter((r) => trangThai(r) === t).length
+  const loc = rows.filter(
+    (r) => (tab === "tat-ca" || trangThai(r) === tab) && (!phong || r.yc.phong === phong) && khop(`${r.yc.giay_to} ${r.yc.nguoi} ${r.kq.ly_do}`, q),
+  )
+  const { sorted, sort, toggle } = useSort<DongYeuCau, "han" | "viec" | "nguoi" | "tt">(
+    loc,
+    {
+      han: (r) => r.han,
+      viec: (r) => r.yc.giay_to,
+      nguoi: (r) => r.yc.nguoi,
+      tt: (r) => TRANG_THAI.indexOf(trangThai(r) as (typeof TRANG_THAI)[number]),
+    },
+    { key: "han", dir: "asc" },
+  )
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
+        <Tabs className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" value={tab} onValueChange={setTab}>
+          <TabsList className="w-max">
+            <TabsTrigger value="tat-ca">
+              Tất cả <span className="so text-muted-foreground">{rows.length}</span>
+            </TabsTrigger>
+            {TRANG_THAI.map((t) => (
+              <TabsTrigger key={t} value={t}>
+                {t} <span className="so text-muted-foreground">{dem(t)}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+        <div className="2xl:shrink-0">
+          <FilterBar>
+            <SearchInput value={q} onChange={setQ} placeholder="Việc, người phụ trách" />
+            <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={dsPhong} />
+            <ExportCsvButton
+              filename="bidproof-viec.csv"
+              headers={["Mã", "Hạn", "Việc", "Lý do", "Phụ trách", "Phòng", "Kết luận", "Trạng thái"]}
+              rows={sorted.map((r) => [r.yc.ma, ngay(r.han), r.yc.giay_to, r.kq.ly_do, r.yc.nguoi, r.yc.phong, r.kq.ket_luan, trangThai(r)])}
+            />
+          </FilterBar>
+        </div>
+      </div>
+
+      {loc.length === 0 ? (
+        <NoResults
+          what="việc"
+          onReset={() => {
+            setQ("")
+            setPhong("")
+            setTab("tat-ca")
+          }}
+        />
+      ) : (
+        <Card className="py-0">
+          <Table>
+            <TableHeader className="bg-muted/50">
+              <TableRow>
+                <SortableHead label="Hạn" k="han" sort={sort} onSort={toggle} className="hidden w-28 pl-4 sm:table-cell" />
+                <SortableHead label="Việc" k="viec" sort={sort} onSort={toggle} className="pl-4 sm:pl-2" />
+                <SortableHead label="Phụ trách" k="nguoi" sort={sort} onSort={toggle} className="hidden w-40 md:table-cell" />
+                <TableHead className="hidden w-40 xl:table-cell">Kết luận</TableHead>
+                <SortableHead label="Trạng thái" k="tt" sort={sort} onSort={toggle} className="w-32 pr-4 sm:w-36" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {sorted.map((r) => {
+                const con = conNgay(r.han)
+                return (
+                  <TableRow key={r.yc.ma}>
+                    <TableCell className="hidden pl-4 align-top sm:table-cell">
+                      <div className="so font-medium">{ngay(r.han)}</div>
+                      <ConLai con={con} />
+                    </TableCell>
+                    <TableCell className="pl-4 align-top whitespace-normal sm:pl-2">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-medium">{r.yc.giay_to}</span>
+                        <span className="xl:hidden">
+                          <StatusBadge value={r.kq.ket_luan} />
+                        </span>
+                      </div>
+                      <div className="mt-0.5 line-clamp-3 text-xs text-muted-foreground" title={r.kq.ly_do}>
+                        {r.kq.ly_do}
+                      </div>
+                      <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
+                        <span className="flex gap-1.5 sm:hidden">
+                          <span className="so font-medium text-foreground">{ngay(r.han)}</span>
+                          <ConLai con={con} />
+                        </span>
+                        <span>
+                          {r.yc.nguoi} · {r.yc.phong}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden align-top whitespace-normal md:table-cell">
+                      <div>{r.yc.nguoi}</div>
+                      <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
+                    </TableCell>
+                    <TableCell className="hidden align-top xl:table-cell">
+                      <StatusBadge value={r.kq.ket_luan} />
+                    </TableCell>
+                    <TableCell className="pr-4 align-top">
+                      <Select value={trangThai(r)} onValueChange={(v) => setTt((p) => ({ ...p, [r.yc.ma]: v }))}>
+                        <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {TRANG_THAI.map((t) => (
+                              <SelectItem key={t} value={t}>
+                                {t}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </TableCell>
+                  </TableRow>
+                )
+              })}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Hiển thị {sorted.length}/{rows.length} việc.
+      </p>
+    </div>
+  )
+}
