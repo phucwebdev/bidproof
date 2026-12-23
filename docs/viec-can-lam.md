@@ -7,7 +7,8 @@ Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay
 - [ ] Hỏi Ban tổ chức: đội Track 1 có được viết mã trước 30/12 không, có được dùng mã viết sẵn không
 - [ ] Hỏi SmartReader có những mẫu giấy tờ nào, có cho tự đặt trường không, hạn mức bao nhiêu trang
 - [ ] Hỏi SmartBot có trả nguồn trích dẫn không, eKYC có dùng riêng phần đọc giấy tờ được không
-- [ ] Đối chiếu cách đếm ngày bảo lãnh và mốc tính hạn chứng chỉ với hồ sơ mời thầu thật
+- [x] Đối chiếu cách đếm ngày bảo lãnh: ngày đóng thầu là ngày thứ 1 (khoản 32 Điều 4 Luật Đấu thầu 22/2023/QH15)
+- [ ] Hỏi người làm thầu: chứng chỉ phải còn hạn vào ngày nào, một người có được kê cho hai vai trò không
 
 ## Bản thử (MVP)
 
@@ -25,6 +26,13 @@ Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay
 
 Phải giữ: bảng yêu cầu có văn bản sửa đổi, đối chiếu giấy tờ, xếp nhân sự, rà bảo lãnh.
 Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu cầu bất thường, SmartVoice, eKYC, trang cho giám đốc.
+
+## Quy tắc còn thiếu
+
+Các tình huống này đã nằm trong `tests/du_lieu/tinh_huong.json`, đánh dấu ở trường `chua_lam`. Làm xong quy tắc nào thì xóa dấu ở tình huống đó.
+
+- [ ] Bảo lãnh: số tiền bằng chữ, ngày ký thư, cam kết theo mẫu 04A/04B, ủy quyền của người ký, mức gấp 3 lần cho nhà thầu từng vi phạm
+- [ ] Nhân sự: đang bận gói khác, bằng giả, không có bằng gốc
 
 ## Phần tìm hiểu gói thầu
 
