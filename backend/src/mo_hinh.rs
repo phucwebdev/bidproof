@@ -45,6 +45,11 @@ impl KetLuan {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct GiayTo {
+    /// Chỉ có khi đọc từ Postgres.
+    #[serde(default)]
+    pub id: Option<i64>,
+    #[serde(default)]
+    pub nguoi_them_id: Option<i64>,
     pub ten: String,
     #[serde(default)]
     pub loai: String,
@@ -100,6 +105,9 @@ pub struct YeuCau {
     pub phong: String,
     #[serde(default)]
     pub nguoi: String,
+    /// Tài khoản nhận việc, `None` khi chưa giao cho tài khoản nào.
+    #[serde(default)]
+    pub nguoi_dung_id: Option<i64>,
     #[serde(default)]
     pub giay_to: String,
     /// Việc phải xong trước ngày đóng thầu bao nhiêu ngày.

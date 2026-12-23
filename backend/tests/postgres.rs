@@ -28,10 +28,13 @@ async fn postgres_cho_ket_qua_nhu_du_lieu_mau() {
     );
     let bo_nho = AppState::moi(Kho::bo_nho(), tao_dich_vu(None).unwrap());
     let ma = pg.kho.goi_mac_dinh().await.unwrap().expect("có gói mẫu");
-    let (a, b) = (
-        pg.kho.nap(&ma).await.unwrap().unwrap(),
-        bo_nho.kho.nap(&ma).await.unwrap().unwrap(),
-    );
+    let mut a = (*pg.kho.nap(&ma).await.unwrap().unwrap()).clone();
+    let b = bo_nho.kho.nap(&ma).await.unwrap().unwrap();
+    assert!(a.ho_so.giay_to.iter().all(|g| g.id.is_some()));
+    // Tệp mẫu không có id giấy tờ.
+    for g in &mut a.ho_so.giay_to {
+        g.id = None;
+    }
     assert_eq!(
         a.ho_so, b.ho_so,
         "hồ sơ đọc từ Postgres phải giống tệp mẫu, kể cả thứ tự vai trò"
@@ -69,6 +72,8 @@ async fn postgres_cho_ket_qua_nhu_du_lieu_mau() {
     let so_cu = pg.kho.ds_giay_to().await.unwrap().len();
     pg.kho
         .them_giay_to(GiayTo {
+            id: None,
+            nguoi_them_id: None,
             ten: "Bản cam kết tư cách".into(),
             loai: "Pháp lý".into(),
             cua_ai: "Công ty".into(),

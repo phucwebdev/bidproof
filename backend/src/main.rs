@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use bidproof::kho::{self, Kho};
+use bidproof::nguoi_dung;
 use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
@@ -168,6 +169,27 @@ async fn main() -> anyhow::Result<()> {
             {
                 tracing::info!("đã nạp gói thầu mẫu vào Postgres");
             }
+            // Mặc định đi cùng gói mẫu. Nơi có hồ sơ thật thì đặt 0.
+            let dang_nhap_mau = kho.pool().is_some()
+                && match bien("BIDPROOF_TAI_KHOAN_MAU").as_deref() {
+                    Some(v) => v == "1",
+                    None => bien("BIDPROOF_NAP_MAU").as_deref() == Some("1"),
+                };
+            if let Some(pool) = kho.pool() {
+                if dang_nhap_mau {
+                    nguoi_dung::nap_nguoi_mau(pool).await?;
+                    tracing::warn!(
+                        "tài khoản mẫu đang bật: ai mở được trang cũng đăng nhập được, đừng đưa hồ sơ thật vào"
+                    );
+                }
+                if let (Some(email), Some(mk)) = (
+                    bien("BIDPROOF_QUAN_TRI_EMAIL"),
+                    bien("BIDPROOF_QUAN_TRI_MAT_KHAU"),
+                ) && nguoi_dung::tao_quan_tri(pool, &email, &mk).await?
+                {
+                    tracing::info!("đã tạo tài khoản quản trị đầu tiên");
+                }
+            }
             tracing::info!("dữ liệu: {}", kho.ten_nguon());
             let dia_chi = format!(
                 "{}:{}",
@@ -192,6 +214,7 @@ async fn main() -> anyhow::Result<()> {
             }
             let mut st = AppState::moi(kho, dich_vu);
             st.thu_thap = tt;
+            st.dang_nhap_mau = dang_nhap_mau;
             tracing::info!("BidProof chạy ở http://{dia_chi}");
             axum::serve(nghe, app(Arc::new(st)))
                 .with_graceful_shutdown(tat())
