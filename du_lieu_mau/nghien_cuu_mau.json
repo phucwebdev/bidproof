@@ -1,0 +1,270 @@
+{
+ "quy_mo": {
+  "gia_goi": 9600000000,
+  "so_trang": 2400000,
+  "so_ngay": 90
+ },
+ "ben_moi_thau": {
+  "ten": "Trung tâm Lưu trữ Mẫu",
+  "loai": "Đơn vị sự nghiệp công lập",
+  "dia_ban": "Tỉnh Mẫu",
+  "nguoi_lien_he": "Phòng Tổ chức lựa chọn nhà thầu",
+  "nguon_von": "Ngân sách tỉnh",
+  "tam_ung": null,
+  "ngay_thanh_toan": null
+ },
+ "goi_tuong_tu": [
+  {
+   "ten": "Số hóa tài liệu lưu trữ giai đoạn 1",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "nam": 2025,
+   "gia_goi": 7200000000,
+   "gia_trung": 6840000000,
+   "so_trang": 1500000,
+   "so_ngay": 120,
+   "so_nha_thau": 2,
+   "trung_thau": "Công ty Mẫu A",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Số hóa hồ sơ công chức",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "nam": 2026,
+   "gia_goi": 5200000000,
+   "gia_trung": 5038000000,
+   "so_trang": 1100000,
+   "so_ngay": 100,
+   "so_nha_thau": 2,
+   "trung_thau": "Công ty Mẫu A",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Số hóa tài liệu kho 2",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "nam": 2024,
+   "gia_goi": 4400000000,
+   "gia_trung": 4224600000,
+   "so_trang": 900000,
+   "so_ngay": 90,
+   "so_nha_thau": 1,
+   "trung_thau": "Công ty Mẫu A",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Chỉnh lý tài liệu tồn đọng",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "nam": 2023,
+   "gia_goi": 2500000000,
+   "gia_trung": 2400000000,
+   "so_trang": null,
+   "so_ngay": 60,
+   "so_nha_thau": 3,
+   "trung_thau": "Công ty Mẫu B",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Số hóa hồ sơ chuyên ngành",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "nam": 2025,
+   "gia_goi": 9800000000,
+   "gia_trung": 8620000000,
+   "so_trang": 2000000,
+   "so_ngay": 150,
+   "so_nha_thau": 5,
+   "trung_thau": "Công ty Mẫu C",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Số hóa kho lưu trữ sở",
+   "ben_moi_thau": "Sở Mẫu Hai",
+   "nam": 2025,
+   "gia_goi": 14200000000,
+   "gia_trung": 12710000000,
+   "so_trang": 3100000,
+   "so_ngay": 180,
+   "so_nha_thau": 4,
+   "trung_thau": "Công ty Mẫu B",
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Số hóa tài liệu cấp huyện",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "nam": 2024,
+   "gia_goi": 3400000000,
+   "gia_trung": 3195400000,
+   "so_trang": 650000,
+   "so_ngay": 60,
+   "so_nha_thau": 3,
+   "trung_thau": "Công ty Mẫu D",
+   "nguon": "Dữ liệu mẫu"
+  }
+ ],
+ "bao_gia": [
+  {
+   "hang_muc": "Thuê máy quét A3",
+   "doi_tac": "Đối tác Mẫu 1",
+   "don_gia": 13000000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-01-22",
+   "giao_ngay": 10,
+   "bao_hanh_thang": 12
+  },
+  {
+   "hang_muc": "Thuê máy quét A3",
+   "doi_tac": "Đối tác Mẫu 2",
+   "don_gia": 13200000,
+   "gom_thue": false,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-03-31",
+   "giao_ngay": 7,
+   "bao_hanh_thang": 12
+  },
+  {
+   "hang_muc": "Thuê máy quét A3",
+   "doi_tac": "Đối tác Mẫu 3",
+   "don_gia": 8900000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-02-28",
+   "giao_ngay": 25,
+   "bao_hanh_thang": 3
+  },
+  {
+   "hang_muc": "Phần mềm quản lý số hóa",
+   "doi_tac": "Đối tác Mẫu 4",
+   "don_gia": 180000000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-03-15",
+   "giao_ngay": 15,
+   "bao_hanh_thang": 24
+  },
+  {
+   "hang_muc": "Phần mềm quản lý số hóa",
+   "doi_tac": "Đối tác Mẫu 5",
+   "don_gia": 165000000,
+   "gom_thue": null,
+   "thue_suat": null,
+   "hieu_luc_den": "2027-02-28",
+   "giao_ngay": 20,
+   "bao_hanh_thang": 12
+  },
+  {
+   "hang_muc": "Phần mềm quản lý số hóa",
+   "doi_tac": "Đối tác Mẫu 6",
+   "don_gia": 196000000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-06-30",
+   "giao_ngay": 10,
+   "bao_hanh_thang": 36
+  },
+  {
+   "hang_muc": "Ổ lưu trữ dữ liệu",
+   "doi_tac": "Đối tác Mẫu 1",
+   "don_gia": 3100000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-03-31",
+   "giao_ngay": 5,
+   "bao_hanh_thang": 36
+  },
+  {
+   "hang_muc": "Ổ lưu trữ dữ liệu",
+   "doi_tac": "Đối tác Mẫu 6",
+   "don_gia": 3350000,
+   "gom_thue": true,
+   "thue_suat": 8,
+   "hieu_luc_den": "2027-06-30",
+   "giao_ngay": 3,
+   "bao_hanh_thang": 60
+  }
+ ],
+ "du_tru": [
+  {
+   "ten": "Nhân công quét và xử lý ảnh",
+   "don_vi": "trang",
+   "khoi_luong": 2400000,
+   "don_gia": 980,
+   "bao_gia": null
+  },
+  {
+   "ten": "Nhân công biên mục, nhập liệu",
+   "don_vi": "trang",
+   "khoi_luong": 2400000,
+   "don_gia": 1450,
+   "bao_gia": null
+  },
+  {
+   "ten": "Nhân công kiểm tra chất lượng",
+   "don_vi": "trang",
+   "khoi_luong": 2400000,
+   "don_gia": 460,
+   "bao_gia": null
+  },
+  {
+   "ten": "Thuê máy quét A3",
+   "don_vi": "máy/tháng",
+   "khoi_luong": 18,
+   "don_gia": null,
+   "bao_gia": "Thuê máy quét A3"
+  },
+  {
+   "ten": "Phần mềm quản lý số hóa",
+   "don_vi": "gói",
+   "khoi_luong": 1,
+   "don_gia": null,
+   "bao_gia": "Phần mềm quản lý số hóa"
+  },
+  {
+   "ten": "Ổ lưu trữ dữ liệu",
+   "don_vi": "TB",
+   "khoi_luong": 40,
+   "don_gia": null,
+   "bao_gia": "Ổ lưu trữ dữ liệu"
+  },
+  {
+   "ten": "Vận chuyển và bảo quản tài liệu",
+   "don_vi": "gói",
+   "khoi_luong": 1,
+   "don_gia": 95000000,
+   "bao_gia": null
+  },
+  {
+   "ten": "Quản lý dự án",
+   "don_vi": "tháng",
+   "khoi_luong": 3,
+   "don_gia": 62000000,
+   "bao_gia": null
+  }
+ ],
+ "du_phong_phan_tram": 8,
+ "cau_hoi_chung": [
+  {
+   "cau_hoi": "Một mét tài liệu được tính bằng bao nhiêu trang?",
+   "vi_sao": "Hệ số sai thì cả khối lượng và giá đều sai",
+   "hoi_ai": "Bên mời thầu, tự đếm mẫu tại kho"
+  },
+  {
+   "cau_hoi": "Tài liệu cũ có chạy được khay tự động không?",
+   "vi_sao": "Giấy mục phải quét tay, năng suất giảm",
+   "hoi_ai": "Khảo sát kho, quét thử một hộp"
+  },
+  {
+   "cau_hoi": "Nhân sự có đang được huy động ở gói khác không?",
+   "vi_sao": "Trùng thời gian có thể bị loại",
+   "hoi_ai": "Phòng Nhân sự, từng thành viên liên danh"
+  },
+  {
+   "cau_hoi": "Định mức nào được dùng để tính giá gói?",
+   "vi_sao": "Cần biết để so dự trù với giá gói",
+   "hoi_ai": "Sở Nội vụ, Sở Tài chính của tỉnh"
+  },
+  {
+   "cau_hoi": "Việc kéo sang năm sau có được thanh toán không?",
+   "vi_sao": "Ảnh hưởng dòng tiền của công ty",
+   "hoi_ai": "Điều khoản thanh toán, kế hoạch vốn"
+  }
+ ]
+}

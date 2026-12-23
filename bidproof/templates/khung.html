@@ -16,9 +16,15 @@
 <!--khung-->
 <div class="app" data-url="{{ duong[1:] }}" data-sd="{{ 1 if sua_doi else 0 }}">
 <aside class="ben">
-<a class="hieu" href="/yeu-cau{{ q }}"><img src="/static/logo.svg" alt="" width="30" height="30">BidProof</a>
+<a class="hieu" href="/thi-truong{{ q }}"><img src="/static/logo.svg" alt="" width="30" height="30">BidProof</a>
 <div class="dang-lam"><small>Gói đang làm</small>{{ goi.ten }}<small>{{ goi.ma }}</small></div>
 <nav aria-label="Trang">
+<small>Tìm hiểu gói thầu</small>
+{{ muc("/thi-truong", "Thị trường") }}
+{{ muc("/ben-moi-thau", "Bên mời thầu") }}
+{{ muc("/du-tru", "Dự trù chi phí") }}
+{{ muc("/bao-gia", "Báo giá đối tác") }}
+{{ muc("/xac-minh", "Cần xác minh", nghi_van | length) }}
 <small>Hồ sơ dự thầu</small>
 {{ muc("/yeu-cau", "Bảng yêu cầu") }}
 {{ muc("/nhan-su", "Xếp nhân sự") }}
@@ -27,7 +33,7 @@
 <small>Công ty</small>
 {{ muc("/kho", "Kho giấy tờ") }}
 </nav>
-<p class="mau">Bản demo. Gói thầu, công ty và người trong này đều là dữ liệu mẫu.</p>
+<p class="mau">Bản demo. Gói đang làm, công ty và người đều là dữ liệu mẫu. Số liệu thật có kèm nguồn.</p>
 </aside>
 <div class="chinh">
 <header class="tren">

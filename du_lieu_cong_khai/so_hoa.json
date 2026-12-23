@@ -1,0 +1,162 @@
+{
+ "ngay_tra": "2026-12-23",
+ "goi_tuong_tu": [
+  {
+   "goi": "Đồng Nai, tài liệu cấp huyện",
+   "gia_goi_ty": 138.035,
+   "gia_nha_thau_ty": 136.682,
+   "loai_gia": "trúng",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh 7 thành viên, có Viettel",
+   "giam_pct": 0.98,
+   "nguon": "https://baodauthau.vn/dong-nai-lien-danh-7-thanh-vien-trung-goi-thau-so-hoa-tai-lieu-138-ty-dong-post206711.html"
+  },
+  {
+   "goi": "Đắk Lắk, cơ quan Đảng",
+   "gia_goi_ty": 60.031,
+   "gia_nha_thau_ty": 55.529,
+   "loai_gia": "trúng",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh Viettel - FSI",
+   "giam_pct": 7.5,
+   "nguon": "https://baodauthau.vn/dau-thau-dich-vu-so-hoa-tai-lieu-thi-truong-rong-mo-canh-tranh-han-che-post212812.html"
+  },
+  {
+   "goi": "Hưng Yên, Sở Nông nghiệp và Môi trường",
+   "gia_goi_ty": 8.689,
+   "gia_nha_thau_ty": 8.62,
+   "loai_gia": "trúng",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh Nhật Thiên - ICT Việt Nam",
+   "giam_pct": 0.79,
+   "nguon": "https://baodauthau.vn/dau-thau-chinh-ly-so-hoa-tai-lieu-kem-canh-tranh-vi-tieu-chi-moi-thau-post200258.html"
+  },
+  {
+   "goi": "Xã Tân Quan, Đồng Nai",
+   "gia_goi_ty": 1.483,
+   "gia_nha_thau_ty": 1.478,
+   "loai_gia": "trúng",
+   "so_nha_thau": 1,
+   "nha_thau": "Công ty Chỉnh lý và Số hóa Đồng Nai",
+   "giam_pct": 0.34,
+   "nguon": "https://baodauthau.vn/dau-thau-chinh-ly-so-hoa-tai-lieu-kem-canh-tranh-vi-tieu-chi-moi-thau-post200258.html"
+  },
+  {
+   "goi": "Tây Ninh, tài liệu cấp huyện, lần 1",
+   "gia_goi_ty": 138.234,
+   "gia_nha_thau_ty": 135.294,
+   "loai_gia": "dự thầu, đã hủy",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh do Hoàng Minh đại diện",
+   "giam_pct": 2.13,
+   "nguon": "https://baodauthau.vn/goi-thau-so-hoa-tai-lieu-138-ty-dong-tai-tay-ninh-dau-lai-van-tranh-cai-chung-chi-hanh-nghe-post216083.html"
+  },
+  {
+   "goi": "Sở Tư pháp TP.HCM, sổ hộ tịch",
+   "gia_goi_ty": 13.812,
+   "gia_nha_thau_ty": 13.526,
+   "loai_gia": "dự thầu",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh Toàn Cầu - Viettel",
+   "giam_pct": 2.07,
+   "nguon": "https://baodauthau.vn/dau-thau-dich-vu-so-hoa-tai-lieu-thi-truong-rong-mo-canh-tranh-han-che-post212812.html"
+  },
+  {
+   "goi": "Văn phòng Thành ủy TP.HCM",
+   "gia_goi_ty": 13.501,
+   "gia_nha_thau_ty": 10.777,
+   "loai_gia": "dự thầu",
+   "so_nha_thau": 1,
+   "nha_thau": "Liên danh có MobiFone",
+   "giam_pct": 20.18,
+   "nguon": "https://baodauthau.vn/so-hoa-tai-lieu-hau-sap-nhap-nguon-viec-lon-doi-nha-thau-post204952.html"
+  },
+  {
+   "goi": "Ninh Bình, lưu trữ lịch sử, lần 3",
+   "gia_goi_ty": 24.931,
+   "gia_nha_thau_ty": 21.9,
+   "loai_gia": "dự thầu thấp nhất",
+   "so_nha_thau": 2,
+   "nha_thau": "Liên danh V2S - ADDJ",
+   "giam_pct": 12.16,
+   "nguon": "https://baodauthau.vn/goi-thau-so-hoa-co-so-du-lieu-o-ninh-binh-lien-danh-v2s-addj-co-trung-thau-post207858.html"
+  },
+  {
+   "goi": "Ninh Bình, Tỉnh ủy",
+   "gia_goi_ty": 16.13,
+   "gia_nha_thau_ty": 14.237,
+   "loai_gia": "dự thầu thấp nhất",
+   "so_nha_thau": 2,
+   "nha_thau": "Liên danh Tầm Nhìn Mới",
+   "giam_pct": 11.74,
+   "nguon": "https://baodauthau.vn/so-hoa-tai-lieu-hau-sap-nhap-nguon-viec-lon-doi-nha-thau-post204952.html"
+  },
+  {
+   "goi": "Hà Tĩnh, Đảng bộ tỉnh",
+   "gia_goi_ty": 10.02,
+   "gia_nha_thau_ty": 9.993,
+   "loai_gia": "dự thầu thấp nhất",
+   "so_nha_thau": 2,
+   "nha_thau": "Trung tâm Dịch vụ Chuyển giao Công nghệ Văn thư Lưu trữ",
+   "giam_pct": 0.27,
+   "nguon": "https://baodauthau.vn/so-hoa-tai-lieu-hau-sap-nhap-nguon-viec-lon-doi-nha-thau-post204952.html"
+  }
+ ],
+ "don_gia_trang": [
+  {
+   "nguon_so_lieu": "Tây Ninh, giá gói",
+   "tong_dong": 138234000000,
+   "so_trang": 33406000,
+   "dong_moi_trang": 4138,
+   "nguon": "https://baodauthau.vn/goi-thau-so-hoa-tai-lieu-138-ty-dong-tai-tay-ninh-dau-lai-van-tranh-cai-chung-chi-hanh-nghe-post216083.html"
+  },
+  {
+   "nguon_so_lieu": "TP.HCM, kế hoạch 2026-2035",
+   "tong_dong": 2669700000000,
+   "so_trang": 602970000,
+   "dong_moi_trang": 4428,
+   "nguon": "https://tuoitre.vn/tphcm-se-chi-gan-2700-ti-dong-dua-kho-ho-so-50-nam-len-moi-truong-so-100260728143510584.htm"
+  },
+  {
+   "nguon_so_lieu": "Xã Ba Vì, Quảng Ngãi, dự toán",
+   "tong_dong": 6545137500,
+   "so_trang": 1025000,
+   "dong_moi_trang": 6386,
+   "nguon": "https://bavi.quangngai.gov.vn/upload/2007096/20251208/Ph%E1%BB%A5%20l%E1%BB%A5c%201%20kinh%20ph%C3%AD%20k%C3%A8m%20KH.pdf"
+  }
+ ],
+ "may_quet": [
+  {
+   "may": "Ricoh fi-7700",
+   "nha_ban": "Tân Phát",
+   "gia_dong": 247900000,
+   "vat": "không rõ",
+   "cong_suat_to_ngay": null,
+   "nguon": "https://tanphat.com.vn/may-scan-tai-lieu.html"
+  },
+  {
+   "may": "Ricoh fi-7700",
+   "nha_ban": "VietBis",
+   "gia_dong": 248000000,
+   "vat": "không rõ",
+   "cong_suat_to_ngay": 44000,
+   "nguon": "https://vietbis.vn/ricoh/may-scan/may-scan-ricoh-fi-7700-17600.html"
+  },
+  {
+   "may": "Ricoh fi-7700",
+   "nha_ban": "Siêu Rẻ",
+   "gia_dong": 250000000,
+   "vat": "đã gồm",
+   "cong_suat_to_ngay": 91000,
+   "nguon": "https://mayvanphongsieure.com/may-scan-fujitsu-fi-7700.htm"
+  },
+  {
+   "may": "Ricoh fi-7700",
+   "nha_ban": "Nhật Tiến Thành",
+   "gia_dong": 250000000,
+   "vat": "không rõ",
+   "cong_suat_to_ngay": null,
+   "nguon": "https://nhattienthanh.com/top-5-may-scan-a3/"
+  }
+ ]
+}

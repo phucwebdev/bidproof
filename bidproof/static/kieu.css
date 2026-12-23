@@ -91,6 +91,21 @@ details p { margin: 0 0 12px; }
 mark { padding: 1px 4px; background: none; color: inherit; border-bottom: 2px solid var(--nen); }
 mark.dang { background: var(--nen); color: #fff; }
 
+.so-lieu { display: flex; flex-wrap: wrap; margin: 0 0 26px; border-top: 1px solid var(--ke); border-bottom: 1px solid var(--ke); }
+.so-lieu div { flex: 1 1 150px; padding: 12px 16px 12px 0; }
+.so-lieu dt { font-size: 13px; } .so-lieu dd { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+dl.so-lieu { gap: 0; }
+main > h2 { margin-top: 30px; } main > h2:first-of-type { margin-top: 0; }
+.cot { display: grid; gap: 8px; max-width: 760px; }
+.cot div { display: grid; grid-template-columns: 210px minmax(0, 1fr) 130px; gap: 14px; align-items: center; }
+.cot i { display: block; height: 18px; } .cot i b { display: block; height: 100%; background: var(--muc); } .cot .nay i b { background: var(--dau); } .cot .nhat i b { background: #8a9bbf; }
+.ghi { margin: 10px 0 0; max-width: 760px; font-size: 13px; color: var(--phu); }
+.thong-tin { max-width: 640px; grid-template-columns: 190px minmax(0, 1fr); }
+.du-tru input { text-align: right; } .du-tru td .o-so { width: 130px; margin-left: auto; }
+.du-tru tfoot th, .du-tru tfoot td { font-weight: 600; } .du-tru tfoot tr.lon td, .du-tru tfoot tr.lon th { font-size: 17px; }
+.duoc-chon { background: var(--chon); }
+.nghi p { margin: 4px 0 8px; } .nghi td:nth-child(2) { width: 40%; }
+
 dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 20px 24px 24px; border: 1px solid var(--chu); color: inherit; overflow-y: auto; }
 dialog::backdrop { background: rgb(20 26 38 / .5); }
 dialog form { display: grid; gap: 14px; } dialog form p { margin: 0; }
@@ -112,10 +127,14 @@ dialog form { display: grid; gap: 14px; } dialog form p { margin: 0; }
   .thanh .o { flex: 1 1 calc(50% - 6px); width: auto; } .thanh .tim { flex-basis: 100%; max-width: none; }
   .xep thead { display: none; }
   .xep tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--ke); }
-  .xep td { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 3px 8px; border: 0; text-align: left; white-space: normal; }
+  .xep td { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 8px; padding: 3px 8px; border: 0; text-align: left; white-space: normal; }
   .xep td:empty { display: none; }
   .xep td::before { content: attr(data-l); grid-row: 1 / span 3; color: var(--phu); font-size: 13px; }
   .xep td > * { grid-column: 2; } .xep td select { width: 100%; }
+  .cot div { grid-template-columns: 1fr auto; gap: 2px 10px; } .cot i { grid-column: 1 / -1; grid-row: 2; }
+  .thong-tin { grid-template-columns: 120px minmax(0, 1fr); }
+  .xep tfoot td, .xep tfoot th { display: block; border: 0; padding: 2px 8px; text-align: left; } .xep tfoot td::before { content: none; }
+  .du-tru td .o-so { width: 100%; margin: 0; } .nghi td:nth-child(2) { width: auto; } .so-lieu div { flex-basis: 45%; }
   .thu { padding: 20px 18px; } .o-nguoi { width: 104px; } .o-nguoi i { width: 13px; height: 13px; }
   .vai-tro td { white-space: nowrap; } .vai-tro th, .vai-tro td { padding-inline: 8px; }
 }

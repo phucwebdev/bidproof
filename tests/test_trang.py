@@ -11,7 +11,7 @@ client = TestClient(app)
 
 @pytest.mark.parametrize("url", [f"/{u}" for u in TRANG])
 @pytest.mark.parametrize("q", ["", "?sua_doi=true"])
-def test_nam_trang_deu_mo_duoc(url, q):
+def test_moi_trang_deu_mo_duoc(url, q):
     r = client.get(url + q)
     assert r.status_code == 200
     assert ("26/01/2027" if q else "19/01/2027") in r.text
@@ -25,7 +25,7 @@ def test_hoi_dap_co_so_trang_hoac_khong_tra_loi():
 
 def test_xuat_demo_khong_con_lien_ket_noi_bo():
     html = xuat()
-    assert html.count('class="app"') == 10
+    assert html.count('class="app"') == 2 * len(TRANG)
     assert 'href="/' not in html and 'src="/' not in html
 
 

@@ -47,12 +47,36 @@
 
   const dat_viec = (s, gia_tri) => { s.value = gia_tri; s.closest("tr").dataset.tt = gia_tri; };
 
+  // Dự trù: tính lại khi sửa khối lượng, đơn giá hoặc dự phòng. Ô trống thì không ra tổng.
+  const so = (n) => Math.round(n).toLocaleString("vi-VN");
+  const tinh = (b) => {
+    let goc = 0, du = true;
+    for (const tr of b.querySelectorAll("tr[data-hang]")) {
+      const [kl, dg] = [...tr.querySelectorAll("input")].map((i) => (i.value === "" || !i.validity.valid ? NaN : i.valueAsNumber));
+      const tien = kl * dg;
+      tr.querySelector("output").textContent = Number.isNaN(tien) ? "Chưa có" : so(tien);
+      if (Number.isNaN(tien)) du = false; else goc += tien;
+    }
+    const o = b.querySelector("[data-du-phong]"), dp = o.validity.valid ? o.valueAsNumber : NaN;
+    const tong = du ? goc * (1 + dp / 100) : NaN, gia = Number(b.dataset.gia);
+    const dat = (ten, chu) => (b.querySelector(`[data-ra="${ten}"]`).textContent = chu);
+    const thieu = Number.isNaN(tong);
+    dat("tong", thieu ? "Chưa đủ số liệu" : so(tong) + " đồng");
+    dat("con", thieu ? "Chưa tính được" : so(gia - tong) + " đồng (" + ((100 * (gia - tong)) / gia).toFixed(1).replace(".", ",") + "%)");
+    dat("trang", thieu ? "Chưa tính được" : so(tong / Number(b.dataset.trang)) + " đồng");
+    b.querySelector('[data-ra="con"]').classList.toggle("chu-thieu", tong > gia);
+  };
+  document.querySelectorAll(".du-tru").forEach(tinh);
   document.querySelectorAll(".xep").forEach(gan_nhan);
   document.querySelectorAll("[data-viec]").forEach((s) => viec[s.dataset.viec] && dat_viec(s, viec[s.dataset.viec]));
   document.querySelectorAll("tbody.kho").forEach((k) => them.forEach((g) => them_dong(k, g)));
   document.querySelectorAll(".chon").forEach((b) => chon(b.querySelector("tbody tr"), false));
 
-  document.addEventListener("input", (e) => { if (e.target.matches("[data-tim], [data-loc]")) loc(e.target.closest(".app")); });
+  document.addEventListener("input", (e) => {
+    if (e.target.matches("[data-tim], [data-loc]")) loc(e.target.closest(".app"));
+    const dt = e.target.closest(".du-tru");
+    if (dt) tinh(dt);
+  });
   document.addEventListener("change", (e) => {
     const ma = e.target.dataset?.viec;
     if (!ma) return;
@@ -79,6 +103,12 @@
     const mo = t.closest("[data-mo]");
     if (mo) return app.querySelector(`dialog[data-ten="${mo.dataset.mo}"]`).showModal();
     if (t.closest("[data-dong]")) return t.closest("dialog").close();
+    const chep = t.closest("[data-chep]");
+    if (chep) {
+      const bao = (chu) => { chep.textContent = chu; setTimeout(() => (chep.textContent = "Chép câu hỏi"), 1800); };
+      try { navigator.clipboard.writeText(chep.dataset.chep).then(() => bao("Đã chép"), () => bao("Không chép được")); } catch { bao("Không chép được"); }
+      return;
+    }
     const nhanh = t.closest("[data-loc-nhanh]");
     if (nhanh) {
       const s = app.querySelector('[data-loc="kl"]');
