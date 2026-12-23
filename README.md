@@ -62,28 +62,66 @@ Mọi bảng đều bật RLS mà không có policy, nên REST API công khai c�
 | GET, POST | `/api/giay-to` | Xem, thêm giấy tờ vào kho chung |
 | GET | `/healthz`, `/readyz` | Máy chủ còn sống; còn kết nối được database |
 
+## Docker
+
+```
+docker compose up --build        # Postgres 17 + BidProof, có gói mẫu, mở http://localhost:8000
+docker compose down -v           # tắt và xóa dữ liệu
+```
+
+Ảnh dựng hai bước, chạy trên `distroless/cc` bằng người dùng không phải root, có `HEALTHCHECK` gọi `bidproof kiem-tra-song` (ảnh không có shell hay curl). Compose chạy app với hệ tệp chỉ đọc, bỏ mọi capability. Muốn compose nối Supabase thay vì Postgres trong máy, đặt `COMPOSE_DATABASE_URL` trong `.env` (tên khác `DATABASE_URL` để không vô tình trỏ vào Supabase).
+
+## Kubernetes
+
+Manifest dựng bằng kustomize, trong `deploy/k8s/`:
+
+| Thư mục | Dùng cho |
+|---|---|
+| `base/` | Deployment (initContainer chạy migration), Service, HPA 2–4 pod theo CPU, PodDisruptionBudget, NetworkPolicy, ServiceAccount không token, namespace Pod Security `restricted` |
+| `overlays/local/` | Cụm thử (kind, minikube, Docker Desktop): thêm Postgres trong cụm và gói mẫu |
+| `overlays/staging/` | 1 pod, log debug, nạp gói mẫu |
+| `overlays/production/` | Thêm Ingress (ingress-nginx, cert-manager); đổi `bidproof.example.com` thành tên miền thật |
+
+Chạy thử trên kind:
+
+```
+docker build -t bidproof:local .
+kind create cluster && kind load docker-image bidproof:local
+kubectl apply -k deploy/k8s/overlays/local
+kubectl -n bidproof-local port-forward svc/bidproof 8000:80
+./scripts/thu_khoi.sh http://127.0.0.1:8000
+```
+
+Staging và production đọc chuỗi kết nối từ secret `bidproof-db` (khóa `DATABASE_URL`); CI tạo secret này, không lưu trong repo. Mỗi pod giữ tối đa 3 kết nối (`DB_MAX_CONN`), 4 pod là 12 kết nối, vừa giới hạn Session pooler của gói Supabase miễn phí. Tăng `maxReplicas` thì xem lại hai số này.
+
+Pod chạy không root, hệ tệp chỉ đọc, bỏ mọi capability, seccomp `RuntimeDefault`. Readiness hỏi `/readyz` (có gọi Postgres), mất DB thì pod tự rời Service. Trước khi tắt, pod chờ 5 giây cho Service gỡ nó ra rồi máy chủ mới tắt êm.
+
 ## CI/CD
 
 `.github/workflows/ci-cd.yml` chạy mỗi lần đẩy mã và mỗi pull request:
 
-1. `cargo fmt`, `clippy`, `cargo test` với Postgres 17 thật.
-2. Dựng ảnh Docker. Pull request chỉ dựng thử; nhánh `main` đẩy lên `ghcr.io/<chủ repo>/bidproof`.
-3. Trên `main`, môi trường `production`: chạy migration trên Supabase rồi gọi deploy hook. Bước nào thiếu secret thì bỏ qua.
+1. **Kiểm tra mã:** `cargo fmt`, `clippy`, `cargo test` với Postgres 17 thật.
+2. **Kiểm tra cấu hình:** hadolint cho Dockerfile, `docker compose config`, kubeconform cho cả ba overlay, trivy quét lỗ hổng trong `Cargo.lock` và cấu hình sai.
+3. **Ảnh:** dựng, trivy quét lỗ hổng CRITICAL/HIGH, rồi đẩy lên `ghcr.io/<chủ repo>/bidproof` kèm SBOM và provenance. Pull request chỉ dựng và quét, không đẩy.
+4. **Chạy thử:** bật `docker compose` và chạy `scripts/thu_khoi.sh`; dựng cụm kind, triển khai `overlays/local`, chạy lại script qua Service.
+5. **Chỉ trên `main`:** triển khai lên `staging` rồi `production` bằng `.github/workflows/trien-khai.yml`: chạy migration trên Supabase, áp manifest với ảnh theo đúng digest vừa dựng, chờ cuộn bản; bản mới không lên thì tự `rollout undo`.
 
-Secret cần đặt trong Settings > Environments > production:
+Secret đặt riêng cho từng environment (Settings > Environments > staging / production). Thiếu secret nào thì bỏ qua bước đó:
 
 | Secret | Giá trị |
 |---|---|
-| `SUPABASE_DATABASE_URL` | Chuỗi kết nối Session pooler của Supabase |
-| `DEPLOY_HOOK_URL` | Deploy hook của nơi chạy máy chủ, ví dụ Render (`https://api.render.com/deploy/srv-...?key=...`) |
+| `SUPABASE_DATABASE_URL` | Chuỗi Session pooler của Supabase, cổng 5432 |
+| `KUBE_CONFIG` | Nội dung kubeconfig của cụm |
+| `GHCR_PULL_TOKEN` | PAT quyền `read:packages`, chỉ cần khi gói ảnh trên GHCR để riêng tư |
+| `DEPLOY_HOOK_URL` | Deploy hook nếu chạy trên Render thay vì Kubernetes |
 
-Nơi chạy máy chủ cần biến `DATABASE_URL`, và có thể đặt `BIDPROOF_MIGRATE=0` vì CI/CD đã chạy migration.
+Nên bật "Required reviewers" cho environment `production` để mỗi lần lên production phải có người bấm duyệt.
 
 ## Mã nguồn
 
 ```
 src/
-  main.rs        chạy máy chủ, lệnh nap-mau, migrate, xuat-demo
+  main.rs        chạy máy chủ, lệnh nap-mau, migrate, xuat-demo, kiem-tra-song
   web.rs         trang, API, tệp tĩnh
   kho.rs         Postgres hoặc dữ liệu mẫu trong bộ nhớ, bộ đệm
   tinh_toan.rs   gom kết quả các quy tắc cho một trang
@@ -96,6 +134,8 @@ migrations/       lược đồ Postgres
 du_lieu_mau/      gói thầu giả
 du_lieu_cong_khai/ số liệu thật từ báo và trang bán hàng, có nguồn
 tests/
+deploy/k8s/       manifest Kubernetes (kustomize)
+scripts/thu_khoi.sh  gọi thử một máy chủ đang chạy, CI dùng sau compose và kind
 ```
 
 ## Hiệu năng

@@ -10,3 +10,6 @@ tests/
 du_lieu_that/
 tai_len/
 demo.html
+deploy/
+scripts/
+docker-compose.yml

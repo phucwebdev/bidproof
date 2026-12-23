@@ -1,3 +1,5 @@
+# Luồng: kiểm tra mã -> kiểm tra cấu hình -> dựng và quét ảnh -> chạy thử (compose, kind)
+#        -> (chỉ main) staging -> production.
 name: ci-cd
 on:
   push:
@@ -8,8 +10,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 env:
   CARGO_TERM_COLOR: always
+  ANH_THU: bidproof:local
 
 jobs:
   kiem-tra:
@@ -36,21 +43,66 @@ jobs:
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
 
+  cau-hinh:
+    name: Dockerfile, compose, manifest K8s
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: Dockerfile
+      - run: docker compose config --quiet
+      - name: Cài kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+      - name: Dựng và kiểm tra từng overlay
+        run: |
+          for o in local staging production; do
+            echo "::group::$o"
+            kubectl kustomize "deploy/k8s/overlays/$o" | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+            echo "::endgroup::"
+          done
+      - name: Quét lỗ hổng thư viện (Cargo.lock) và cấu hình
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
   anh:
-    name: Dựng ảnh Docker
-    needs: kiem-tra
+    name: Dựng, quét và đẩy ảnh
+    needs: [kiem-tra, cau-hinh]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     outputs:
       anh: ${{ steps.ten.outputs.anh }}
-      digest: ${{ steps.dung.outputs.digest }}
+      digest: ${{ steps.day.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
       - id: ten
         run: echo "anh=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3
+      - name: Dựng ảnh vào máy chạy để quét
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.ANH_THU }}
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Quét lỗ hổng trong ảnh
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.ANH_THU }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
       - if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
@@ -64,49 +116,84 @@ jobs:
           tags: |
             type=sha,format=long
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
-      - id: dung
+      # Lần dựng này lấy hết từ cache của bước trên; pull request không đẩy ảnh.
+      - id: day
         uses: docker/build-push-action@v6
         with:
           context: .
-          # Pull request chỉ dựng thử, không đẩy ảnh.
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_SHA=${{ github.sha }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          provenance: mode=max
+          sbom: true
 
-  trien-khai:
-    name: Migration Supabase và triển khai
-    needs: anh
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  chay-thu:
+    name: Chạy thử (docker compose, kind)
+    needs: [kiem-tra, cau-hinh]
     runs-on: ubuntu-latest
-    environment: production
-    concurrency:
-      group: production
-      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.ANH_THU }}
+          cache-from: type=gha
+
+      - name: docker compose
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 120
+          ./scripts/thu_khoi.sh http://127.0.0.1:8000
+      - name: Log compose khi lỗi
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: bidproof
+      - name: Triển khai overlay local lên kind
+        run: |
+          kind load docker-image "$ANH_THU" --name bidproof
+          kubectl apply -k deploy/k8s/overlays/local
+          kubectl -n bidproof-local rollout status statefulset/postgres --timeout=120s
+          kubectl -n bidproof-local rollout status deployment/bidproof --timeout=180s
+      - name: Gọi thử qua Service
+        run: |
+          kubectl -n bidproof-local port-forward svc/bidproof 8080:80 &
+          sleep 3
+          ./scripts/thu_khoi.sh http://127.0.0.1:8080
+      - name: Trạng thái cụm khi lỗi
+        if: failure()
+        run: |
+          kubectl -n bidproof-local get all,events
+          kubectl -n bidproof-local describe pods
+          kubectl -n bidproof-local logs deploy/bidproof --all-containers --tail=200 || true
+
+  staging:
+    needs: [anh, chay-thu]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    uses: ./.github/workflows/trien-khai.yml
+    with:
+      moi_truong: staging
+      overlay: staging
+      anh: ${{ needs.anh.outputs.anh }}@${{ needs.anh.outputs.digest }}
+    secrets: inherit
     permissions:
       contents: read
       packages: read
-    env:
-      SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
-      DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
-      ANH: ${{ needs.anh.outputs.anh }}@${{ needs.anh.outputs.digest }}
-    steps:
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      # Migration chạy trước khi đổi bản; lỗi thì dừng, bản đang chạy giữ nguyên.
-      - name: Chạy migration trên Supabase
-        if: env.SUPABASE_DATABASE_URL != ''
-        run: docker run --rm -e DATABASE_URL="$SUPABASE_DATABASE_URL" "$ANH" migrate
-      - name: Gọi deploy hook
-        if: env.DEPLOY_HOOK_URL != ''
-        # Render: hook dạng https://api.render.com/deploy/srv-...?key=..., imgURL chọn đúng ảnh vừa dựng.
-        run: curl -fsS -X POST "${DEPLOY_HOOK_URL}&imgURL=$(printf %s "$ANH" | jq -sRr @uri)" -o /dev/null
-      - name: Tóm tắt
-        run: |
-          echo "Ảnh: \`$ANH\`" >> "$GITHUB_STEP_SUMMARY"
-          [ -n "$SUPABASE_DATABASE_URL" ] || echo "Chưa có secret SUPABASE_DATABASE_URL nên bỏ qua migration." >> "$GITHUB_STEP_SUMMARY"
-          [ -n "$DEPLOY_HOOK_URL" ] || echo "Chưa có secret DEPLOY_HOOK_URL nên chưa triển khai." >> "$GITHUB_STEP_SUMMARY"
+
+  production:
+    needs: [anh, staging]
+    uses: ./.github/workflows/trien-khai.yml
+    with:
+      moi_truong: production
+      overlay: production
+      anh: ${{ needs.anh.outputs.anh }}@${{ needs.anh.outputs.digest }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read

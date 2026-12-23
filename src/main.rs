@@ -49,6 +49,29 @@ async fn tat() {
     tracing::info!("đang tắt máy chủ");
 }
 
+/// Gọi /healthz của máy chủ đang chạy trong cùng máy. Dùng cho HEALTHCHECK của Docker,
+/// vì ảnh distroless không có curl hay shell.
+async fn kiem_tra_song(cong: u16) -> anyhow::Result<()> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let lam = async {
+        let mut tcp = tokio::net::TcpStream::connect(("127.0.0.1", cong)).await?;
+        tcp.write_all(b"GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await?;
+        let mut dau = [0u8; 12];
+        tcp.read_exact(&mut dau).await?;
+        anyhow::Ok(dau)
+    };
+    let dau = tokio::time::timeout(Duration::from_secs(3), lam)
+        .await
+        .context("quá 3 giây không trả lời")??;
+    anyhow::ensure!(
+        dau.ends_with(b" 200"),
+        "/healthz trả về {}",
+        String::from_utf8_lossy(&dau)
+    );
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // Đọc .env nếu có; biến môi trường đặt sẵn được ưu tiên.
@@ -90,8 +113,11 @@ async fn main() -> anyhow::Result<()> {
             std::fs::write(duong, bidproof::xuat_demo::xuat(&st).await?)?;
             println!("Đã ghi {duong}");
         }
+        Some("kiem-tra-song") => kiem_tra_song(bien_so("PORT", 8000u16)?).await?,
         Some(khac) => {
-            anyhow::bail!("không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>")
+            anyhow::bail!(
+                "không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>, kiem-tra-song"
+            )
         }
         None => {
             let kho = tao_kho(bien("BIDPROOF_MIGRATE").as_deref() != Some("0")).await?;

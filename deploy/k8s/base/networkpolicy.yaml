@@ -1,0 +1,23 @@
+# Chỉ mở cổng 8000 vào pod; ra ngoài chỉ được DNS, Postgres (5432 Session pooler,
+# 6543 Transaction pooler) và HTTPS (dịch vụ VNPT sau này).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bidproof
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: web
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:
+        - port: 8000
+          protocol: TCP
+  egress:
+    - ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+    - ports:
+        - { port: 5432, protocol: TCP }
+        - { port: 6543, protocol: TCP }
+        - { port: 443, protocol: TCP }

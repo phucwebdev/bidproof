@@ -1,0 +1,9 @@
+# Production. CI đặt ảnh theo digest vừa dựng và tạo secret bidproof-db
+# từ secret SUPABASE_DATABASE_URL của environment production.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bidproof
+
+resources:
+  - ../../base
+  - ingress.yaml
