@@ -346,10 +346,10 @@ pub async fn nap_mau(pool: &PgPool) -> anyhow::Result<bool> {
     sqlx::query(
         "insert into yeu_cau (goi_id, thu_tu, ma, loai, nhom, noi_dung, trang, phong, nguoi, giay_to, \
          truoc_dong_thau, trang_thai) \
-         select $1, r.n, r.ma, r.loai, r.nhom, r.noi_dung, r.trang, r.phong, r.nguoi, r.giay_to, \
+         select $1, e.n, r.ma, r.loai, r.nhom, r.noi_dung, r.trang, r.phong, r.nguoi, r.giay_to, \
          r.truoc_dong_thau, r.trang_thai \
-         from json_to_recordset($2::json) with ordinality as r(ma text, loai text, nhom text, noi_dung text, \
-         trang int, phong text, nguoi text, giay_to text, truoc_dong_thau int, trang_thai text, n int)",
+         from json_array_elements($2::json) with ordinality as e(v, n), json_to_record(e.v) as r(ma text, loai text, nhom text, noi_dung text, \
+         trang int, phong text, nguoi text, giay_to text, truoc_dong_thau int, trang_thai text)",
     )
     .bind(id)
     .bind(serde_json::to_string(&hs.goi.yeu_cau)?)
@@ -359,9 +359,9 @@ pub async fn nap_mau(pool: &PgPool) -> anyhow::Result<bool> {
     sqlx::query(
         "insert into giay_to (ten, loai, cua_ai, het_han, ghi_chu, da_xem) \
          select r.ten, r.loai, r.cua_ai, r.het_han, r.ghi_chu, r.da_xem \
-         from json_to_recordset($1::json) with ordinality as r(ten text, loai text, cua_ai text, het_han date, \
-         ghi_chu text, da_xem boolean, n int) \
-         where not exists (select 1 from giay_to) order by r.n",
+         from json_array_elements($1::json) with ordinality as e(v, n), json_to_record(e.v) as r(ten text, loai text, cua_ai text, het_han date, \
+         ghi_chu text, da_xem boolean) \
+         where not exists (select 1 from giay_to) order by e.n",
     )
     .bind(serde_json::to_string(&hs.giay_to)?)
     .execute(&mut *tx)
@@ -370,9 +370,9 @@ pub async fn nap_mau(pool: &PgPool) -> anyhow::Result<bool> {
     sqlx::query(
         "insert into nhan_su (ho_ten, so_dinh_danh, vai_tro, chung_chi_het_han) \
          select r.ho_ten, r.so_dinh_danh, r.vai_tro, r.chung_chi_het_han \
-         from json_to_recordset($1::json) with ordinality as r(ho_ten text, so_dinh_danh text, vai_tro text[], \
-         chung_chi_het_han date, n int) \
-         where not exists (select 1 from nhan_su) order by r.n",
+         from json_array_elements($1::json) with ordinality as e(v, n), json_to_record(e.v) as r(ho_ten text, so_dinh_danh text, vai_tro text[], \
+         chung_chi_het_han date) \
+         where not exists (select 1 from nhan_su) order by e.n",
     )
     .bind(serde_json::to_string(&hs.nhan_su)?)
     .execute(&mut *tx)
