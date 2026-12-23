@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { RefreshCwIcon } from "lucide-react"
+import { RefreshCwIcon, Rows3Icon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
@@ -9,7 +9,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -19,10 +19,10 @@ import { KET_LUAN, type DongYeuCau } from "@/lib/types"
 
 const chuaDat = (ds: DongYeuCau[]) => {
   const n = ds.filter((r) => r.kq.ket_luan !== "Đạt").length
-  return n ? `${n} chưa đạt` : "Đạt hết"
+  return n && ds.length > 1 ? `${n} chưa đạt` : null
 }
 
-const GOM = ["Nhóm hồ sơ", "Phòng", "Kết luận", "Không gom"] as const
+const GOM = ["Theo nhóm", "Theo phòng", "Theo kết luận", "Không gom"] as const
 
 export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: DongYeuCau[]; initialKl: string; initialMa?: string }) {
   const [q, setQ] = React.useState("")
@@ -55,17 +55,17 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
     setNhomHs("")
   }
   const nhanNhom = (r: DongYeuCau) =>
-    gom === "Phòng" ? r.yc.phong : gom === "Kết luận" ? r.kq.ket_luan : gom === "Nhóm hồ sơ" ? r.yc.nhom : ""
-  const nhom = gomNhom(sorted, nhanNhom, gom === "Kết luận" ? KET_LUAN : undefined)
+    gom === "Theo phòng" ? r.yc.phong : gom === "Theo kết luận" ? r.kq.ket_luan : gom === "Theo nhóm" ? r.yc.nhom : ""
+  const nhom = gomNhom(sorted, nhanNhom, gom === "Theo kết luận" ? KET_LUAN : undefined)
 
   return (
     <div className="flex flex-col gap-4">
       <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Mã, nội dung, giấy tờ, người" />
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm yêu cầu" />
         <FilterSelect label="Nhóm hồ sơ" value={nhomHs} onChange={setNhomHs} options={demLuaChon(rows, (r) => r.yc.nhom)} />
         <FilterSelect label="Kết luận" value={kl} onChange={setKl} options={demLuaChon(rows, (r) => r.kq.ket_luan, KET_LUAN)} />
         <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={demLuaChon(rows, (r) => r.yc.phong)} />
-        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} tatCa={null} />
+        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} icon={Rows3Icon} tatCa={null} />
         <ExportCsvButton
           filename="bidproof-yeu-cau.csv"
           headers={["Mã", "Yêu cầu", "Nhóm", "Giấy tờ", "Phụ trách", "Phòng", "Trang", "Kết luận"]}
@@ -114,31 +114,22 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
                             {r.yc.noi_dung}
                           </button>
                           <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                            <span>
-                              <span className="so sm:hidden">{r.yc.ma}</span>
-                              {gom !== GOM[0] && (
-                                <>
-                                  <span className="sm:hidden"> · </span>
-                                  {r.yc.nhom}
-                                </>
-                              )}
-                            </span>
+                            <span className="so sm:hidden">{r.yc.ma}</span>
                             {r.doi && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
                                   <Badge variant="secondary" className="h-4.5 text-[11px]">
                                     <RefreshCwIcon data-icon="inline-start" />
-                                    Đổi theo sửa đổi
+                                    Đổi
                                   </Badge>
                                 </TooltipTrigger>
-                                <TooltipContent>Kết luận khác với hồ sơ mời thầu ban đầu</TooltipContent>
+                                <TooltipContent>Kết luận đổi theo văn bản sửa đổi</TooltipContent>
                               </Tooltip>
                             )}
                           </div>
                         </TableCell>
                         <TableCell className="hidden whitespace-normal md:table-cell">
-                          <div>{r.yc.nguoi}</div>
-                          <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
+                          {r.yc.nguoi}
                         </TableCell>
                         <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
                         <TableCell className="pr-4">
@@ -152,9 +143,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
           </Table>
         </Card>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {loc.length}/{rows.length} yêu cầu.
-      </p>
+      <SoDong hien={loc.length} tong={rows.length} />
 
       <Sheet open={!!chon} onOpenChange={(o) => !o && setChon(null)}>
         <SheetContent className="sm:max-w-lg">{chon && <RequirementDetail row={chon} />}</SheetContent>

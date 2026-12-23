@@ -39,6 +39,7 @@ export function GroupRow({
 }: {
   ten: string
   so: number
+  /** Chỉ dùng cho con số đáng chú ý của nhóm. */
   phu?: React.ReactNode
   dong: boolean
   onToggle: () => void

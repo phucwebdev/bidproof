@@ -13,13 +13,13 @@ import type { DongYeuCau } from "@/lib/types"
 
 export function RequirementDetail({ row }: { row: DongYeuCau }) {
   const { yc, kq } = row
-  const lienKet = yc.loai === "bao_lanh" ? { href: "/ra-soat", t: "Mở rà soát thư bảo lãnh" } : yc.loai === "nhan_su" ? { href: "/nhan-su", t: "Mở xếp nhân sự" } : null
+  const lienKet = yc.loai === "bao_lanh" ? { href: "/ra-soat", t: "Mở bảo lãnh" } : yc.loai === "nhan_su" ? { href: "/nhan-su", t: "Mở nhân sự" } : null
   const thongTin: [string, React.ReactNode][] = [
-    ["Nguồn", `Hồ sơ mời thầu, trang ${yc.trang}`],
+    ["Nguồn", `Trang ${yc.trang}`],
     ["Nhóm", yc.nhom],
     ["Giấy tờ", yc.giay_to],
     ["Phụ trách", `${yc.nguoi}, ${yc.phong}`],
-    ["Hạn xong", <span key="h" className="so">{ngay(row.han)}</span>],
+    ["Hạn", <span key="h" className="so">{ngay(row.han)}</span>],
   ]
 
   return (

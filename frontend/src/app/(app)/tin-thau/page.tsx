@@ -11,7 +11,7 @@ import { TinThauProvider } from "@/features/tin-thau/tin-thau-context"
 import { layThongKeTinThau, layTinThau } from "@/lib/api"
 import { chuKy, chuoiTruyVan, laLinhVuc, laLoai, type BoLocTin } from "@/lib/tin-thau"
 
-export const metadata: Metadata = { title: "Tin thầu toàn quốc" }
+export const metadata: Metadata = { title: "Tin thầu" }
 export const dynamic = "force-dynamic"
 
 export default async function TinThauPage({ searchParams }: { searchParams: Promise<{ q?: string; loai?: string; linh_vuc?: string; tinh?: string }> }) {
@@ -23,9 +23,8 @@ export default async function TinThauPage({ searchParams }: { searchParams: Prom
 
   return (
     <TinThauProvider thongKe={thongKe}>
-      <PageHeader
-        title="Tin thầu toàn quốc"
-        description={`Tin trúng thầu, mời thầu và đấu giá từ Báo Đấu thầu (cơ quan của Bộ Tài chính), tự cập nhật khoảng mỗi ${chuKy(thongKe.chu_ky_giay)}.`}
+      <PageHeader title="Tin thầu"
+        info={`Nguồn: Báo Đấu thầu. Tự cập nhật khoảng mỗi ${chuKy(thongKe.chu_ky_giay)}.`}
       >
         {thongKe.co_csdl && <LiveIndicator />}
       </PageHeader>
@@ -45,7 +44,7 @@ export default async function TinThauPage({ searchParams }: { searchParams: Prom
           <TinStats />
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start">
             <section className="flex min-w-0 flex-col gap-3" aria-labelledby="tin-moi">
-              <h2 id="tin-moi" className="text-base font-semibold">
+              <h2 id="tin-moi" className="sr-only">
                 Tin mới nhất
               </h2>
               <NewsList dau={ds} locDau={loc} dsTinh={dsTinh} bayGioDau={Date.now()} />

@@ -144,7 +144,8 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 ## Components
 
 - Trạng thái: `StatusBadge` (Badge + icon). Badge có thêm biến thể `success`, `warning`.
-- Lọc: mọi danh sách lựa chọn dùng dropdown `FilterSelect` có nhãn và số đếm; `InputGroup` để tìm.
+- Lọc: mọi danh sách lựa chọn dùng dropdown `FilterSelect` có số đếm, chưa chọn thì hiện tên bộ lọc, đã chọn thì chỉ hiện giá trị; `InputGroup` để tìm.
+- Ít chữ nhất có thể: không câu mô tả dưới tiêu đề, lưu ý cần thiết nằm trong nút “i” (`InfoTip`).
 - Bảng dài: gom dòng theo nhóm bằng `GroupRow` + `gomNhom`, mỗi nhóm đóng mở được.
 - Gói thầu và tin thầu luôn chia theo lĩnh vực (`TEN_LINH_VUC` trong `lib/tin-thau.ts`). Đổi gói ở `GoiSwitcher`.
 - Chi tiết một dòng: `Sheet` bên phải. Tóm tắt cho giám đốc: `Dialog`.

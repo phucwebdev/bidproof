@@ -4,17 +4,14 @@ import { PageHeader } from "@/components/shared/page-header"
 import { TaskBoard } from "@/features/viec/task-board"
 import { duLieu } from "@/lib/data"
 
-export const metadata: Metadata = { title: "Việc của tôi" }
+export const metadata: Metadata = { title: "Việc" }
 
 export default async function ViecPage() {
   const d = await duLieu()
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
   return (
     <>
-      <PageHeader
-        title="Việc của tôi"
-        description="Việc cần làm cho các yêu cầu chưa đạt, xếp theo hạn tính lùi từ ngày đóng thầu; trạng thái lưu chung cho cả đội."
-      />
+      <PageHeader title="Việc" />
       <TaskBoard rows={viec} maGoi={d.goi.ma} />
     </>
   )

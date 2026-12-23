@@ -3,7 +3,7 @@
 import * as React from "react"
 import { ArrowRightIcon } from "lucide-react"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { cn } from "@/lib/utils"
@@ -93,7 +93,7 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
                   >
                     {k.muc}
                   </button>
-                  <div className="text-xs text-muted-foreground">{k.ly_do}</div>
+                  {k.ket_luan !== "Đạt" && <div className="text-xs text-muted-foreground">{k.ly_do}</div>}
                   <div className="mt-2 md:hidden">
                     <SoSanh k={k} />
                   </div>
@@ -113,7 +113,6 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
       <Card className="xl:sticky xl:top-20">
         <CardHeader>
           <CardTitle>Thư bảo lãnh dự thầu</CardTitle>
-          <CardDescription>Bấm phần gạch chân để xem mục tương ứng trong bảng.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <article className="flex flex-col gap-4 rounded-lg border bg-muted/30 p-4 font-serif text-[15px] leading-8 break-words sm:p-6">

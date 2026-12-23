@@ -22,9 +22,8 @@ export function ExportCsvButton({ filename, headers, rows }: { filename: string;
     toast.success(`Đã xuất ${rows.length} dòng`, { description: filename })
   }
   return (
-    <Button variant="outline" onClick={xuat} disabled={rows.length === 0}>
-      <DownloadIcon data-icon="inline-start" />
-      Xuất CSV
+    <Button variant="outline" size="icon" aria-label="Xuất CSV" title="Xuất CSV" onClick={xuat} disabled={rows.length === 0}>
+      <DownloadIcon />
     </Button>
   )
 }

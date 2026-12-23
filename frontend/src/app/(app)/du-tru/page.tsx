@@ -1,16 +1,17 @@
 import type { Metadata } from "next"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/shared/page-header"
+import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { DonGiaChart } from "@/features/charts/du-tru-charts"
 import { BudgetCalculator } from "@/features/du-tru/budget-calculator"
 import { duLieu } from "@/lib/data"
 import { so, ty } from "@/lib/format"
 
-export const metadata: Metadata = { title: "Dự trù chi phí" }
+export const metadata: Metadata = { title: "Dự trù" }
 
 export default async function DuTruPage() {
   const d = await duLieu()
@@ -20,10 +21,7 @@ export default async function DuTruPage() {
 
   return (
     <>
-      <PageHeader
-        title="Dự trù chi phí"
-        description={`Ước tính chi phí làm gói ${ty(q.gia_goi)} (${so(q.so_trang)} trang trong ${q.so_ngay} ngày) và so đơn giá mỗi trang với các gói khác.`}
-      />
+      <PageHeader title="Dự trù" />
 
       {d.du_tru.length ? (
         <BudgetCalculator
@@ -41,7 +39,7 @@ export default async function DuTruPage() {
       ) : (
         <Empty className="border py-10">
           <EmptyHeader>
-            <EmptyTitle>Chưa có bảng dự trù để xem</EmptyTitle>
+            <EmptyTitle>Chưa có dự trù</EmptyTitle>
             <EmptyDescription>Gói này chưa lập dự trù, hoặc tài khoản của bạn không được xem giá.</EmptyDescription>
           </EmptyHeader>
         </Empty>
@@ -50,11 +48,13 @@ export default async function DuTruPage() {
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Đơn giá mỗi trang</CardTitle>
-            <CardDescription>
-              Gói đang làm tính theo giá gói, các gói trước tính theo giá trúng
-              {d.giua ? `; vạch đứt là mức giữa các gói trước (${so(d.giua)} đồng/trang)` : ""}. Chưa quy đổi trượt giá giữa các năm.
-            </CardDescription>
+            <CardTitle className="flex items-center gap-1">
+              Đồng/trang
+              <InfoTip label="Đồng/trang">
+                Gói đang làm tính theo giá gói, các gói trước tính theo giá trúng
+                {d.giua ? `; vạch đứt là mức giữa (${so(d.giua)})` : ""}. Chưa quy đổi trượt giá.
+              </InfoTip>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <DonGiaChart
@@ -73,15 +73,15 @@ export default async function DuTruPage() {
 
         <Card className="pb-0">
           <CardHeader>
-            <CardTitle>Đơn giá từ nguồn công khai</CardTitle>
-            <CardDescription>
-              Tổng tiền chia số trang. Phạm vi công việc mỗi nguồn có thể khác nhau, nên chỉ để tham khảo, không phải giá thành.
-            </CardDescription>
+            <CardTitle className="flex items-center gap-1">
+              Nguồn công khai
+              <InfoTip label="Nguồn công khai">Tổng tiền chia số trang. Phạm vi công việc có thể khác nhau, nên chỉ để tham khảo, không phải giá thành.</InfoTip>
+            </CardTitle>
           </CardHeader>
           <Table>
             <TableHeader className="bg-muted/50">
               <TableRow>
-                <TableHead className="pl-4">Nguồn số liệu</TableHead>
+                <TableHead className="pl-4">Nguồn</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Tổng tiền</TableHead>
                 <TableHead className="text-right">Đồng/trang</TableHead>
                 <TableHead className="pr-4">

@@ -20,8 +20,8 @@ export function LiveIndicator() {
       <span className="font-medium">{song ? "Trực tiếp" : ketNoi === "noi_lai" ? "Đang kết nối lại" : "Đang kết nối"}</span>
       {luc && (
         <span className="text-muted-foreground">
-          · Lượt thu lúc <span className="so">{gioVN(luc)}</span>
-          {lanThu?.loi ? ", nguồn báo lỗi" : `, mới ${lanThu?.so_moi ?? 0} tin`}
+          <span className="so">{gioVN(luc)}</span>
+          {lanThu?.loi && ", nguồn báo lỗi"}
         </span>
       )}
     </div>

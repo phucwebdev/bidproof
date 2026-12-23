@@ -8,20 +8,20 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import type { HoiDap } from "@/lib/types"
 
-/** Nút "Hỏi về gói thầu" ở đầu trang, mở danh sách câu hỏi thường gặp kèm trang dẫn chứng. */
+/** Nút "Hỏi" ở đầu trang, mở danh sách câu hỏi thường gặp kèm trang dẫn chứng. */
 export function AskSheet({ items }: { items: HoiDap[] }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
         <Button variant="outline">
           <MessageCircleQuestionIcon data-icon="inline-start" />
-          Hỏi về gói thầu
+          Hỏi
         </Button>
       </SheetTrigger>
       <SheetContent className="sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>Hỏi về gói thầu</SheetTitle>
-          <SheetDescription>Mỗi câu trả lời dẫn trang trong hồ sơ mời thầu.</SheetDescription>
+          <SheetTitle>Hỏi</SheetTitle>
+          <SheetDescription className="sr-only">Mỗi câu trả lời dẫn trang trong hồ sơ mời thầu.</SheetDescription>
         </SheetHeader>
         <Accordion type="single" collapsible className="overflow-y-auto px-4">
           {items.map((h) => (

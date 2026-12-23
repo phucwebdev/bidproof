@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -88,7 +88,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
     <>
       <div className="flex flex-col gap-3">
         <FilterBar>
-          <SearchInput value={q} onChange={setQ} placeholder="Tên giấy tờ" />
+          <SearchInput value={q} onChange={setQ} placeholder="Tìm giấy tờ" />
           <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(rows, (g) => g.loai)} />
           <FilterSelect
             label="Tình trạng"
@@ -109,7 +109,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
           />
           <Button className="sm:ml-auto" onClick={() => setMo(true)}>
             <PlusIcon data-icon="inline-start" />
-            Thêm giấy tờ
+            Thêm
           </Button>
         </FilterBar>
 
@@ -160,9 +160,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
             </Table>
           </Card>
         )}
-        <p className="text-xs text-muted-foreground">
-          Hiển thị {sorted.length}/{tatCa.length} giấy tờ.
-        </p>
+        <SoDong hien={sorted.length} tong={tatCa.length} />
       </div>
 
       <Dialog
@@ -176,7 +174,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
           <form onSubmit={luu} className="flex flex-col gap-4">
             <DialogHeader>
               <DialogTitle>Thêm giấy tờ</DialogTitle>
-              <DialogDescription>Giấy tờ thêm ở đây dùng chung cho cả đội và cần người xác nhận lại.</DialogDescription>
+              <DialogDescription className="sr-only">Giấy tờ thêm ở đây dùng chung cho cả đội và cần người xác nhận lại.</DialogDescription>
             </DialogHeader>
             <FieldGroup>
               <Field>
@@ -217,7 +215,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
                 </Button>
               </DialogClose>
               <Button type="submit" disabled={dangLuu}>
-                {dangLuu ? "Đang lưu" : "Lưu vào kho"}
+                {dangLuu ? "Đang lưu" : "Lưu"}
               </Button>
             </DialogFooter>
           </form>
@@ -241,8 +239,8 @@ function ghiChuChu(g: GiayTo, nhapTay: boolean, ngayDongThau: string) {
 
 /** Quy tắc hiển thị giữ nguyên từ kho.html: so chuỗi ISO với ngày đóng thầu. */
 function GhiChu({ g, nhapTay, ngayDongThau }: { g: GiayTo; nhapTay: boolean; ngayDongThau: string }) {
-  if (nhapTay) return <Badge variant="warning">{GHI_CHU_NHAP_TAY}</Badge>
-  if (g.het_han && g.het_han < ngayDongThau) return <Badge variant="destructive">Hết hạn trước ngày đóng thầu</Badge>
-  if (g.da_xem) return <Badge variant="success">Đã xem và xác nhận</Badge>
+  if (nhapTay) return <Badge variant="warning">Chưa xác nhận</Badge>
+  if (g.het_han && g.het_han < ngayDongThau) return <Badge variant="destructive">Hết hạn trước đóng thầu</Badge>
+  if (g.da_xem) return <Badge variant="success">Đã xác nhận</Badge>
   return <span className="text-sm text-muted-foreground">{g.ghi_chu}</span>
 }

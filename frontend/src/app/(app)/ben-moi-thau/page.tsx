@@ -11,9 +11,10 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/shared/page-header"
+import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { Stat } from "@/components/shared/stat"
 import { DanhSachThanh } from "@/features/charts/market-charts"
@@ -26,7 +27,7 @@ export const metadata: Metadata = { title: "Bên mời thầu" }
 const ChuaCo = () => (
   <span className="inline-flex items-center gap-1.5 text-destructive">
     <CircleAlertIcon className="size-3.5" aria-hidden />
-    Chưa có thông tin
+    Chưa rõ
   </span>
 )
 
@@ -36,7 +37,6 @@ export default async function BenMoiThauPage() {
   const tongTrung = d.cua_ben.reduce((s, g) => s + g.gia_trung, 0)
   // Chỉ để hiển thị: trung bình đơn giản mức giảm của các gói đã biết.
   const giamTb = d.cua_ben.length ? d.cua_ben.reduce((s, g) => s + g.giam_gia, 0) / d.cua_ben.length : null
-  const nam = d.cua_ben.map((g) => g.nam)
   const thongTin: {
     k: string
     icon: LucideIcon
@@ -52,18 +52,17 @@ export default async function BenMoiThauPage() {
       thieu: !b.tam_ung,
     },
     {
-      k: "Thời gian thanh toán",
+      k: "Thanh toán",
       icon: CalendarClockIcon,
-      v: b.ngay_thanh_toan ? `${b.ngay_thanh_toan} ngày sau nghiệm thu` : <ChuaCo />,
+      v: b.ngay_thanh_toan ? `${b.ngay_thanh_toan} ngày` : <ChuaCo />,
       thieu: !b.ngay_thanh_toan,
     },
   ]
 
   return (
     <>
-      <PageHeader
-        title="Bên mời thầu"
-        description={`Điều kiện thanh toán và lịch sử mời thầu của ${b.ten} (${b.loai.toLowerCase()}, ${b.dia_ban}) để cân nhắc trước khi dự thầu.`}
+      <PageHeader title="Bên mời thầu"
+        info={`${b.ten} (${b.loai.toLowerCase()}, ${b.dia_ban})`}
       />
 
       {d.cua_ben.length > 0 && (
@@ -73,16 +72,14 @@ export default async function BenMoiThauPage() {
             tone="primary"
             label="Gói đã mời"
             value={d.cua_ben.length}
-            hint={nam.length ? `Từ năm ${Math.min(...nam)} đến ${Math.max(...nam)}` : undefined}
           />
-          <Stat icon={WalletIcon} tone="success" label="Tổng giá trúng" value={ty(tongTrung)} hint="Cộng các gói đã biết" />
+          <Stat icon={WalletIcon} tone="success" label="Tổng giá trúng" value={ty(tongTrung)} />
           <div className="col-span-2 sm:col-span-1">
             <Stat
               icon={TrendingDownIcon}
               tone="info"
-              label="Giảm giá trung bình"
+              label="Giảm trung bình"
               value={giamTb !== null ? pt(giamTb) : "Chưa rõ"}
-              hint="Giá trúng so với giá gói"
             />
           </div>
         </div>
@@ -91,8 +88,7 @@ export default async function BenMoiThauPage() {
       <div className="grid items-start gap-6 xl:grid-cols-5">
         <Card className="xl:col-span-3">
           <CardHeader>
-            <CardTitle>Điều kiện cần biết</CardTitle>
-            <CardDescription>Mục chưa có thông tin nên hỏi bên mời thầu trước khi nộp hồ sơ.</CardDescription>
+            <CardTitle>Điều kiện</CardTitle>
           </CardHeader>
           <CardContent>
             <dl className="divide-y text-sm">
@@ -112,8 +108,10 @@ export default async function BenMoiThauPage() {
         {d.nha_thau_ben.length > 0 && (
           <Card className="xl:col-span-2">
             <CardHeader>
-              <CardTitle>Nhà thầu từng trúng</CardTitle>
-              <CardDescription>Trúng nhiều gói chưa phải dấu hiệu sai phạm, chỉ là gợi ý để đọc kỹ hồ sơ mời thầu.</CardDescription>
+              <CardTitle className="flex items-center gap-1">
+              Nhà thầu từng trúng
+              <InfoTip label="Nhà thầu từng trúng">Trúng nhiều gói chưa phải dấu hiệu sai phạm.</InfoTip>
+            </CardTitle>
             </CardHeader>
             <CardContent>
               <DanhSachThanh
@@ -157,9 +155,9 @@ export default async function BenMoiThauPage() {
                       <TableCell className="pl-4 whitespace-normal">
                         <div className="font-medium">{g.ten}</div>
                         <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                          <span>Năm {g.nam}</span>
+                          <span>{g.nam}</span>
                           <span className="md:hidden">· {g.trung_thau}</span>
-                          <span className="sm:hidden">· Giá gói {ty(g.gia_goi)}</span>
+                          <span className="sm:hidden">· {ty(g.gia_goi)}</span>
                           {g.nguon.startsWith("http") && (
                             <span>
                               · <SourceLink href={g.nguon} />

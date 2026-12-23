@@ -34,12 +34,12 @@ export function DirectorSummary({
       <DialogTrigger asChild>
         <Button>
           <FileTextIcon data-icon="inline-start" />
-          Tóm tắt cho giám đốc
+          Tóm tắt
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Tóm tắt cho giám đốc</DialogTitle>
+          <DialogTitle>Tóm tắt</DialogTitle>
           <DialogDescription>
             {goi.ten} · {goi.ben} · Đóng thầu {goi.dong}
           </DialogDescription>
@@ -47,7 +47,7 @@ export function DirectorSummary({
         <div className="flex flex-col gap-4 text-sm">
           <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-lg border p-3">
-              <dt className="text-xs text-muted-foreground">Yêu cầu đã đạt</dt>
+              <dt className="text-xs text-muted-foreground">Yêu cầu đạt</dt>
               <dd className="so text-lg font-semibold">
                 {dat}/{tongYc}
               </dd>
@@ -59,7 +59,7 @@ export function DirectorSummary({
           </dl>
           {nghiGap.length > 0 && (
             <div className="flex flex-col gap-1.5">
-              <p className="font-medium">{nghiGap.length} điểm phải xác minh trước khi quyết định:</p>
+              <p className="font-medium">{nghiGap.length} điểm cần làm rõ</p>
               <ul className="ml-5 list-disc text-muted-foreground">
                 {nghiGap.map((n) => (
                   <li key={n}>{n}</li>
@@ -97,7 +97,7 @@ export function DirectorSummary({
         <DialogFooter>
           <Button variant="outline" onClick={() => window.print()}>
             <PrinterIcon data-icon="inline-start" />
-            In trang này
+            In
           </Button>
         </DialogFooter>
       </DialogContent>

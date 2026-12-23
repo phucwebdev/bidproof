@@ -13,7 +13,6 @@ export interface Moc {
   con: number
   loai: LoaiMoc
   tieuDe: string
-  phu: string
   href: string
   ketLuan?: KetLuan
 }
@@ -25,8 +24,7 @@ export function gomMoc(d: DuLieu, homNay = new Date()): Moc[] {
     id: "dong-thau",
     ngay: d.goi.ngay_dong_thau,
     loai: "Đóng thầu",
-    tieuDe: "Hạn nộp hồ sơ dự thầu",
-    phu: `${d.goi.ben_moi_thau} · Mã ${d.goi.ma}`,
+    tieuDe: "Nộp hồ sơ",
     href: "/tong-quan",
   })
 
@@ -37,21 +35,19 @@ export function gomMoc(d: DuLieu, homNay = new Date()): Moc[] {
       ngay: r.han,
       loai: "Việc",
       tieuDe: r.yc.giay_to,
-      phu: `${r.yc.nguoi} · ${r.yc.phong}`,
       href: "/viec",
       ketLuan: r.kq.ket_luan,
     })
   }
 
   for (const [hangMuc, ds_bg] of Object.entries(d.bao_gia)) {
-    ds_bg.forEach(({ bao_gia, chon }, i) => {
+    ds_bg.forEach(({ bao_gia }, i) => {
       if (!bao_gia.hieu_luc_den) return
       ds.push({
         id: `bao-gia-${hangMuc}-${i}`,
         ngay: bao_gia.hieu_luc_den,
         loai: "Báo giá",
-        tieuDe: `Hết hiệu lực báo giá: ${hangMuc}`,
-        phu: chon ? `${bao_gia.doi_tac} · đang chọn` : bao_gia.doi_tac,
+        tieuDe: `${hangMuc}, ${bao_gia.doi_tac}`,
         href: "/bao-gia",
       })
     })
@@ -63,20 +59,18 @@ export function gomMoc(d: DuLieu, homNay = new Date()): Moc[] {
       id: `giay-to-${i}`,
       ngay: g.het_han,
       loai: "Giấy tờ",
-      tieuDe: `Hết hạn: ${g.ten}`,
-      phu: g.cua_ai,
+      tieuDe: `${g.ten} hết hạn`,
       href: "/kho",
     })
   })
 
-  d.xep.nguoi.forEach(({ nguoi, xep_vao }, i) => {
+  d.xep.nguoi.forEach(({ nguoi }, i) => {
     if (!nguoi.chung_chi_het_han) return
     ds.push({
       id: `chung-chi-${i}`,
       ngay: nguoi.chung_chi_het_han,
       loai: "Chứng chỉ",
-      tieuDe: `Chứng chỉ hết hạn: ${nguoi.ho_ten}`,
-      phu: xep_vao ?? "Chưa xếp vai trò",
+      tieuDe: nguoi.ho_ten,
       href: "/nhan-su",
     })
   })

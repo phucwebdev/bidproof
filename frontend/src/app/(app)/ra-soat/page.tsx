@@ -6,23 +6,15 @@ import { DirectorSummary } from "@/features/ra-soat/director-summary"
 import { duLieu } from "@/lib/data"
 import { ngay } from "@/lib/format"
 
-export const metadata: Metadata = { title: "Rà soát bảo lãnh" }
+export const metadata: Metadata = { title: "Bảo lãnh" }
 
 export default async function RaSoatPage({ searchParams }: { searchParams: Promise<{ "tom-tat"?: string }> }) {
   const [d, sp] = await Promise.all([duLieu(), searchParams])
-  const loi = d.ra_soat.filter((k) => k.ket_luan !== "Đạt").length
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
 
   return (
     <>
-      <PageHeader
-        title="Rà soát bảo lãnh"
-        description={
-          loi
-            ? `Còn ${loi}/${d.ra_soat.length} mục trong thư phải xem lại, chưa nên trình giám đốc ký.`
-            : "Thư bảo lãnh khớp hồ sơ mời thầu ở mọi mục đã kiểm."
-        }
-      >
+      <PageHeader title="Bảo lãnh">
         <DirectorSummary
           defaultOpen={sp["tom-tat"] === "1"}
           goi={{ ten: d.goi.ten, ben: d.goi.ben_moi_thau, dong: ngay(d.goi.ngay_dong_thau) }}

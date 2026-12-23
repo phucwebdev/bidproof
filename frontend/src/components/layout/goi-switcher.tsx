@@ -50,16 +50,13 @@ export function GoiSwitcher({ ds, dangMo }: { ds: GoiTomTat[]; dangMo: { ma: str
           <PopoverTrigger asChild>
             <SidebarMenuButton size="lg" tooltip={dangMo.ten} aria-label={`Đổi gói thầu, đang mở ${dangMo.ten}`} className="border bg-background">
               <span className="flex size-6 shrink-0 items-center justify-center bg-primary text-[11px] font-semibold text-primary-foreground">GT</span>
-              <span className="flex min-w-0 flex-1 flex-col leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-medium">{dangMo.ten}</span>
-                <span className="truncate text-xs text-muted-foreground">Mã {dangMo.ma}</span>
-              </span>
+              <span className="min-w-0 flex-1 truncate text-sm font-medium group-data-[collapsible=icon]:hidden">{dangMo.ten}</span>
               <ChevronsUpDownIcon className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[min(24rem,calc(100vw-2rem))] gap-0 p-0">
             <Command>
-              <CommandInput placeholder="Tên gói, mã, bên mời thầu" />
+              <CommandInput placeholder="Tìm gói" />
               {nhom.length > 1 && (
                 <div className="border-b p-2">
                   <FilterSelect
@@ -72,7 +69,7 @@ export function GoiSwitcher({ ds, dangMo }: { ds: GoiTomTat[]; dangMo: { ma: str
                 </div>
               )}
               <CommandList>
-                <CommandEmpty>Không có gói nào khớp.</CommandEmpty>
+                <CommandEmpty>Không có gói nào khớp</CommandEmpty>
                 {hien.map((n) => (
                   <CommandGroup key={n.ten} heading={n.ten}>
                     {n.ds.map((g) => (
@@ -81,7 +78,7 @@ export function GoiSwitcher({ ds, dangMo }: { ds: GoiTomTat[]; dangMo: { ma: str
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="truncate font-medium">{g.ten}</span>
                           <span className="so truncate text-xs text-muted-foreground">
-                            {[g.ma, g.ben_moi_thau, g.ngay_dong_thau && `đóng thầu ${ngay(g.ngay_dong_thau)}`].filter(Boolean).join(" · ")}
+                            {[g.ma, g.ngay_dong_thau && ngay(g.ngay_dong_thau)].filter(Boolean).join(" · ")}
                           </span>
                         </span>
                       </CommandItem>

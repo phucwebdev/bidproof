@@ -5,25 +5,25 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 ## 1. Khung một trang
 
 ```
-<PageHeader title description actions />   ← luôn có, luôn đầu tiên
+<PageHeader title info? actions />   ← luôn có, luôn đầu tiên
 <Stat × 3–4 />                             ← tùy chọn, tối đa một hàng
 <nội dung chính />                         ← một khối chính: bảng, danh sách hoặc biểu mẫu
 <khối phụ />                               ← tối đa hai, xếp dưới hoặc cột phải ở xl
 ```
 
-- `PageHeader`: tiêu đề = tên trong thanh bên (`config/nav.ts`), không thêm chữ. Mô tả một câu, tối đa hai dòng ở 1440px, nói trang giúp làm gì; không nhắc “dữ liệu mẫu”, “bản demo”, “thử”.
+- `PageHeader`: tiêu đề = tên trong thanh bên (`config/nav.ts`), 1–3 từ. Không có câu mô tả. Lưu ý thật cần (nguồn, cách tính, giới hạn của số liệu) để trong `info`, hiện khi bấm nút “i”.
 - Nút hành động của trang (Xuất CSV, Thêm, Tóm tắt) nằm ở `actions` của `PageHeader` hoặc thanh lọc, không rải trong thân trang.
 - Khoảng cách dọc giữa các khối: `gap-6` (do layout lo). Không tự thêm `mt-*` giữa các khối.
 
 ## 2. Số liệu (Stat)
 
 - Tối đa 4 ô, cùng một hàng (`grid-cols-2 lg:grid-cols-4`, 3 ô thì `sm:grid-cols-3`).
-- Mỗi ô: nhãn ngắn (≤ 4 từ), số, gợi ý một dòng. Có biểu tượng thì dùng `tone` theo ý nghĩa: `destructive` chỉ khi có lỗi/thiếu thật.
+- Mỗi ô chỉ có nhãn (≤ 3 từ) và số, không có dòng gợi ý. Nhãn không tự nói đủ nghĩa thì dùng `info`. `tone` theo ý nghĩa: `destructive` chỉ khi có lỗi/thiếu thật.
 - Không lặp lại số đã có trong tiêu đề hoặc bảng ngay dưới.
 
 ## 3. Thẻ (Card)
 
-- Mỗi thẻ có `CardTitle` (danh từ, viết hoa chữ đầu) và tối đa một `CardDescription` một câu.
+- Mỗi thẻ có `CardTitle` ngắn, không dùng `CardDescription`. Lưu ý để trong `InfoTip` cạnh tiêu đề.
 - Không lồng thẻ trong thẻ. Danh sách bên trong thẻ dùng `divide-y`, không dùng thẻ con.
 - Liên kết sang trang khác đặt ở `CardAction` dạng `Button variant="ghost" size="sm"` + mũi tên.
 
@@ -34,7 +34,8 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 - Màn hẹp: ẩn cột phụ bằng `hidden md:table-cell` / `lg:` / `xl:` và gộp thông tin vào dòng phụ dưới cột chính. Bảng không bao giờ làm tràn ngang trang.
 - Danh sách lựa chọn luôn là dropdown `FilterSelect` (có số đếm), không dùng hàng nút hay tab để lọc.
 - Bảng có thể dài trên 10 dòng thì gom nhóm bằng `GroupRow`, cho đóng mở từng nhóm.
-- Có lọc thì có `NoResults` khi rỗng và dòng “Hiển thị x/y …” dưới bảng.
+- Có lọc thì có `NoResults` khi rỗng và `SoDong` dưới bảng (chỉ hiện khi bộ lọc làm danh sách ngắn đi).
+- `FilterSelect` chưa chọn thì hiện tên bộ lọc, đã chọn thì chỉ hiện giá trị. Dòng phụ dưới ô chỉ giữ khi người dùng cần để làm việc, tối đa một dòng.
 
 ## 5. Trạng thái và màu
 
@@ -46,7 +47,9 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 ## 6. Chữ
 
 - Tiêu đề trang 28px (`PageHeader`), tiêu đề thẻ 16px, nội dung 14px, chú thích 12–13px.
-- Câu ngắn, tiếng Việt thường ngày. Nút ghi động từ: “Xuất CSV”, “Thêm giấy tờ”, “Mở rà soát”.
+- **Ít chữ nhất có thể.** Số, biểu tượng, nhãn trạng thái nói được thì không viết câu. Không lặp thông tin đã có ở tiêu đề, đầu cột hoặc đầu nhóm.
+- Nút chính một, hai từ: “Thêm”, “Tóm tắt”. Nút phụ chỉ có biểu tượng, luôn kèm `aria-label`.
+- Không cắt: chữ trên `StatusBadge`, liên kết nguồn, loại giá trúng/dự thầu. Lưu ý “chỉ để tham khảo” chuyển vào `InfoTip`, không xóa.
 - Không viết “Bản demo”, “dữ liệu mẫu”, “thử ngay”, “AI”, dấu chấm than, emoji.
 
 ## 7. Responsive
