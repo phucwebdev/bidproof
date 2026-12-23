@@ -14,7 +14,7 @@ export default function Loi({ reset }: { error: Error; reset: () => void }) {
         </EmptyMedia>
         <EmptyTitle>Không lấy được dữ liệu gói thầu</EmptyTitle>
         <EmptyDescription>
-          Kiểm tra máy chủ FastAPI đang chạy ở cổng 8000 (<code>uvicorn bidproof.main:app</code>), rồi thử lại.
+          Kiểm tra backend đang chạy ở cổng 8000 (<code>cd backend && cargo run</code>), rồi thử lại.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>

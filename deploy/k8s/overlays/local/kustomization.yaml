@@ -1,0 +1,64 @@
+# Chạy trọn trong một cụm thử (kind, minikube, Docker Desktop): có Postgres riêng và gói mẫu.
+#   docker build -t bidproof-backend:local backend
+#   docker build -t bidproof-frontend:local frontend
+#   kind load docker-image bidproof-backend:local bidproof-frontend:local
+#   kubectl apply -k deploy/k8s/overlays/local
+#   kubectl -n bidproof-local port-forward svc/frontend 3000:80
+# CI dùng đúng overlay này để thử triển khai trên kind.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bidproof-local
+
+resources:
+  - ../../base
+  - postgres.yaml
+
+images:
+  - name: ghcr.io/phucwebdev/bidproof-backend
+    newName: bidproof-backend
+    newTag: local
+  - name: ghcr.io/phucwebdev/bidproof-frontend
+    newName: bidproof-frontend
+    newTag: local
+
+# Mật khẩu chỉ dùng cho Postgres trong cụm thử, không phải bí mật thật.
+secretGenerator:
+  - name: bidproof-db
+    literals:
+      - DATABASE_URL=postgres://bidproof:bidproof@postgres:5432/bidproof
+      - POSTGRES_PASSWORD=bidproof
+
+configMapGenerator:
+  - name: backend-cau-hinh
+    behavior: merge
+    literals:
+      - BIDPROOF_NAP_MAU=1
+
+patches:
+  - target: { kind: Deployment, name: backend }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+      - op: add
+        path: /spec/template/spec/initContainers/0/imagePullPolicy
+        value: IfNotPresent
+  - target: { kind: Deployment, name: frontend }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+      - op: add
+        path: /spec/template/spec/containers/0/imagePullPolicy
+        value: IfNotPresent
+  - target: { kind: HorizontalPodAutoscaler }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

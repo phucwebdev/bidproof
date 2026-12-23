@@ -152,7 +152,7 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 ## Do's and Don'ts
 
 - Giữ nghiệp vụ, nguồn dữ liệu và trạng thái “Chưa kiểm được” khi sửa UI.
-- Số liệu tính ở FastAPI; web chỉ định dạng và hiển thị.
+- Số liệu tính ở backend Rust; web chỉ định dạng và hiển thị.
 - Dùng component shadcn có sẵn trước khi viết markup riêng.
 - Kiểm tra desktop, mobile (390px), bàn phím, dữ liệu dài, trạng thái rỗng và lỗi.
 - Không coi kết quả lint hay ảnh chụp là bằng chứng đủ cho toàn bộ luồng sử dụng.
@@ -168,4 +168,4 @@ Tham chiếu mức hoàn thiện: bản Nexora Flow của nhóm (VAIC).
 - Thẻ: viền mảnh, gần như không bóng; số lớn màu chữ thường, sắc thái nằm ở ô biểu tượng nhỏ.
 - Chỉ chế độ sáng (23/12/2026, theo yêu cầu người dùng). Quy ước từng trang ở `frontend/RULES.md`.
 - Landing: tiêu đề lớn bên trái; bên phải là khung rà thư bảo lãnh dùng được, bật văn bản sửa đổi là hạn tính lại
-  (cả hai kết quả do FastAPI tính sẵn). Không lưới thẻ biểu tượng, không gradient chữ, không nhãn nhỏ trên tiêu đề.
+  (cả hai kết quả do backend tính sẵn). Không lưới thẻ biểu tượng, không gradient chữ, không nhãn nhỏ trên tiêu đề.

@@ -55,5 +55,5 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 ## 8. Dữ liệu và nghiệp vụ
 
 - Trang là Server Component, lấy dữ liệu qua `duLieu()`; phần tương tác tách sang `src/features/<trang>/`.
-- Không tính ngày, tiền, xếp nhân sự ở frontend. FastAPI (`backend/`) là nơi duy nhất tính.
+- Không tính ngày, tiền, xếp nhân sự ở frontend. Backend Rust (`backend/`) là nơi duy nhất tính.
 - Số liệu thật có nguồn thì hiện `SourceLink`.

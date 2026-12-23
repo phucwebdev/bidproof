@@ -1,13 +1,13 @@
 # BidProof frontend
 
-Next.js 15 (App Router) + shadcn/ui. Mọi số liệu (ngày, tiền, xếp người, kết luận) do backend FastAPI
+Next.js 15 (App Router) + shadcn/ui. Mọi số liệu (ngày, tiền, xếp người, kết luận) do backend Rust
 trong `../backend` tính bằng quy tắc; frontend chỉ hiển thị. Quy ước từng trang ở [RULES.md](RULES.md).
 
 ## Chạy
 
 ```bash
 # Cửa sổ 1
-cd backend && source .venv/bin/activate && uvicorn bidproof.main:app --port 8000
+cd backend && cargo run
 
 # Cửa sổ 2
 cd frontend && pnpm install && pnpm dev    # http://localhost:3000

@@ -1,0 +1,146 @@
+//! Chạy máy chủ: `bidproof`. Nạp gói mẫu vào Postgres: `bidproof nap-mau`.
+//! Xuất bản demo một tệp: `bidproof xuat-demo demo.html`.
+use std::sync::Arc;
+use std::time::Duration;
+
+use anyhow::Context;
+use bidproof::kho::{self, Kho};
+use bidproof::vnpt::tao_dich_vu;
+use bidproof::web::{AppState, app};
+use tracing_subscriber::EnvFilter;
+
+fn bien(ten: &str) -> Option<String> {
+    std::env::var(ten).ok().filter(|s| !s.trim().is_empty())
+}
+
+fn bien_so<T: std::str::FromStr>(ten: &str, mac_dinh: T) -> anyhow::Result<T> {
+    bien(ten).map_or(Ok(mac_dinh), |s| {
+        s.parse()
+            .map_err(|_| anyhow::anyhow!("{ten}={s} không phải số"))
+    })
+}
+
+async fn tao_kho(chay_migration: bool) -> anyhow::Result<Kho> {
+    let Some(url) = bien("DATABASE_URL") else {
+        return Ok(Kho::bo_nho());
+    };
+    let pool = Kho::ket_noi(&url, bien_so("DB_MAX_CONN", 10)?).await?;
+    if chay_migration {
+        kho::chay_migration(&pool).await?;
+    }
+    Ok(Kho::postgres(
+        pool,
+        Duration::from_secs(bien_so("BIDPROOF_CACHE_GIAY", 30)?),
+    ))
+}
+
+async fn tat() {
+    let ctrl_c = async { tokio::signal::ctrl_c().await.ok() };
+    #[cfg(unix)]
+    let sigterm = async {
+        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+            .expect("nghe SIGTERM")
+            .recv()
+            .await
+    };
+    #[cfg(not(unix))]
+    let sigterm = std::future::pending::<Option<()>>();
+    tokio::select! { _ = ctrl_c => {}, _ = sigterm => {} }
+    tracing::info!("đang tắt máy chủ");
+}
+
+/// Gọi /healthz của máy chủ đang chạy trong cùng máy. Dùng cho HEALTHCHECK của Docker,
+/// vì ảnh distroless không có curl hay shell.
+async fn kiem_tra_song(cong: u16) -> anyhow::Result<()> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    let lam = async {
+        let mut tcp = tokio::net::TcpStream::connect(("127.0.0.1", cong)).await?;
+        tcp.write_all(b"GET /healthz HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+            .await?;
+        let mut dau = [0u8; 12];
+        tcp.read_exact(&mut dau).await?;
+        anyhow::Ok(dau)
+    };
+    let dau = tokio::time::timeout(Duration::from_secs(3), lam)
+        .await
+        .context("quá 3 giây không trả lời")??;
+    anyhow::ensure!(
+        dau.ends_with(b" 200"),
+        "/healthz trả về {}",
+        String::from_utf8_lossy(&dau)
+    );
+    Ok(())
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    // Đọc .env nếu có; biến môi trường đặt sẵn được ưu tiên.
+    dotenvy::dotenv().ok();
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "bidproof=info,tower_http=info".into()),
+        )
+        .init();
+    let dich_vu = tao_dich_vu(bien("BIDPROOF_VNPT").as_deref())?;
+    let args: Vec<String> = std::env::args().skip(1).collect();
+
+    match args.first().map(String::as_str) {
+        Some("nap-mau") => {
+            let kho = tao_kho(true).await?;
+            let pool = kho.pool().context("nap-mau cần DATABASE_URL")?;
+            let moi = kho::nap_mau(pool).await?;
+            println!(
+                "{}",
+                if moi {
+                    "Đã nạp gói thầu mẫu"
+                } else {
+                    "Gói thầu mẫu đã có, bỏ qua"
+                }
+            );
+        }
+        Some("migrate") => {
+            let kho = tao_kho(true).await?;
+            kho.pool().context("migrate cần DATABASE_URL")?;
+            println!("Đã chạy migration");
+        }
+        Some("xuat-demo") => {
+            let duong = args
+                .get(1)
+                .context("cách dùng: bidproof xuat-demo demo.html")?;
+            // Bản demo luôn dùng dữ liệu mẫu, không đọc Postgres.
+            let st = AppState::moi(Kho::bo_nho(), dich_vu);
+            std::fs::write(duong, bidproof::xuat_demo::xuat(&st).await?)?;
+            println!("Đã ghi {duong}");
+        }
+        Some("kiem-tra-song") => kiem_tra_song(bien_so("PORT", 8000u16)?).await?,
+        Some(khac) => {
+            anyhow::bail!(
+                "không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>, kiem-tra-song"
+            )
+        }
+        None => {
+            let kho = tao_kho(bien("BIDPROOF_MIGRATE").as_deref() != Some("0")).await?;
+            if let Some(pool) = kho.pool()
+                && bien("BIDPROOF_NAP_MAU").as_deref() == Some("1")
+                && kho::nap_mau(pool).await?
+            {
+                tracing::info!("đã nạp gói thầu mẫu vào Postgres");
+            }
+            tracing::info!("dữ liệu: {}", kho.ten_nguon());
+            let dia_chi = format!(
+                "{}:{}",
+                bien("HOST").unwrap_or("127.0.0.1".into()),
+                bien_so("PORT", 8000u16)?
+            );
+            let nghe = tokio::net::TcpListener::bind(&dia_chi)
+                .await
+                .with_context(|| format!("không mở được {dia_chi}"))?;
+            tracing::info!("BidProof chạy ở http://{dia_chi}");
+            axum::serve(nghe, app(Arc::new(AppState::moi(kho, dich_vu))))
+                .with_graceful_shutdown(tat())
+                .await?;
+        }
+    }
+    Ok(())
+}

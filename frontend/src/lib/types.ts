@@ -1,4 +1,4 @@
-// Kiểu dữ liệu trả về từ API FastAPI (/api/du-lieu). Giữ đúng tên trường bên Python.
+// Kiểu dữ liệu trả về từ /api/du-lieu của backend Rust (backend/src/web.rs, du_lieu_frontend). Giữ đúng tên trường hai bên.
 
 export type KetLuan = "Đạt" | "Thiếu" | "Cần người xem" | "Chưa kiểm được"
 export const KET_LUAN: KetLuan[] = ["Thiếu", "Cần người xem", "Chưa kiểm được", "Đạt"]

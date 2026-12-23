@@ -1,0 +1,30 @@
+# Môi trường thử trước khi lên production. CI đặt ảnh theo digest vừa dựng
+# và tạo secret bidproof-db từ secret SUPABASE_DATABASE_URL của environment staging.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: bidproof-staging
+
+resources:
+  - ../../base
+
+configMapGenerator:
+  - name: backend-cau-hinh
+    behavior: merge
+    literals:
+      - BIDPROOF_NAP_MAU=1
+      - RUST_LOG=bidproof=debug,tower_http=info
+
+patches:
+  - target: { kind: Deployment }
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target: { kind: HorizontalPodAutoscaler }
+    patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

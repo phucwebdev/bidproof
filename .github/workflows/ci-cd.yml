@@ -1,0 +1,267 @@
+# Luồng: kiểm tra backend, frontend, cấu hình -> dựng và quét hai ảnh -> chạy thử cả hệ (compose, kind)
+#        -> (chỉ main) staging -> production.
+name: ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  backend:
+    name: Backend (fmt, clippy, test với Postgres 17)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bidproof_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bidproof_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  frontend:
+    name: Frontend (tsc, lint, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit
+      - run: pnpm lint
+      - run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  cau-hinh:
+    name: Dockerfile, compose, manifest K8s
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: backend/Dockerfile
+      - uses: hadolint/hadolint-action@v3.5.0
+        with:
+          dockerfile: frontend/Dockerfile
+      - run: docker compose config --quiet
+      - name: Cài kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz \
+            | tar xz -C /usr/local/bin kubeconform
+      - name: Dựng và kiểm tra từng overlay
+        run: |
+          for o in local staging production; do
+            echo "::group::$o"
+            kubectl kustomize "deploy/k8s/overlays/$o" | kubeconform -strict -summary -kubernetes-version 1.33.0 -
+            echo "::endgroup::"
+          done
+      - name: Quét lỗ hổng thư viện (Cargo.lock, pnpm-lock.yaml) và cấu hình
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scanners: vuln,misconfig
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+
+  anh:
+    name: Ảnh ${{ matrix.ten }}
+    needs: [backend, frontend, cau-hinh]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ten: [backend, frontend]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - id: ten
+        run: echo "anh=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bidproof-${{ matrix.ten }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Dựng ảnh vào máy chạy để quét
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.ten }}
+          load: true
+          tags: bidproof-${{ matrix.ten }}:local
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.ten }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.ten }}
+      - name: Quét lỗ hổng trong ảnh
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: bidproof-${{ matrix.ten }}:local
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.ten.outputs.anh }}
+          tags: |
+            type=sha,format=long
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      # Lần dựng này lấy hết từ cache của bước trên; pull request không đẩy ảnh.
+      - id: day
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.ten }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: GIT_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.ten }}
+          provenance: mode=max
+          sbom: true
+      - name: Ghi lại ảnh theo digest
+        if: github.event_name != 'pull_request'
+        run: echo "${{ steps.ten.outputs.anh }}@${{ steps.day.outputs.digest }}" > anh-${{ matrix.ten }}.txt
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ matrix.ten }}
+          path: anh-${{ matrix.ten }}.txt
+          retention-days: 7
+
+  chay-thu:
+    name: Chạy thử cả hệ (docker compose, kind)
+    needs: [backend, frontend, cau-hinh]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          load: true
+          tags: bidproof-backend:local
+          cache-from: type=gha,scope=backend
+      - uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          load: true
+          tags: bidproof-frontend:local
+          cache-from: type=gha,scope=frontend
+
+      - name: docker compose
+        run: |
+          docker compose up -d --no-build --wait --wait-timeout 180
+          ./scripts/thu_khoi.sh http://127.0.0.1:8000 http://127.0.0.1:3000
+      - name: Log compose khi lỗi
+        if: failure()
+        run: docker compose logs
+      - run: docker compose down -v
+
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: bidproof
+      - name: Triển khai overlay local lên kind
+        run: |
+          kind load docker-image bidproof-backend:local bidproof-frontend:local --name bidproof
+          kubectl apply -k deploy/k8s/overlays/local
+          kubectl -n bidproof-local rollout status statefulset/postgres --timeout=120s
+          kubectl -n bidproof-local rollout status deployment/backend --timeout=180s
+          kubectl -n bidproof-local rollout status deployment/frontend --timeout=180s
+      - name: Gọi thử qua Service
+        run: |
+          kubectl -n bidproof-local port-forward svc/backend 8080:8000 &
+          kubectl -n bidproof-local port-forward svc/frontend 3080:80 &
+          sleep 3
+          ./scripts/thu_khoi.sh http://127.0.0.1:8080 http://127.0.0.1:3080
+      - name: Trạng thái cụm khi lỗi
+        if: failure()
+        run: |
+          kubectl -n bidproof-local get all,events
+          kubectl -n bidproof-local describe pods
+          kubectl -n bidproof-local logs deploy/backend --all-containers --tail=200 || true
+          kubectl -n bidproof-local logs deploy/frontend --tail=200 || true
+
+  digest:
+    name: Gom digest ảnh
+    needs: [anh, chay-thu]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.doc.outputs.backend }}
+      frontend: ${{ steps.doc.outputs.frontend }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: anh-*
+          merge-multiple: true
+      - id: doc
+        run: |
+          echo "backend=$(cat anh-backend.txt)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(cat anh-frontend.txt)" >> "$GITHUB_OUTPUT"
+
+  staging:
+    needs: digest
+    uses: ./.github/workflows/trien-khai.yml
+    with:
+      moi_truong: staging
+      overlay: staging
+      anh_backend: ${{ needs.digest.outputs.backend }}
+      anh_frontend: ${{ needs.digest.outputs.frontend }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read
+
+  production:
+    needs: [digest, staging]
+    uses: ./.github/workflows/trien-khai.yml
+    with:
+      moi_truong: production
+      overlay: production
+      anh_backend: ${{ needs.digest.outputs.backend }}
+      anh_frontend: ${{ needs.digest.outputs.frontend }}
+    secrets: inherit
+    permissions:
+      contents: read
+      packages: read

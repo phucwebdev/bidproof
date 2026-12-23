@@ -2,7 +2,7 @@ import "server-only"
 
 import type { DuLieu, HoiDap } from "@/lib/types"
 
-// FastAPI vẫn là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
+// Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 const API = process.env.BIDPROOF_API ?? "http://127.0.0.1:8000"
 
 async function lay<T>(duong: string): Promise<T> {

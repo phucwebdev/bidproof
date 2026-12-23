@@ -1,0 +1,22 @@
+{% macro nhan(k) %}<span class="kl {{ lop[k] }}">{{ k }}</span>{% endmacro %}
+{% macro hinh(ten) %}<svg class="hinh" viewBox="0 0 20 20" aria-hidden="true"><path d="{{ {
+"yeu-cau": "M3 3h14v14H3zM3 8h14M8 8v9",
+"nhan-su": "M7 3h6v6H7zM3 17v-5h14v5",
+"viec": "M3 4h3v3H3zM3 12h3v3H3zM9 5.500h8M9 13.500h8",
+"ra-soat": "M3 3h9v9H3zM12 12l5 5M5.500 7.500l1.500 1.500 3-3",
+"thi-truong": "M3 17h14M5 17v-6M10 17V4M15 17V8",
+"ben-moi-thau": "M3 17V6l7-3 7 3v11zM8 17v-5h4v5",
+"du-tru": "M4 3h12v14H4zM7 6h6M7 10h2M11 10h2M7 14h2M11 14h2",
+"bao-gia": "M3 4h6v12H3zM11 4h6v12h-6zM5 8h2M13 8h2",
+"xac-minh": "M10 3l8 14H2zM10 8v4M10 14v1.500",
+"kho": "M3 3h14v5H3zM3 8h14v9H3zM8 12h4",
+"menu": "M3 5h14M3 10h14M3 15h14",
+"dong": "M4 4l12 12M16 4L4 16"}[ten] }}"/></svg>{% endmacro %}
+{% macro loc(cot, ten, gia_tri) %}<label class="o">{{ ten }}<select data-loc="{{ cot }}"><option value="">Tất cả</option>{% for g in gia_tri %}<option>{{ g }}</option>{% endfor %}</select></label>{% endmacro %}
+{% macro nguon(url) %}<a href="{{ url }}" target="_blank" rel="noopener">Nguồn</a>{% endmacro %}
+{% macro tim(goi_y) %}<label class="o tim">Tìm<input type="search" data-tim placeholder="{{ goi_y }}"></label>{% endmacro %}
+{% macro bang_goi(ds) %}<table class="xep">
+<thead><tr><th>Gói thầu</th><th class="so">Giá gói</th><th class="so">Giá trúng</th><th class="so">Giảm</th><th class="so">Đồng/trang</th><th class="so">Trang/ngày</th><th class="so">Số nhà thầu</th><th>Trúng thầu</th></tr></thead>
+<tbody>{% for g in ds | sort(attribute="nam", reverse=true) %}<tr><td><b>{{ g.ten }}</b><span class="phu">Năm {{ g.nam }}. Nguồn: {{ g.nguon }}</span></td><td class="so">{{ g.gia_goi | ty }}</td><td class="so">{{ g.gia_trung | ty }}</td><td class="so">{{ g.giam_gia | pt }}</td><td class="so">{{ g.don_gia | so if g.don_gia else "Chưa rõ" }}</td><td class="so">{{ g.trang_moi_ngay | so if g.trang_moi_ngay else "Chưa rõ" }}</td><td class="so">{{ g.so_nha_thau }}</td><td class="gon">{{ g.trung_thau }}</td></tr>
+{% endfor %}</tbody></table>{% endmacro %}
+{% macro thanh_nha_thau(ds) %}{% set lon = ds | map(attribute="tien") | max %}<div class="cot">{% for d in ds %}<div><span>{{ d.ten }}</span><i><b style="width:{{ (100 * d.tien / lon) | round(1) }}%"></b></i><span>{{ d.tien | ty }}, {{ d.so_goi }} gói</span></div>{% endfor %}</div>{% endmacro %}

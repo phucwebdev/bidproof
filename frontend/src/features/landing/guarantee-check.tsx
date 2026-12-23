@@ -16,7 +16,7 @@ const ICON = {
 
 /**
  * Rà thư bảo lãnh ngay trên trang giới thiệu.
- * Hai bộ kết quả đều do FastAPI tính sẵn (trước và sau văn bản sửa đổi); ở đây chỉ chuyển qua lại.
+ * Hai bộ kết quả đều do backend tính sẵn (trước và sau văn bản sửa đổi); ở đây chỉ chuyển qua lại.
  */
 export function GuaranteeCheck({
   goc,

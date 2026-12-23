@@ -1,0 +1,32 @@
+[package]
+name = "bidproof"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+axum = "0.8.9"
+base64 = "0.23.1"
+chrono = { version = "0.4.46", default-features = false, features = ["serde", "std", "clock"] }
+dotenvy = "0.15.7"
+indexmap = { version = "2.15.0", features = ["serde"] }
+minijinja = { version = "3.1.0", features = ["preserve_order", "json", "loop_controls", "serde", "urlencode"] }
+minijinja-contrib = { version = "3.1.0", features = ["pycompat"] }
+regex = "1.13.2"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "chrono", "json", "macros", "migrate", "tls-rustls-ring-webpki"] }
+thiserror = "2.0.22"
+tokio = { version = "1.55.0", features = ["full"] }
+tower-http = { version = "0.7.1", features = ["compression-gzip", "compression-br", "trace", "limit", "set-header"] }
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+
+[dev-dependencies]
+http-body-util = "0.1.5"
+tower = { version = "0.5.3", features = ["util"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+strip = true

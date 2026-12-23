@@ -1,0 +1,15 @@
+target/
+.git/
+.github/
+.venv/
+docs/
+tests/
+*.md
+.env
+.env.*
+du_lieu_that/
+tai_len/
+demo.html
+deploy/
+scripts/
+docker-compose.yml

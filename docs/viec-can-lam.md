@@ -13,12 +13,12 @@ Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay
 
 | Ngày | Việc | Chỗ sửa | Phụ trách |
 |---|---|---|---|
-| 30/12 | Nối SmartReader, SmartBot | `backend/bidproof/vnpt/` | AI |
-| 30/12 | Tải hồ sơ mời thầu lên, tách yêu cầu kèm số trang | `backend/bidproof/main.py`, mô-đun mới | AI, Backend |
+| 30/12 | Nối SmartReader, SmartBot | `backend/src/vnpt.rs` | AI |
+| 30/12 | Tải hồ sơ mời thầu lên, tách yêu cầu kèm số trang | `backend/src/web.rs`, mô-đun mới | AI, Backend |
 | 30/12 | Đọc văn bản sửa đổi thành `SuaDoi` | mô-đun mới | AI |
-| 31/12 | Lưu dữ liệu vào SQLite thay cho tệp JSON mẫu | `backend/bidproof/main.py` | Backend |
+| 31/12 | ~~Lưu dữ liệu vào SQLite thay cho tệp JSON mẫu~~ Đã làm: Postgres trên Supabase | `backend/src/kho.rs` | Backend |
 | 31/12 | Tải và sửa giấy tờ trong kho | trang Kho giấy tờ | Backend, Giao diện |
-| 31/12 | Nối eKYC, có ô nhập tay số định danh | `backend/bidproof/vnpt/`, trang Xếp nhân sự | AI |
+| 31/12 | Nối eKYC, có ô nhập tay số định danh | `backend/src/vnpt.rs`, trang Xếp nhân sự | AI |
 | 01/01 | Hạn và trạng thái cho từng việc | trang Việc của tôi | Backend, Giao diện |
 | 01/01 | Trang tóm tắt cho giám đốc | trang Rà soát | Giao diện |
 | 02/01 | Người ngoài dùng thử, sửa lỗi, tài liệu Việt và Anh | | Cả đội |
@@ -32,3 +32,13 @@ Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu c�
 - [ ] Lưu dự trù đã sửa để trang Cần xác minh và trang tóm tắt dùng theo
 - [ ] Hỏi người làm thầu xem các ngưỡng cảnh báo có hợp lý không
 - [ ] Mở lại từng nguồn trong `du_lieu_cong_khai/` trước khi đưa vào bài thi
+
+## Máy chủ và triển khai
+
+- [x] Tạo dự án Supabase cho BidProof, chạy migration và nạp gói mẫu
+- [ ] Đặt secret `SUPABASE_DATABASE_URL` trong environment `staging` và `production` của GitHub
+- [ ] Chọn cụm Kubernetes (đặt secret `KUBE_CONFIG`) hoặc Render (đặt `DEPLOY_HOOK_URL`); cụm nên ở châu Âu, gần Supabase eu-west-1
+- [ ] Đổi `bidproof.example.com` trong `deploy/k8s/overlays/production/ingress.yaml` thành tên miền thật
+- [ ] Frontend lưu trạng thái việc qua `PUT /api/goi/{ma}/trang-thai` thay cho phiên trình duyệt
+- [ ] Đăng nhập (Supabase Auth) trước khi cho người ngoài dùng: hiện ai mở được trang thì ghi được
+- [ ] Trang nhập báo giá, gói tương tự và nhân sự thay cho dữ liệu mẫu trong cột `goi_thau.nghien_cuu`
