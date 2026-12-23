@@ -73,7 +73,7 @@ export function StaffTable({ rows, vaiTro, initialQ = "" }: { rows: Dong[]; vaiT
                     n.ds.map((r) => (
                       <TableRow key={`${r.nguoi.ho_ten}-${r.nguoi.so_dinh_danh ?? ""}`}>
                         <TableCell className="whitespace-normal">
-                          <div className="font-medium">{r.nguoi.ho_ten}</div>
+                          <div>{r.nguoi.ho_ten}</div>
                           <div className="so text-xs text-muted-foreground md:hidden">
                             <span className="sm:hidden">{r.nguoi.so_dinh_danh ?? "Chưa có số"} · </span>
                             {r.nguoi.chung_chi_het_han ? `hạn ${ngay(r.nguoi.chung_chi_het_han)}` : "Chưa có chứng chỉ"}

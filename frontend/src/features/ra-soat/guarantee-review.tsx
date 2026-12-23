@@ -83,7 +83,7 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
                 <TableCell className="align-top whitespace-normal">
                   <button
                     type="button"
-                    className="-my-0.5 min-h-6 py-0.5 text-left font-medium focus-visible:underline focus-visible:outline-none"
+                    className="-my-0.5 min-h-6 py-0.5 text-left focus-visible:underline focus-visible:outline-none"
                     onClick={() => setChon(i)}
                   >
                     {k.muc}
@@ -95,7 +95,7 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
                 <TableCell className="hidden align-top whitespace-normal md:table-cell">
                   <span className={cn("inline-block px-1.5 py-0.5", NEN[k.ket_luan])}>{k.trong_ho_so}</span>
                 </TableCell>
-                <TableCell className="hidden align-top font-medium whitespace-normal md:table-cell">{k.phai_la}</TableCell>
+                <TableCell className="hidden align-top whitespace-normal md:table-cell">{k.phai_la}</TableCell>
                 <TableCell className="align-top">
                   <StatusBadge value={k.ket_luan} />
                 </TableCell>

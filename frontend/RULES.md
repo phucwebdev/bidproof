@@ -37,7 +37,8 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 - Màn hẹp: ẩn cột phụ bằng `hidden md:table-cell` / `lg:` / `xl:` và gộp thông tin vào dòng phụ dưới cột chính. Bảng không bao giờ làm tràn ngang trang.
 - Danh sách lựa chọn luôn là dropdown `FilterSelect` (có số đếm), không dùng hàng nút hay tab để lọc.
 - Bảng có thể dài trên 10 dòng thì gom nhóm bằng `GroupRow`, cho đóng mở từng nhóm.
-- Có lọc thì có `NoResults` khi rỗng và `SoDong` dưới bảng (chỉ hiện khi bộ lọc làm danh sách ngắn đi).
+- Có lọc thì có `NoResults` khi rỗng và `SoDong` dưới bảng (“Tổng số: n”).
+- Trong thân bảng chữ thường, chỉ đầu cột, dòng nhóm và dòng tổng in đậm. Nút xuất, thêm nằm bên phải thanh lọc.
 - `FilterSelect` chưa chọn thì hiện tên bộ lọc, đã chọn thì chỉ hiện giá trị. Dòng phụ dưới ô chỉ giữ khi người dùng cần để làm việc, tối đa một dòng.
 
 ## 5. Trạng thái và màu

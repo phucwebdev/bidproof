@@ -19,15 +19,20 @@ interface Row {
   don_gia: number | null
 }
 
-const soHoac = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) || Number(s) < 0 ? NaN : Number(s))
+/** Đọc số viết kiểu Việt Nam: chấm ngăn hàng nghìn, phẩy trước phần lẻ. Ô trống hoặc sai thì NaN. */
+const soHoac = (s: string) => {
+  const t = s.replace(/[.\s]/g, "").replace(",", ".")
+  return /^\d+(\.\d*)?$/.test(t) ? Number(t) : NaN
+}
+const chu = (n: number) => n.toLocaleString("vi-VN", { maximumFractionDigits: 6 })
 
 /** Tính lại tổng ngay khi sửa. Ô trống thì không ra tổng. Không lưu: các trang khác vẫn dùng dự trù ban đầu. */
 export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row[]; duPhong: number; giaGoi: number; soTrang: number }) {
   const goc = React.useMemo(
     () => ({
-      kl: rows.map((r) => String(r.khoi_luong)),
-      dg: rows.map((r) => (r.don_gia == null ? "" : String(r.don_gia))),
-      dp: String(duPhong),
+      kl: rows.map((r) => chu(r.khoi_luong)),
+      dg: rows.map((r) => (r.don_gia == null ? "" : chu(r.don_gia))),
+      dp: chu(duPhong),
     }),
     [rows, duPhong],
   )
@@ -49,6 +54,7 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
         inputMode="decimal"
         value={value}
         onChange={(e) => set(e.target.value)}
+        onBlur={() => !Number.isNaN(soHoac(value)) && set(chu(soHoac(value)))}
         aria-label={label}
         aria-invalid={Number.isNaN(soHoac(value)) || undefined}
         className="so text-right"
@@ -97,7 +103,7 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           {rows.map((r, i) => (
             <TableRow key={r.ten}>
               <TableCell className="whitespace-normal">
-                <span className="font-medium">{r.ten}</span>
+                <span>{r.ten}</span>
                 <InfoTip label={r.ten} className="ml-1">
                   {r.nguon}
                 </InfoTip>
@@ -123,7 +129,7 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           ))}
           <TableRow>
             <TableCell>
-              <div className="font-medium">Dự phòng</div>
+              <div>Dự phòng</div>
               <div className="mt-2 w-32 md:hidden">{o(dp, setDp, "Phần trăm dự phòng", "%")}</div>
             </TableCell>
             <TableCell className="hidden md:table-cell">{o(dp, setDp, "Phần trăm dự phòng", "%")}</TableCell>

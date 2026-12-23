@@ -152,7 +152,7 @@ export default async function BenMoiThauPage() {
                   .map((g) => (
                     <TableRow key={g.ten}>
                       <TableCell className="whitespace-normal">
-                        <div className="flex items-center gap-1 font-medium">
+                        <div className="flex items-center gap-1">
                           {g.ten}
                           {g.nguon.startsWith("http") && <SourceLink href={g.nguon} />}
                         </div>

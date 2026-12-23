@@ -48,7 +48,7 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
           {[...coGia, ...chuaRo].map(({ bao_gia: b, vuong, chon }) => (
             <TableRow key={b.doi_tac} data-state={chon ? "selected" : undefined}>
               <TableCell className="align-top whitespace-normal">
-                <div className="font-medium lg:whitespace-nowrap">{b.doi_tac}</div>
+                <div className="lg:whitespace-nowrap">{b.doi_tac}</div>
                 <div className="so mt-1 text-xs text-muted-foreground xl:hidden">
                   Giao {b.giao_ngay} ngày · BH {b.bao_hanh_thang} tháng · đến {ngay(b.hieu_luc_den) || "không ghi"}
                 </div>

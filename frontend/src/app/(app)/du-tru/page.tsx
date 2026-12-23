@@ -94,7 +94,7 @@ export default async function DuTruPage() {
               {d.ck.don_gia_trang.map((r) => (
                 <TableRow key={r.nguon_so_lieu}>
                   <TableCell className="whitespace-normal">
-                    <div className="font-medium">{r.nguon_so_lieu}</div>
+                    <div>{r.nguon_so_lieu}</div>
                     <div className="so text-xs text-muted-foreground sm:hidden">
                       {so(r.so_trang)} trang · {ty(r.tong_dong)}
                     </div>

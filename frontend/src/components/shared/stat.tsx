@@ -6,15 +6,15 @@ import { Card, CardContent } from "@/components/ui/card"
 
 export type Tone = "primary" | "warning" | "success" | "destructive" | "info"
 
-const TONE: Record<Tone, { chu: string; dot: string }> = {
-  primary: { chu: "text-primary", dot: "bg-primary" },
-  warning: { chu: "text-warning", dot: "bg-warning" },
-  success: { chu: "text-success", dot: "bg-success" },
-  destructive: { chu: "text-destructive", dot: "bg-destructive" },
-  info: { chu: "text-info", dot: "bg-info" },
+const TONE: Record<Tone, { chu: string; nen: string }> = {
+  primary: { chu: "text-primary", nen: "bg-primary/10" },
+  warning: { chu: "text-warning", nen: "bg-warning/10" },
+  success: { chu: "text-success", nen: "bg-success/10" },
+  destructive: { chu: "text-destructive", nen: "bg-destructive/10" },
+  info: { chu: "text-info", nen: "bg-info/10" },
 }
 
-/** Ô số liệu: chỉ nhãn và số. Nhãn không tự nói đủ nghĩa thì thêm `info`. */
+/** Ô số liệu: biểu tượng bên trái, nhãn và số cùng sắc thái. Nhãn không tự nói đủ nghĩa thì thêm `info`. */
 export function Stat({
   label,
   value,
@@ -31,19 +31,19 @@ export function Stat({
   const t = TONE[tone]
   return (
     <Card size="sm" className="gap-0">
-      <CardContent className="flex flex-col gap-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1 text-[13px] text-muted-foreground">
+      <CardContent className="flex items-center gap-3">
+        {Icon && (
+          <span className={cn("flex size-9 shrink-0 items-center justify-center max-[359px]:hidden", t.nen, t.chu)}>
+            <Icon className="size-5" />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col">
+          <span className="flex items-center gap-1 text-[13px]">
             {label}
             {info && <InfoTip label={label}>{info}</InfoTip>}
           </span>
-          {Icon ? (
-            <Icon className={cn("size-4 shrink-0", t.chu)} />
-          ) : (
-            <span className={cn("size-1.5", t.dot)} />
-          )}
+          <span className={cn("so text-lg leading-tight font-semibold", t.chu)}>{value}</span>
         </div>
-        <span className="so font-heading text-2xl leading-tight font-semibold tracking-tight">{value}</span>
       </CardContent>
     </Card>
   )

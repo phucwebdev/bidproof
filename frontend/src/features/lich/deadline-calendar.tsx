@@ -131,7 +131,7 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
                       <ConLai con={m.con} gon className="text-[13px]" />
                     </TableCell>
                     <TableCell className="whitespace-normal">
-                      <Link href={m.href} className="font-medium hover:underline">
+                      <Link href={m.href} className="hover:underline">
                         {m.tieuDe}
                       </Link>
                       <div className="mt-1 sm:hidden">

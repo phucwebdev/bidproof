@@ -58,7 +58,7 @@ export default async function BaoGiaPage() {
             {d.ck.may_quet.map((m) => (
               <TableRow key={`${m.nha_ban}-${m.may}`}>
                 <TableCell className="align-top whitespace-normal">
-                  <div className="font-medium">{m.may}</div>
+                  <div>{m.may}</div>
                   <div className="mt-1 text-xs text-muted-foreground">{m.nha_ban}</div>
                   <div className="so mt-1 text-xs text-muted-foreground lg:hidden">
                     <span className="md:hidden">VAT: {m.vat.toLowerCase()} · </span>

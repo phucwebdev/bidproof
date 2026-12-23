@@ -124,12 +124,11 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
   )
 }
 
-/** Số dòng đang hiện, chỉ có mặt khi bộ lọc làm danh sách ngắn đi. */
+/** Chân bảng: tổng số dòng, hoặc số đang hiện trên tổng khi có lọc. */
 export function SoDong({ hien, tong }: { hien: number; tong: number }) {
-  if (hien === tong) return null
   return (
-    <p className="so border-t px-3 py-1.5 text-xs text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
-      {hien}/{tong}
+    <p className="so border-t px-3 py-2 text-[13px] text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
+      Tổng số: <span className="font-semibold text-foreground">{hien === tong ? tong : `${hien}/${tong}`}</span>
     </p>
   )
 }

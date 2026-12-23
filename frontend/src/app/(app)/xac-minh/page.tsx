@@ -33,7 +33,7 @@ export default async function XacMinhPage() {
             {d.nc.cau_hoi_chung.map((c) => (
               <TableRow key={c.cau_hoi}>
                 <TableCell className="align-top whitespace-normal">
-                  <span className="font-medium">{c.cau_hoi}</span>
+                  <span>{c.cau_hoi}</span>
                   <InfoTip label={c.cau_hoi} className="ml-1">
                     {c.vi_sao}
                     <span className="text-muted-foreground md:hidden">Hỏi: {c.hoi_ai}</span>

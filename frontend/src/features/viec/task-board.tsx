@@ -126,7 +126,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                           </TableCell>
                           <TableCell className="whitespace-normal xl:min-w-52">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="font-medium hover:underline">
+                              <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="hover:underline">
                                 {r.yc.giay_to}
                               </Link>
                               <span className="xl:hidden">
@@ -138,7 +138,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                             </div>
                             <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
                               <span className="flex gap-1.5 sm:hidden">
-                                <span className="so font-medium text-foreground">{ngay(r.han)}</span>
+                                <span className="so text-foreground">{ngay(r.han)}</span>
                                 <ConLai con={con} />
                               </span>
                               <span>{r.yc.nguoi}</span>

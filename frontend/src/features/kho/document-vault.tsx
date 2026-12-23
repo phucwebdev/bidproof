@@ -107,7 +107,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
               ghiChuChu(g, nhapTay, ngayDongThau),
             ])}
           />
-          <Button className="sm:ml-auto" onClick={() => setMo(true)}>
+          <Button onClick={() => setMo(true)}>
             <PlusIcon data-icon="inline-start" />
             Thêm
           </Button>
@@ -141,7 +141,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
                       n.ds.map(({ g, them: nhapTay, id }) => (
                         <TableRow key={id}>
                           <TableCell className="align-top whitespace-normal">
-                            <div className="font-medium">{g.ten}</div>
+                            <div>{g.ten}</div>
                             <div className="mt-1 text-xs text-muted-foreground md:hidden">{g.cua_ai}</div>
                             <div className="mt-1.5 sm:hidden">
                               <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />

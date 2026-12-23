@@ -71,7 +71,7 @@
   --success: oklch(0.52 0.12 158);
   --warning: oklch(0.55 0.13 62);
   --info: oklch(0.55 0.11 225);
-  --table-head: oklch(0.945 0.013 258);
+  --table-head: oklch(0.95 0.004 258);
   --border: oklch(0.875 0.014 258);
   --input: oklch(0.79 0.02 258);
   --ring: oklch(0.55 0.17 263);

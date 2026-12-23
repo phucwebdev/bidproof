@@ -105,7 +105,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
                         <TableCell className="whitespace-normal">
                           <button
                             type="button"
-                            className="-my-0.5 min-h-6 py-0.5 text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
+                            className="-my-0.5 min-h-6 py-0.5 text-left hover:underline focus-visible:underline focus-visible:outline-none"
                             onClick={(e) => {
                               e.stopPropagation()
                               setChon(r)
