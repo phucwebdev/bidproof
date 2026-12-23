@@ -1,0 +1,58 @@
+# Blueprint Render: Postgres + backend Rust + frontend Next.js, cùng vùng Singapore.
+# Dashboard Render > New > Blueprint > chọn repo này. Mỗi lần push lên main, Render tự dựng lại.
+# Gói free: dịch vụ ngủ sau 15 phút không có truy cập (mở lại mất khoảng 1 phút),
+# Postgres free hết hạn sau 30 ngày. Đổi plan sang starter nếu cần chạy liên tục.
+databases:
+  - name: bidproof-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "17"
+    databaseName: bidproof
+    user: bidproof
+
+services:
+  - type: web
+    name: bidproof-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bidproof-db
+          property: connectionString
+      - key: BIDPROOF_NAP_MAU
+        value: "1"
+      - key: BIDPROOF_MIGRATE
+        value: "1"
+      - key: BIDPROOF_THU_THAP
+        value: "1"
+      - key: DB_MAX_CONN
+        value: "5"
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8000"
+
+  - type: web
+    name: bidproof-frontend
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Dịch vụ free không nhận được mạng riêng, nên frontend gọi backend qua tên miền công khai.
+      - key: BIDPROOF_API
+        fromService:
+          type: web
+          name: bidproof-backend
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: PORT
+        value: "3000"

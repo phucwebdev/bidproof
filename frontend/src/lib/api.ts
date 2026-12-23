@@ -1,10 +1,11 @@
 import "server-only"
 
+import { API } from "@/lib/may-chu"
+
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
 import type { DuLieu, GiayTo, HoiDap } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
-const API = process.env.BIDPROOF_API ?? "http://127.0.0.1:8000"
 
 async function lay<T>(duong: string): Promise<T> {
   const r = await fetch(`${API}${duong}`, { cache: "no-store" })

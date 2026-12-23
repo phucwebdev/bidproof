@@ -1,7 +1,8 @@
 import "server-only"
 
+import { API } from "@/lib/may-chu"
+
 // Chuyển tiếp yêu cầu GET tới backend Rust. Next chỉ làm cầu nối, không xử lý dữ liệu.
-const API = process.env.BIDPROOF_API ?? "http://127.0.0.1:8000"
 
 export async function chuyenTiepJson(duong: string, request: Request) {
   const { search } = new URL(request.url)
