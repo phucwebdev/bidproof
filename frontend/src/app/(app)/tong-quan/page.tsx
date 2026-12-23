@@ -8,14 +8,15 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Stat } from "@/components/shared/stat"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ReadinessDonut } from "@/features/charts/readiness-donut"
-import { duLieu } from "@/lib/data"
+import { coSuaDoi, duLieu, toi } from "@/lib/data"
 import { conNgay, ngay, ty } from "@/lib/format"
 import { KET_LUAN } from "@/lib/types"
 
 export const metadata: Metadata = { title: "Tổng quan" }
 
 export default async function TongQuan() {
-  const d = await duLieu()
+  const [d, nguoi] = await Promise.all([duLieu(), toi()])
+  const xemGia = nguoi?.quyen.includes("xem_gia") ?? false
   const tongYc = d.bang.length
   const dat = d.dem["Đạt"]
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
@@ -28,7 +29,10 @@ export default async function TongQuan() {
   )
     .map(([phong, so]) => ({ phong, so }))
     .sort((a, b) => b.so - a.so || a.phong.localeCompare(b.phong, "vi"))
-  const sanSang = !viec.length && !loiBaoLanh.length && !d.xep.tong_thieu
+  // Thư chưa nhập ô nào thì chưa có gì để gọi là sai.
+  const thu = d.bao_lanh
+  const chuaCoThu = !thu.ben_thu_huong && !thu.so_tien && !thu.ngay_hieu_luc && !thu.ngay_het_han
+  const sanSang = tongYc > 0 && !viec.length && !loiBaoLanh.length && !d.xep.tong_thieu
 
   return (
     <>
@@ -45,9 +49,11 @@ export default async function TongQuan() {
             ) : (
               <>
                 Chưa nên trình ký: còn <span className="font-medium text-foreground">{viec.length} yêu cầu</span> chưa đạt
-                {loiBaoLanh.length ? (
+                {chuaCoThu ? (
+                  ", chưa nhập thư bảo lãnh"
+                ) : loiBaoLanh.length ? (
                   <>
-                    , thư bảo lãnh <span className="font-medium text-destructive">sai {loiBaoLanh.length} chỗ</span>
+                    , thư bảo lãnh <span className="font-medium text-destructive">còn {loiBaoLanh.length} mục phải xem lại</span>
                   </>
                 ) : null}
                 {d.xep.tong_thieu ? `, thiếu ${d.xep.tong_thieu} nhân sự` : ""}.
@@ -68,12 +74,12 @@ export default async function TongQuan() {
         </div>
       </section>
 
-      {!d.sua_doi && (
+      {!d.sua_doi && coSuaDoi(d) && (
         <Alert className="border-warning/30 bg-warning/5">
           <TriangleAlertIcon className="text-warning!" />
           <AlertTitle>Có văn bản sửa đổi số 1 chưa áp dụng</AlertTitle>
           <AlertDescription>
-            Ngày đóng thầu dời sang {ngay(d.van_ban_sua_doi.ngay_dong_thau)}. Bật công tắc ở thanh trên để tính lại hạn bảo lãnh và hạn từng việc.
+            {d.van_ban_sua_doi.ngay_dong_thau && `Ngày đóng thầu dời sang ${ngay(d.van_ban_sua_doi.ngay_dong_thau)}. `}Bật công tắc ở thanh trên để tính lại hạn bảo lãnh và hạn từng việc.
           </AlertDescription>
         </Alert>
       )}
@@ -93,14 +99,14 @@ export default async function TongQuan() {
         />
         <Stat
           icon={ShieldCheckIcon}
-          tone={loiBaoLanh.length ? "destructive" : "success"}
+          tone={chuaCoThu ? "warning" : loiBaoLanh.length ? "destructive" : "success"}
           label="Thư bảo lãnh"
-          value={loiBaoLanh.length ? `Sai ${loiBaoLanh.length} chỗ` : "Khớp"}
-          hint={loiBaoLanh.length ? loiBaoLanh.map((k) => k.muc).join(", ") : "So với hồ sơ mời thầu"}
+          value={chuaCoThu ? "Chưa nhập" : loiBaoLanh.length ? `Xem lại ${loiBaoLanh.length} mục` : "Khớp"}
+          hint={!chuaCoThu && loiBaoLanh.length ? loiBaoLanh.map((k) => k.muc).join(", ") : "So với hồ sơ mời thầu"}
         />
         <Stat
           icon={UsersIcon}
-          tone={d.xep.tong_thieu ? "warning" : "success"}
+          tone={d.xep.tong_thieu || !canNhanSu ? "warning" : "success"}
           label="Nhân sự chủ chốt"
           value={
             <>
@@ -108,13 +114,13 @@ export default async function TongQuan() {
               <span className="text-base font-medium text-muted-foreground">/{canNhanSu}</span>
             </>
           }
-          hint={d.xep.tong_thieu ? `Thiếu ${d.xep.tong_thieu} vị trí` : "Đủ vị trí"}
+          hint={d.xep.tong_thieu ? `Thiếu ${d.xep.tong_thieu} vị trí` : canNhanSu ? "Đủ vị trí" : "Chưa nhập số người cần"}
         />
         <Stat
           icon={CalculatorIcon}
           tone="primary"
           label="Dự trù chi phí"
-          value={d.tong ? ty(d.tong) : "Chưa đủ số liệu"}
+          value={d.tong ? ty(d.tong) : xemGia ? "Chưa đủ số liệu" : "Không xem được"}
           hint={d.tong ? `${Math.round((100 * d.tong) / gia)}% giá gói ${ty(gia)}` : `Giá gói ${ty(gia)}`}
         />
       </div>
@@ -151,7 +157,7 @@ export default async function TongQuan() {
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-medium">{r.yc.giay_to}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {r.yc.nguoi} · {r.yc.phong} ·{" "}
+                          {r.yc.nguoi || "Chưa giao"} · {r.yc.phong} ·{" "}
                           <span className={con <= 7 ? "text-destructive" : undefined}>{con < 0 ? "quá hạn" : `còn ${con} ngày`}</span>
                         </span>
                       </span>
@@ -224,7 +230,7 @@ export default async function TongQuan() {
             </CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-3">
+            <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:auto-cols-fr md:grid-flow-col">
               {nghiGap.map((n) => (
                 <li key={n.ma} className="flex flex-col gap-2 bg-card p-4">
                   <span className="text-sm leading-snug font-medium text-pretty">{n.van_de}</span>

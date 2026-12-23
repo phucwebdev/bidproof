@@ -11,6 +11,8 @@ export interface YeuCau {
   trang: number
   phong: string
   nguoi: string
+  /** Tài khoản nhận việc, null khi chưa giao cho ai có tài khoản. */
+  nguoi_dung_id: number | null
   giay_to: string
   truoc_dong_thau: number
   trang_thai: string
@@ -43,6 +45,9 @@ export interface GoiThau {
 }
 
 export interface GiayTo {
+  /** null khi backend chạy bằng dữ liệu trong bộ nhớ. */
+  id: number | null
+  nguoi_them_id: number | null
   ten: string
   loai: string
   cua_ai: string
@@ -161,4 +166,113 @@ export interface HoiDap {
   cau_hoi: string
   noi_dung: string
   trang: number[]
+}
+
+// Người dùng, quyền và quy trình (backend/src/nguoi_dung.rs, backend/src/quy_trinh.rs).
+
+export type Quyen =
+  | "xem_moi_goi"
+  | "xem_ca_ho_so"
+  | "xem_gia"
+  | "tao_goi"
+  | "sua_yeu_cau"
+  | "chot_yeu_cau"
+  | "quyet_dinh_du_thau"
+  | "phan_cong"
+  | "cap_nhat_viec"
+  | "viec_phong_minh"
+  | "them_giay_to"
+  | "xac_nhan_giay_to"
+  | "sua_bao_lanh"
+  | "gui_ra_soat"
+  | "ra_soat"
+  | "duyet_ho_so"
+  | "ghi_nhan_nop"
+  | "quan_ly_nguoi_dung"
+
+export interface Toi {
+  id: number
+  email: string
+  ho_ten: string
+  phong: string
+  vai_tro: string
+  ten_vai_tro: string
+  la_mau: boolean
+  quyen: Quyen[]
+}
+
+export interface NguoiDung extends Omit<Toi, "quyen"> {
+  khoa: boolean
+}
+
+export interface TaiKhoanMau {
+  id: number
+  ho_ten: string
+  phong: string
+  ten_vai_tro: string
+  mo_ta: string
+}
+
+export interface BangVaiTro {
+  vai_tro: { ma: string; ten: string; mo_ta: string; quyen: Quyen[] }[]
+  quyen: { ma: Quyen; mo_ta: string }[]
+  phong: string[]
+  linh_vuc: string[]
+}
+
+export type MaBuoc =
+  | "doc_yeu_cau"
+  | "cho_quyet_dinh"
+  | "chuan_bi"
+  | "ra_soat"
+  | "cho_duyet"
+  | "cho_nop"
+  | "da_nop"
+  | "trung_thau"
+  | "truot"
+  | "bo"
+
+export interface GoiTomTat {
+  ma: string
+  ten: string
+  ben_moi_thau: string
+  linh_vuc: string
+  buoc: MaBuoc
+  ngay_dong_thau: string
+}
+
+export interface ChuyenBuoc {
+  den: MaBuoc
+  ten: string
+  /** Có thì phải ghi, đây là câu hỏi cho ô ghi chú. */
+  ghi_chu: string | null
+  duoc: boolean
+  vi_sao: string | null
+}
+
+export interface QuyTrinh {
+  ma: string
+  buoc: MaBuoc
+  ten_buoc: string
+  cac_buoc: { ma: MaBuoc; ten: string; mo_ta: string }[]
+  ket_thuc: { ma: MaBuoc; ten: string }[]
+  tong_yeu_cau: number
+  chua_dat: number
+  chuyen: ChuyenBuoc[]
+  nhat_ky: { id: number; ten_nguoi: string; viec: string; tu_buoc: string | null; den_buoc: string | null; ghi_chu: string; luc: string }[]
+  thanh_vien: { id: number; ho_ten: string; phong: string; vai_tro: string; ten_vai_tro: string }[]
+}
+
+/** Tên ngắn của bước, dùng ở danh sách gói. */
+export const TEN_BUOC: Record<MaBuoc, string> = {
+  doc_yeu_cau: "Đọc hồ sơ mời thầu",
+  cho_quyet_dinh: "Quyết định dự thầu",
+  chuan_bi: "Chuẩn bị hồ sơ",
+  ra_soat: "Rà soát chéo",
+  cho_duyet: "Giám đốc duyệt",
+  cho_nop: "Ký số và nộp",
+  da_nop: "Chờ kết quả",
+  trung_thau: "Trúng thầu",
+  truot: "Không trúng",
+  bo: "Không dự thầu",
 }

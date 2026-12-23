@@ -18,7 +18,7 @@ export function RequirementDetail({ row }: { row: DongYeuCau }) {
     ["Nguồn", `Hồ sơ mời thầu, trang ${yc.trang}`],
     ["Nhóm", yc.nhom],
     ["Giấy tờ", yc.giay_to],
-    ["Phụ trách", `${yc.nguoi}, ${yc.phong}`],
+    ["Phụ trách", `${yc.nguoi || "Chưa giao"}, ${yc.phong}`],
     ["Hạn xong", <span key="h" className="so">{ngay(row.han)}</span>],
   ]
 

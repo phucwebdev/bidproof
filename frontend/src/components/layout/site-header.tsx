@@ -18,6 +18,7 @@ export function SiteHeader({
   ngayGoc,
   conLai,
   suaDoi,
+  coSuaDoi,
   ngayMoi,
   index,
 }: {
@@ -26,6 +27,7 @@ export function SiteHeader({
   ngayGoc: string
   conLai: number
   suaDoi: boolean
+  coSuaDoi: boolean
   ngayMoi: string
   index: SearchIndex
 }) {
@@ -58,8 +60,12 @@ export function SiteHeader({
           </TooltipTrigger>
           <TooltipContent>{suaDoi ? `Theo văn bản sửa đổi số 1. Ngày cũ ${ngayGoc}.` : "Theo hồ sơ mời thầu ban đầu."}</TooltipContent>
         </Tooltip>
-        <Separator orientation="vertical" className="hidden data-[orientation=vertical]:h-4 lg:block" />
-        <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />
+        {coSuaDoi && (
+          <>
+            <Separator orientation="vertical" className="hidden data-[orientation=vertical]:h-4 lg:block" />
+            <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />
+          </>
+        )}
       </div>
     </header>
   )

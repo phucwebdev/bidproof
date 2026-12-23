@@ -130,7 +130,7 @@ export function RequirementsTable({
                     </div>
                   </TableCell>
                   <TableCell className="hidden whitespace-normal md:table-cell">
-                    <div>{r.yc.nguoi}</div>
+                    <div>{r.yc.nguoi || "Chưa giao"}</div>
                     <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
                   </TableCell>
                   <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>

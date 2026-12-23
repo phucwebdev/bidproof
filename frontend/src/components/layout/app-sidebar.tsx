@@ -18,14 +18,20 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { NAV, type DemKey } from "@/config/nav"
+import { navCua, type DemKey } from "@/config/nav"
+import type { Toi } from "@/lib/types"
 
 export function AppSidebar({
   goi,
   dem,
+  toi,
+  cuoi,
 }: {
   goi: { ten: string; ma: string }
   dem: Record<DemKey, number>
+  toi: Pick<Toi, "quyen" | "phong">
+  /** Khối cuối thanh bên: người đang đăng nhập. */
+  cuoi?: React.ReactNode
 }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
@@ -51,7 +57,7 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {NAV.map((nhom, i) => (
+        {navCua(toi).map((nhom, i) => (
           <SidebarGroup key={i}>
             {nhom.label && <SidebarGroupLabel>{nhom.label}</SidebarGroupLabel>}
             <SidebarGroupContent>
@@ -101,6 +107,7 @@ export function AppSidebar({
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
+          {cuoi}
         </SidebarMenu>
       </SidebarFooter>
     </Sidebar>

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { GuaranteeCheck } from "@/features/landing/guarantee-check"
 import { ProductTour } from "@/features/landing/product-tour"
 import { SiteNav } from "@/features/landing/site-nav"
-import { layDuLieu } from "@/lib/api"
+import { layDuLieuMau } from "@/lib/api"
 import { conNgay, ngay } from "@/lib/format"
 
 const BUOC = [
@@ -54,7 +54,7 @@ const NGUYEN_TAC = [
 
 export default async function Landing() {
   // Lấy cả hai trạng thái để phần rà thư bảo lãnh chuyển qua lại mà không tính gì ở trình duyệt.
-  const [d, ds] = await Promise.all([layDuLieu(false), layDuLieu(true)])
+  const [d, ds] = await Promise.all([layDuLieuMau(false), layDuLieuMau(true)])
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
 
   const tour = {
