@@ -12,8 +12,10 @@ Công cụ cho nhân viên phòng đấu thầu ở công ty số hóa tài li�
 | Xếp nhân sự, mỗi người một vai trò | Chạy được, có kiểm thử |
 | Tính lại khi có văn bản sửa đổi | Chạy được với sửa đổi mẫu |
 | Tìm hiểu gói thầu: thị trường, bên mời thầu, dự trù, báo giá, điểm cần xác minh | Chạy được, có kiểm thử. Thị trường, đơn giá tham khảo và giá máy quét là số thật kèm nguồn, còn lại là số mẫu |
-| Giao diện | Lọc, xem chi tiết, đổi trạng thái việc, thêm giấy tờ. Thay đổi chỉ giữ trong phiên trình duyệt |
-| Lưu dữ liệu | Postgres trên Supabase. Giao diện Jinja ở backend đã lưu trạng thái và giấy tờ; frontend Next.js còn giữ trong phiên trình duyệt |
+| Người dùng và quyền | Đăng nhập, sáu vai trò, quyền nằm trong cơ sở dữ liệu, có kiểm thử |
+| Quy trình | Bảy bước từ đọc hồ sơ mời thầu đến chờ kết quả, mỗi bước có người được làm, có nhật ký |
+| Giao diện | Lọc, xem chi tiết, tạo gói, nhập yêu cầu, giao việc, đổi trạng thái việc, thêm giấy tờ |
+| Lưu dữ liệu | Postgres trên Supabase. Trạng thái việc, giấy tờ, thư bảo lãnh và quy trình đều lưu. Dấu đã xác minh và dự trù đang sửa còn giữ trong trình duyệt |
 | Tải tệp lên, tách yêu cầu | Chưa làm |
 | SmartReader, SmartBot, eKYC | Mới có bản mẫu, chưa gọi API thật |
 
@@ -48,11 +50,43 @@ Kiểm thử: `cd backend && cargo test`, `cd frontend && pnpm exec tsc --noEmit
 
 Mọi bảng đều bật RLS mà không có policy, nên REST API công khai của Supabase (khóa anon) không đọc hay ghi được gì. Chỉ máy chủ Rust truy cập qua kết nối Postgres.
 
+## Người dùng và quyền
+
+| Vai trò | Làm gì |
+|---|---|
+| Giám đốc | Quyết định dự thầu hay bỏ, duyệt hồ sơ trước khi nộp |
+| Trưởng phòng đấu thầu | Tạo gói, chốt bảng yêu cầu, giao việc, ghi nhận đã nộp và kết quả |
+| Nhân viên hồ sơ | Nhập yêu cầu, gom giấy tờ, gửi và rà soát chéo. Không xem giá |
+| Kế toán làm giá | Dự trù, báo giá, thư bảo lãnh |
+| Đầu mối phòng khác | Chỉ thấy và cập nhật việc của phòng mình |
+| Quản trị tài khoản | Tạo, khóa tài khoản và đổi vai trò. Không xem hồ sơ thầu |
+
+Các bước: đọc hồ sơ mời thầu, quyết định dự thầu, chuẩn bị, rà soát chéo, giám đốc duyệt, ký số và nộp, chờ kết quả. Người gửi hồ sơ không tự rà soát được. Chuyển bước khi còn yêu cầu chưa đạt thì phải ghi lý do. Bảng yêu cầu đã chốt thì muốn sửa phải mở lại, có ghi vì sao.
+
+Quyền của từng vai trò nằm trong bảng `vai_tro_quyen`, đổi ở đó là máy chủ theo ngay. Ngoài vai trò, người dùng phải có tên trong gói mới xem được gói đó, trừ giám đốc và trưởng phòng.
+
+- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập. Mật khẩu lần đầu đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì không ai vào được.
+- **Bắt đầu không có gói mẫu:** đặt `BIDPROOF_QUAN_TRI_TEN` và `BIDPROOF_QUAN_TRI_MAT_KHAU` để tạo quản trị đầu tiên, rồi thêm người ở trang Thành viên.
+- Trên Kubernetes, đặt các biến này trong secret `bidproof-tai-khoan` của namespace.
+- Mỗi người tự đổi mật khẩu ở cuối thanh bên. Quên thì quản trị đặt lại. Nhập sai năm lần thì khóa 5 phút.
+- Không đặt `DATABASE_URL` thì không có đăng nhập, ai cũng xem được dữ liệu mẫu.
+
 ## API
+
+Trừ đăng nhập, dữ liệu mẫu, tin thầu và hai đường kiểm tra máy chủ, mọi đường dẫn cần `Authorization: Bearer <ma_phien>`. Chưa đăng nhập trả 401, không đủ quyền trả 403, sai bước trả 409.
 
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
 | GET | `/api/du-lieu?sua_doi=true` | Toàn bộ số liệu cho frontend Next.js, đã tính sẵn |
+| POST | `/api/dang-nhap`, `/api/dang-xuat` | Đăng nhập bằng tên và mật khẩu, trả `ma_phien`; đăng xuất |
+| GET | `/api/toi`, `/api/vai-tro` | Người đang đăng nhập và quyền; bảng vai trò |
+| PUT | `/api/toi/mat-khau` | Tự đổi mật khẩu, thân `{"cu", "moi"}` |
+| GET, POST, PUT | `/api/nguoi-dung`, `/api/nguoi-dung/{id}` | Xem, thêm, sửa, khóa tài khoản |
+| POST | `/api/goi` | Tạo gói thầu |
+| GET | `/api/goi/{ma}/quy-trinh` | Bước hiện tại, bước được chuyển tiếp, người trong gói, nhật ký |
+| POST | `/api/goi/{ma}/chuyen-buoc` | Chuyển bước, thân `{"tu", "den", "ghi_chu"}` |
+| POST, DELETE | `/api/goi/{ma}/yeu-cau`, `/api/goi/{ma}/thanh-vien` | Thêm, xóa yêu cầu và người trong gói |
+| PUT | `/api/goi/{ma}/bao-lanh`, `/api/giay-to/{id}/xac-nhan` | Nhập thư bảo lãnh; xác nhận đã đọc giấy tờ |
 | GET | `/api/hoi-dap` | Câu hỏi mẫu cho SmartBot và câu trả lời kèm trang |
 | GET | `/api/goi` | Danh sách gói thầu |
 | GET | `/api/goi/{ma}?sua_doi=true` | Bảng yêu cầu, rà bảo lãnh, xếp nhân sự, dự trù, điểm nghi vấn đã tính sẵn |

@@ -27,6 +27,11 @@ fn gop(ds: &[KetQua]) -> (KetLuan, String) {
 pub fn ket_luan_dong(yc: &YeuCau, goi: &GoiThau, hs: &HoSo) -> KetQua {
     let (kl, ly_do) = match yc.loai.as_str() {
         "bao_lanh" => gop(&ra_bao_lanh(&hs.bao_lanh, goi)),
+        // Chưa nhập số người cần thì không được coi là đủ người.
+        "nhan_su" if goi.nhan_su_can.is_empty() => (
+            KetLuan::ChuaKiemDuoc,
+            "Chưa nhập số người cần theo vai trò".into(),
+        ),
         "nhan_su" => {
             let xep = xep_nhan_su(&hs.nhan_su, &goi.nhan_su_can, goi.ngay_dong_thau);
             let thieu = xep.tong_thieu();

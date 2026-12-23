@@ -14,6 +14,7 @@ export function SiteHeader({
   ngayGoc,
   conLai,
   suaDoi,
+  coSuaDoi,
   ngayMoi,
   index,
 }: {
@@ -21,6 +22,7 @@ export function SiteHeader({
   ngayGoc: string
   conLai: number
   suaDoi: boolean
+  coSuaDoi: boolean
   ngayMoi: string
   index: SearchIndex
 }) {
@@ -47,7 +49,7 @@ export function SiteHeader({
             {suaDoi && <span className="text-muted-foreground">Ngày cũ {ngayGoc}</span>}
           </PopoverContent>
         </Popover>
-        <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />
+        {coSuaDoi && <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />}
       </div>
     </header>
   )

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{Html, IntoResponse, Redirect, Response};
-use axum::routing::{get, put};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use chrono::NaiveDate;
 use minijinja::value::Serde;
@@ -18,9 +18,11 @@ use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
 
 use crate::dinh_dang;
-use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, nap_cong_khai};
+use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, TomTatGoi, nap_cong_khai};
 use crate::mo_hinh::{GiayTo, HoSo, KetLuan};
+use crate::nguoi_dung::{self, NguoiDung};
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
+use crate::quy_trinh::{self, GhiNhatKy, doc_ngay, ghi_nhat_ky};
 use crate::thu_thap::{self, TrungTam};
 use crate::tinh_toan::{TinhToan, tinh};
 use crate::vnpt::{DichVu, TraLoi};
@@ -216,6 +218,9 @@ struct NgCanh<'a> {
 // ---------- Lỗi ----------
 
 pub enum Loi {
+    ChuaDangNhap,
+    KhongCoQuyen(String),
+    XungDot(String),
     KhongCo(String),
     SaiDuLieu(String),
     MayChu(anyhow::Error),
@@ -227,9 +232,18 @@ impl From<anyhow::Error> for Loi {
     }
 }
 
+impl From<sqlx::Error> for Loi {
+    fn from(e: sqlx::Error) -> Self {
+        Self::MayChu(e.into())
+    }
+}
+
 impl IntoResponse for Loi {
     fn into_response(self) -> Response {
         let (ma, chu) = match self {
+            Self::ChuaDangNhap => (StatusCode::UNAUTHORIZED, "Cần đăng nhập".into()),
+            Self::KhongCoQuyen(c) => (StatusCode::FORBIDDEN, c),
+            Self::XungDot(c) => (StatusCode::CONFLICT, c),
             Self::KhongCo(c) => (StatusCode::NOT_FOUND, c),
             Self::SaiDuLieu(c) => (StatusCode::UNPROCESSABLE_ENTITY, c),
             Self::MayChu(e) => {
@@ -260,15 +274,57 @@ impl TuyChon {
     }
 }
 
-async fn nap_goi(st: &AppState, ma: Option<&str>) -> Result<Arc<DuLieuGoi>, Loi> {
+/// Gói người này được xem: mọi gói, hoặc các gói có tên trong thành viên. Gói đã kết thúc xếp cuối.
+async fn ds_goi_cua(st: &AppState, nd: &NguoiDung) -> Result<Vec<TomTatGoi>, Loi> {
+    let Some(pool) = st.kho.pool() else {
+        return Ok(st.kho.ds_goi().await?);
+    };
+    Ok(sqlx::query_as(
+        "select g.ma, g.ten, g.ben_moi_thau, g.linh_vuc, g.buoc, g.ngay_dong_thau from goi_thau g \
+         where $1 or exists (select 1 from goi_thanh_vien t where t.goi_id = g.id and t.nguoi_dung_id = $2) \
+         order by g.buoc in ('trung_thau', 'truot', 'bo'), g.tao_luc, g.id",
+    )
+    .bind(nd.co("xem_moi_goi"))
+    .bind(nd.id)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// Không được xem thì báo như không có gói, để không lộ mã gói của người khác.
+pub async fn kiem_xem(pool: &sqlx::PgPool, nd: &NguoiDung, ma: &str) -> Result<(), Loi> {
+    let duoc: bool = sqlx::query_scalar(
+        "select exists(select 1 from goi_thau g where g.ma = $1 and ($2 or exists (select 1 from goi_thanh_vien t \
+         where t.goi_id = g.id and t.nguoi_dung_id = $3)))",
+    )
+    .bind(ma)
+    .bind(nd.co("xem_moi_goi"))
+    .bind(nd.id)
+    .fetch_one(pool)
+    .await?;
+    if duoc {
+        Ok(())
+    } else {
+        Err(Loi::KhongCo(format!("Không có gói thầu {ma}")))
+    }
+}
+
+pub async fn nap_goi(
+    st: &AppState,
+    nd: &NguoiDung,
+    ma: Option<&str>,
+) -> Result<Arc<DuLieuGoi>, Loi> {
     let ma = match ma {
         Some(m) => m.to_string(),
-        None => st
-            .kho
-            .goi_mac_dinh()
+        None => ds_goi_cua(st, nd)
             .await?
+            .into_iter()
+            .next()
+            .map(|g| g.ma)
             .ok_or_else(|| Loi::KhongCo("Chưa có gói thầu nào".into()))?,
     };
+    if let Some(pool) = st.kho.pool() {
+        kiem_xem(pool, nd, &ma).await?;
+    }
     st.kho
         .nap(&ma)
         .await?
@@ -277,29 +333,106 @@ async fn nap_goi(st: &AppState, ma: Option<&str>) -> Result<Arc<DuLieuGoi>, Loi>
 
 async fn trang(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Path(ten): Path<String>,
     Query(q): Query<TuyChon>,
 ) -> Result<Response, Loi> {
     if !TRANG.iter().any(|(u, _)| *u == ten) {
         return Ok((StatusCode::NOT_FOUND, Html("Không có trang này")).into_response());
     }
-    let dl = nap_goi(&st, q.goi.as_deref()).await?;
+    // Bản Jinja hiện mọi số liệu trên trang, nên chỉ mở cho người xem được cả hồ sơ lẫn giá.
+    nd.can("xem_ca_ho_so")?;
+    nd.can("xem_gia")?;
+    let dl = nap_goi(&st, &nd, q.goi.as_deref()).await?;
     Ok(Html(st.hien(&dl, &format!("/{ten}"), q.sua_doi())?).into_response())
 }
 
 // ---------- API ----------
 
-async fn api_ds_goi(State(st): State<Arc<AppState>>) -> Result<impl IntoResponse, Loi> {
-    Ok(Json(st.kho.ds_goi().await?))
+async fn api_ds_goi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+) -> Result<impl IntoResponse, Loi> {
+    Ok(Json(ds_goi_cua(&st, &nd).await?))
+}
+
+/// Bỏ khỏi kết quả những gì người này không được xem. Lọc ở máy chủ, không trông vào giao diện.
+fn loc_theo_quyen(mut v: serde_json::Value, nd: &NguoiDung) -> serde_json::Value {
+    use serde_json::{Value as J, json};
+    let (ca, gia) = (nd.co("xem_ca_ho_so"), nd.co("xem_gia"));
+    let giu = |v: &mut J, k: &str, f: &dyn Fn(&J) -> bool| {
+        if let Some(J::Array(ds)) = v.get_mut(k) {
+            ds.retain(f);
+        }
+    };
+    if !gia {
+        v["tong"] = J::Null;
+        v["du_tru"] = json!([]);
+        v["bao_gia"] = json!({});
+        if v.get("nc").is_some() {
+            v["nc"]["du_tru"] = json!([]);
+            v["nc"]["bao_gia"] = json!([]);
+        }
+    }
+    giu(&mut v, "nghi_van", &|n| {
+        if matches!(n["trang"].as_str(), Some("du-tru" | "bao-gia")) {
+            gia
+        } else {
+            ca
+        }
+    });
+    if !ca {
+        let cua_toi = |yc: &J| yc["phong"] == nd.phong.as_str() || yc["nguoi_dung_id"] == nd.id;
+        giu(&mut v, "bang", &|d| cua_toi(&d["yc"]));
+        giu(&mut v, "viec", &|d| cua_toi(&d["yc"]));
+        giu(&mut v["goi"], "yeu_cau", &cua_toi);
+        let bang = v["bang"].as_array().cloned().unwrap_or_default();
+        if let Some(J::Object(dem)) = v.get_mut("dem") {
+            for (k, n) in dem.iter_mut() {
+                *n = bang
+                    .iter()
+                    .filter(|d| d["kq"]["ket_luan"] == k.as_str())
+                    .count()
+                    .into();
+            }
+        }
+        giu(&mut v, "giay_to", &|g| {
+            g["nguoi_them_id"] == nd.id || bang.iter().any(|d| d["yc"]["giay_to"] == g["ten"])
+        });
+        if nd.phong != "Nhân sự" {
+            v["xep"]["nguoi"] = json!([]);
+        }
+        if !nd.co("sua_bao_lanh") {
+            v["bao_lanh"] = json!(crate::mo_hinh::ThuBaoLanh::default());
+            v["ra_soat"] = json!([]);
+            v["loi_ra_soat"] = json!(0);
+        }
+    }
+    // Khóa của điểm cần xác minh chứa nội dung điểm đó, nên phải lọc theo.
+    let mut khoa: std::collections::HashSet<String> = std::collections::HashSet::new();
+    for d in v["bang"].as_array().into_iter().flatten() {
+        khoa.extend(d["yc"]["ma"].as_str().map(String::from));
+    }
+    for n in v["nghi_van"].as_array().into_iter().flatten() {
+        if let (Some(a), Some(b)) = (n["van_de"].as_str(), n["hoi_ai"].as_str()) {
+            khoa.insert(format!("{a} {b}"));
+        }
+    }
+    if let Some(J::Object(tt)) = v.get_mut("trang_thai") {
+        tt.retain(|k, _| khoa.contains(k));
+    }
+    v
 }
 
 async fn api_goi(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Path(ma): Path<String>,
     Query(q): Query<TuyChon>,
 ) -> Result<impl IntoResponse, Loi> {
-    let dl = nap_goi(&st, Some(&ma)).await?;
-    Ok(Json(tinh(&dl, &st.ck, q.sua_doi())))
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let v = serde_json::to_value(tinh(&dl, &st.ck, q.sua_doi())).map_err(anyhow::Error::from)?;
+    Ok(Json(loc_theo_quyen(v, &nd)))
 }
 
 /// Dữ liệu cho giao diện Next.js (`frontend/`): cùng dạng JSON với `/api/du-lieu` của bản FastAPI
@@ -333,9 +466,25 @@ pub fn du_lieu_frontend(dl: &DuLieuGoi, ck: &CongKhai, sua_doi: bool) -> serde_j
 
 async fn api_du_lieu(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Query(q): Query<TuyChon>,
 ) -> Result<impl IntoResponse, Loi> {
-    let dl = nap_goi(&st, q.goi.as_deref()).await?;
+    let dl = nap_goi(&st, &nd, q.goi.as_deref()).await?;
+    let v = du_lieu_frontend(&dl, &st.ck, q.sua_doi());
+    Ok(Json(loc_theo_quyen(v, &nd)))
+}
+
+/// Cho trang giới thiệu, không cần đăng nhập: luôn là gói mẫu trong tệp, không đọc database.
+async fn api_du_lieu_mau(
+    State(st): State<Arc<AppState>>,
+    Query(q): Query<TuyChon>,
+) -> Result<impl IntoResponse, Loi> {
+    let mau = Kho::bo_nho();
+    let ma = mau.goi_mac_dinh().await?.unwrap_or_default();
+    let dl = mau
+        .nap(&ma)
+        .await?
+        .ok_or_else(|| Loi::KhongCo("Không có gói mẫu".into()))?;
     Ok(Json(du_lieu_frontend(&dl, &st.ck, q.sua_doi())))
 }
 
@@ -348,9 +497,11 @@ struct HoiDap<'a> {
 
 async fn api_hoi_dap(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Query(q): Query<TuyChon>,
 ) -> Result<impl IntoResponse, Loi> {
-    let dl = nap_goi(&st, q.goi.as_deref()).await?;
+    nd.can("xem_ca_ho_so")?;
+    let dl = nap_goi(&st, &nd, q.goi.as_deref()).await?;
     let ds: Vec<_> = CAU_HOI_MAU
         .iter()
         .map(|c| HoiDap {
@@ -369,6 +520,7 @@ pub struct DatTrangThai {
 
 async fn api_trang_thai(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Path(ma): Path<String>,
     Json(b): Json<DatTrangThai>,
 ) -> Result<StatusCode, Loi> {
@@ -382,14 +534,52 @@ async fn api_trang_thai(
             TRANG_THAI_HOP_LE.join(", ")
         )));
     }
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    if !nd.co("cap_nhat_viec") {
+        nd.can("viec_phong_minh")?;
+        let cua_toi = dl
+            .ho_so
+            .goi
+            .yeu_cau
+            .iter()
+            .any(|y| y.ma == khoa && (y.phong == nd.phong || y.nguoi_dung_id == Some(nd.id)));
+        if !cua_toi {
+            return Err(Loi::KhongCoQuyen(
+                "Chỉ đổi được trạng thái việc của phòng mình".into(),
+            ));
+        }
+    }
+    let goi_id = match st.kho.pool() {
+        Some(pool) => Some(quy_trinh::kiem_con_lam(pool, &nd, &ma).await?),
+        None => None,
+    };
     if st.kho.dat_trang_thai(&ma, khoa, &b.gia_tri).await? {
+        if let Some(pool) = st.kho.pool() {
+            let ghi_chu = format!("{khoa}: {}", b.gia_tri);
+            ghi_nhat_ky(
+                pool,
+                &nd,
+                GhiNhatKy {
+                    goi_id,
+                    viec: "Đổi trạng thái việc",
+                    tu: None,
+                    den: None,
+                    ghi_chu: &ghi_chu,
+                },
+            )
+            .await?;
+        }
         Ok(StatusCode::NO_CONTENT)
     } else {
         Err(Loi::KhongCo(format!("Không có gói thầu {ma}")))
     }
 }
 
-async fn api_ds_giay_to(State(st): State<Arc<AppState>>) -> Result<impl IntoResponse, Loi> {
+async fn api_ds_giay_to(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+) -> Result<impl IntoResponse, Loi> {
+    nd.can("xem_ca_ho_so")?;
     Ok(Json(st.kho.ds_giay_to().await?))
 }
 
@@ -403,7 +593,7 @@ pub struct GiayToMoi {
     het_han: Option<String>,
 }
 
-fn o_chu(ten: &str, s: &str, toi_da: usize, bat_buoc: bool) -> Result<String, Loi> {
+pub fn o_chu(ten: &str, s: &str, toi_da: usize, bat_buoc: bool) -> Result<String, Loi> {
     let s = s.trim();
     if (bat_buoc && s.is_empty()) || s.chars().count() > toi_da {
         return Err(Loi::SaiDuLieu(format!(
@@ -416,8 +606,10 @@ fn o_chu(ten: &str, s: &str, toi_da: usize, bat_buoc: bool) -> Result<String, Lo
 
 async fn api_them_giay_to(
     State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
     Json(b): Json<GiayToMoi>,
 ) -> Result<impl IntoResponse, Loi> {
+    nd.can("them_giay_to")?;
     let het_han = match b
         .het_han
         .as_deref()
@@ -425,12 +617,11 @@ async fn api_them_giay_to(
         .filter(|s| !s.is_empty())
     {
         None => None,
-        Some(s) => Some(
-            NaiveDate::parse_from_str(s, "%Y-%m-%d")
-                .map_err(|_| Loi::SaiDuLieu("Ngày hết hạn phải dạng YYYY-MM-DD".into()))?,
-        ),
+        Some(s) => Some(doc_ngay("Ngày hết hạn", s)?),
     };
     let g = GiayTo {
+        id: None,
+        nguoi_them_id: st.kho.pool().map(|_| nd.id),
         ten: o_chu("Tên giấy tờ", &b.ten, 80, true)?,
         loai: o_chu("Loại", &b.loai, 60, false)?,
         cua_ai: o_chu("Của ai", &b.cua_ai, 60, true)?,
@@ -467,7 +658,33 @@ pub fn app(st: Arc<AppState>) -> Router {
     let api = Router::new()
         .route("/du-lieu", get(api_du_lieu))
         .route("/hoi-dap", get(api_hoi_dap))
-        .route("/goi", get(api_ds_goi))
+        .route("/du-lieu-mau", get(api_du_lieu_mau))
+        .route("/dang-nhap", post(nguoi_dung::dang_nhap))
+        .route("/dang-xuat", post(nguoi_dung::dang_xuat))
+        .route("/toi", get(nguoi_dung::toi))
+        .route("/toi/mat-khau", put(nguoi_dung::doi_mat_khau))
+        .route("/vai-tro", get(nguoi_dung::ds_vai_tro))
+        .route(
+            "/nguoi-dung",
+            get(nguoi_dung::ds_nguoi_dung).post(nguoi_dung::them_nguoi_dung),
+        )
+        .route("/nguoi-dung/{id}", put(nguoi_dung::sua_nguoi_dung))
+        .route("/goi", get(api_ds_goi).post(quy_trinh::tao_goi))
+        .route("/goi/{ma}/quy-trinh", get(quy_trinh::xem))
+        .route("/goi/{ma}/chuyen-buoc", post(quy_trinh::chuyen_buoc))
+        .route("/goi/{ma}/yeu-cau", post(quy_trinh::them_yeu_cau))
+        .route("/goi/{ma}/yeu-cau/{yc}", delete(quy_trinh::xoa_yeu_cau))
+        .route(
+            "/goi/{ma}/yeu-cau/{yc}/phu-trach",
+            put(quy_trinh::giao_viec),
+        )
+        .route("/goi/{ma}/thanh-vien", post(quy_trinh::them_thanh_vien))
+        .route(
+            "/goi/{ma}/thanh-vien/{id}",
+            delete(quy_trinh::bo_thanh_vien),
+        )
+        .route("/goi/{ma}/bao-lanh", put(quy_trinh::sua_bao_lanh))
+        .route("/giay-to/{id}/xac-nhan", put(quy_trinh::xac_nhan_giay_to))
         .route("/goi/{ma}", get(api_goi))
         .route("/goi/{ma}/trang-thai", put(api_trang_thai))
         .route("/giay-to", get(api_ds_giay_to).post(api_them_giay_to))

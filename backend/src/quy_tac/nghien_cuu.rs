@@ -342,8 +342,11 @@ pub fn lap_du_tru(nc: &NghienCuu, bao_gia: &IndexMap<String, Vec<DongBaoGia>>) -
         .collect()
 }
 
-/// `None` khi còn dòng chưa có đơn giá: không cộng thiếu rồi coi là đủ.
+/// `None` khi chưa có dòng nào hoặc còn dòng chưa có đơn giá: không cộng thiếu rồi coi là đủ.
 pub fn tong_du_tru(nc: &NghienCuu, dong: &[DongDuTru]) -> Option<i64> {
+    if dong.is_empty() {
+        return None;
+    }
     let goc = dong
         .iter()
         .map(|d| d.don_gia.map(|g| d.hang_muc.khoi_luong * g))
@@ -466,7 +469,11 @@ pub fn tim_nghi_van(
         None => neu(
             true,
             "Chưa lập được tổng dự trù".into(),
-            "Còn hạng mục chưa có báo giá dùng được".into(),
+            if nc.du_tru.is_empty() {
+                "Chưa nhập hạng mục dự trù nào".into()
+            } else {
+                "Còn hạng mục chưa có báo giá dùng được".into()
+            },
             "Phòng Kinh doanh",
             "Xin thêm báo giá còn hạn cho hạng mục đang trống.".into(),
             "du-tru",

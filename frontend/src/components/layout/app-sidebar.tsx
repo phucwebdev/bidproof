@@ -9,6 +9,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -20,18 +21,24 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { GoiSwitcher, type GoiTomTat } from "@/components/layout/goi-switcher"
+import { navCua, type DemKey } from "@/config/nav"
+import type { Toi } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { NAV, type DemKey } from "@/config/nav"
 
 export function AppSidebar({
   goi,
   dem,
   dsGoi,
+  toi,
+  cuoi,
 }: {
   goi: { ten: string; ma: string }
   dem: Record<DemKey, number>
   /** Các gói người dùng được xem (GET /api/goi). Chưa có thì hộp chọn chỉ hiện gói đang mở. */
   dsGoi?: GoiTomTat[]
+  toi: Pick<Toi, "quyen" | "phong">
+  /** Khối cuối thanh bên: người đang đăng nhập. */
+  cuoi?: React.ReactNode
 }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
@@ -55,7 +62,7 @@ export function AppSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {NAV.map((nhom, i) => (
+        {navCua(toi).map((nhom, i) => (
           <Collapsible key={i} defaultOpen asChild>
             <SidebarGroup className="py-1">
               {nhom.label && (
@@ -106,6 +113,12 @@ export function AppSidebar({
           </Collapsible>
         ))}
       </SidebarContent>
+
+      {cuoi && (
+        <SidebarFooter className="border-t">
+          <SidebarMenu>{cuoi}</SidebarMenu>
+        </SidebarFooter>
+      )}
     </Sidebar>
   )
 }

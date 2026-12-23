@@ -7,6 +7,7 @@ use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
 use anyhow::Context;
+use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
@@ -16,6 +17,8 @@ use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
 
 pub const GOI_MAU: &str = include_str!("../du_lieu_mau/goi_mau.json");
 pub const NGHIEN_CUU_MAU: &str = include_str!("../du_lieu_mau/nghien_cuu_mau.json");
+/// Lĩnh vực của gói mẫu, giống lệnh cập nhật trong migration.
+const LINH_VUC_MAU: &str = "Số hóa và lưu trữ";
 pub const CONG_KHAI: &str = include_str!("../du_lieu_cong_khai/so_hoa.json");
 
 /// Giá trị trạng thái được phép lưu: việc trong bảng yêu cầu và điểm cần xác minh.
@@ -69,6 +72,10 @@ impl DuLieuGoi {
 pub struct TomTatGoi {
     pub ma: String,
     pub ten: String,
+    pub ben_moi_thau: String,
+    pub linh_vuc: String,
+    pub buoc: String,
+    pub ngay_dong_thau: NaiveDate,
 }
 
 struct BoNho {
@@ -138,7 +145,7 @@ impl Kho {
         }
     }
 
-    fn xoa_dem(&self) {
+    pub fn xoa_dem(&self) {
         self.dem.write().expect("khóa bộ đệm").clear();
         *self.dem_ds.write().expect("khóa bộ đệm") = None;
     }
@@ -157,6 +164,10 @@ impl Kho {
                 Ok(vec![TomTatGoi {
                     ma: m.ho_so.goi.ma.clone(),
                     ten: m.ho_so.goi.ten.clone(),
+                    ben_moi_thau: m.ho_so.goi.ben_moi_thau.clone(),
+                    linh_vuc: LINH_VUC_MAU.into(),
+                    buoc: "chuan_bi".into(),
+                    ngay_dong_thau: m.ho_so.goi.ngay_dong_thau,
                 }])
             }
             Nguon::Pg(pool) => {
@@ -166,10 +177,11 @@ impl Kho {
                 {
                     return Ok(ds.clone());
                 }
-                let ds: Vec<TomTatGoi> =
-                    sqlx::query_as("select ma, ten from goi_thau order by tao_luc, id")
-                        .fetch_all(pool)
-                        .await?;
+                let ds: Vec<TomTatGoi> = sqlx::query_as(
+                    "select ma, ten, ben_moi_thau, linh_vuc, buoc, ngay_dong_thau from goi_thau order by tao_luc, id",
+                )
+                .fetch_all(pool)
+                .await?;
                 if !self.giu.is_zero() {
                     *self.dem_ds.write().expect("khóa bộ đệm") = Some((Instant::now(), ds.clone()));
                 }
@@ -262,8 +274,8 @@ impl Kho {
             Nguon::BoNho(m) => m.lock().expect("khóa bộ nhớ").ho_so.giay_to.push(g.clone()),
             Nguon::Pg(pool) => {
                 sqlx::query(
-                    "insert into giay_to (ten, loai, cua_ai, het_han, ghi_chu, da_xem, nhap_tay) \
-                     values ($1, $2, $3, $4, $5, $6, true)",
+                    "insert into giay_to (ten, loai, cua_ai, het_han, ghi_chu, da_xem, nguoi_them_id, nhap_tay) \
+                     values ($1, $2, $3, $4, $5, $6, $7, true)",
                 )
                 .bind(&g.ten)
                 .bind(&g.loai)
@@ -271,6 +283,7 @@ impl Kho {
                 .bind(g.het_han)
                 .bind(&g.ghi_chu)
                 .bind(g.da_xem)
+                .bind(g.nguoi_them_id)
                 .execute(pool)
                 .await?;
             }
@@ -342,8 +355,8 @@ pub async fn nap_mau(pool: &PgPool) -> anyhow::Result<bool> {
     }
     let id: i64 = sqlx::query_scalar(
         "insert into goi_thau (ma, ten, ben_moi_thau, ngay_dong_thau, bao_lanh_so_ngay, bao_lanh_so_tien, \
-         nhan_su_can, sua_doi, bao_lanh, nghien_cuu) \
-         values ($1, $2, $3, $4, $5, $6, $7::json, $8::json, $9::jsonb, $10::jsonb) returning id",
+         nhan_su_can, sua_doi, bao_lanh, nghien_cuu, linh_vuc, buoc) \
+         values ($1, $2, $3, $4, $5, $6, $7::json, $8::json, $9::jsonb, $10::jsonb, $11, 'chuan_bi') returning id",
     )
     .bind(&hs.goi.ma)
     .bind(&hs.goi.ten)
@@ -355,6 +368,7 @@ pub async fn nap_mau(pool: &PgPool) -> anyhow::Result<bool> {
     .bind(serde_json::to_string(&hs.sua_doi)?)
     .bind(serde_json::to_string(&hs.bao_lanh)?)
     .bind(serde_json::to_string(&nc)?)
+    .bind(LINH_VUC_MAU)
     .fetch_one(&mut *tx)
     .await?;
 

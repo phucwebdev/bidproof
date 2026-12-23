@@ -1,31 +1,96 @@
 import "server-only"
 
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
+
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { DuLieu, GiayTo, HoiDap } from "@/lib/types"
+import type { BangVaiTro, DuLieu, GiayTo, GoiTomTat, HoiDap, NguoiDung, QuyTrinh, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
+/** Tên cookie giữ mã phiên. Cookie httpOnly nên mã không lộ cho JavaScript ở trình duyệt. */
+export const COOKIE_PHIEN = "phien"
+/** Mã gói thầu đang mở. */
+export const COOKIE_GOI = "goi"
+
+async function dauPhien(): Promise<Record<string, string>> {
+  const ma = (await cookies()).get(COOKIE_PHIEN)?.value
+  return ma ? { authorization: `Bearer ${ma}` } : {}
+}
+
+export class LoiApi extends Error {
+  constructor(
+    readonly ma: number,
+    duong: string,
+  ) {
+    super(`API ${duong} trả về ${ma}`)
+  }
+}
+
+/** Hết phiên thì về trang đăng nhập. */
 async function lay<T>(duong: string): Promise<T> {
-  const r = await fetch(`${API}${duong}`, { cache: "no-store" })
-  if (!r.ok) throw new Error(`API ${duong} trả về ${r.status}`)
+  const r = await fetch(`${API}${duong}`, { cache: "no-store", headers: await dauPhien() })
+  if (r.status === 401) redirect("/dang-nhap")
+  if (!r.ok) throw new LoiApi(r.status, duong)
   return r.json() as Promise<T>
 }
 
-export const layDuLieu = (suaDoi: boolean) => lay<DuLieu>(`/api/du-lieu${suaDoi ? "?sua_doi=true" : ""}`)
-export const layHoiDap = () => lay<HoiDap[]>("/api/hoi-dap")
+/** Trả `khac` khi backend báo đúng mã lỗi này; lỗi khác vẫn ném ra. */
+async function layHoac<T, K>(duong: string, ma: number, khac: K): Promise<T | K> {
+  try {
+    return await lay<T>(duong)
+  } catch (e) {
+    if (e instanceof LoiApi && e.ma === ma) return khac
+    throw e
+  }
+}
+
+const thamSo = (suaDoi: boolean, goi?: string) => {
+  const q = new URLSearchParams()
+  if (suaDoi) q.set("sua_doi", "true")
+  if (goi) q.set("goi", goi)
+  return q.size ? `?${q}` : ""
+}
+
+/** null khi người này chưa có gói nào. Gói trong cookie không còn xem được thì lấy gói đầu tiên. */
+export async function layDuLieu(suaDoi: boolean, goi?: string): Promise<DuLieu | null> {
+  const d = await layHoac<DuLieu, null>(`/api/du-lieu${thamSo(suaDoi, goi)}`, 404, null)
+  return d ?? (goi ? layDuLieu(suaDoi) : null)
+}
+/** Gói mẫu cho trang giới thiệu, không cần đăng nhập. */
+export const layDuLieuMau = (suaDoi: boolean) => lay<DuLieu>(`/api/du-lieu-mau${thamSo(suaDoi)}`)
+
+/** Rỗng với người chỉ xem được việc của phòng mình. */
+export async function layHoiDap(): Promise<HoiDap[]> {
+  const goi = (await cookies()).get(COOKIE_GOI)?.value
+  const ds = (g?: string) => layHoac<HoiDap[], []>(`/api/hoi-dap${thamSo(false, g)}`, 403, [])
+  try {
+    return await ds(goi)
+  } catch (e) {
+    if (goi && e instanceof LoiApi && e.ma === 404) return ds()
+    throw e
+  }
+}
+
+export const layToi = () => lay<Toi>("/api/toi")
+export const layDsGoi = () => lay<GoiTomTat[]>("/api/goi")
+export const layQuyTrinh = (ma: string) => lay<QuyTrinh>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`)
+export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
+/** null khi backend chạy không có cơ sở dữ liệu. */
+export const layVaiTro = () => layHoac<BangVaiTro, null>("/api/vai-tro", 409, null)
 
 /** Kết quả ghi: `loi` là câu tiếng Việt backend trả về (trường `loi`), null khi ghi được. */
 export type KetQuaGhi<T = null> = { loi: string; du_lieu?: undefined } | { loi: null; du_lieu: T }
 
-async function ghi<T>(duong: string, method: "PUT" | "POST", body: unknown): Promise<KetQuaGhi<T>> {
+export async function ghi<T>(duong: string, method: "PUT" | "POST" | "DELETE", body?: unknown): Promise<KetQuaGhi<T>> {
   let r: Response
   try {
     r = await fetch(`${API}${duong}`, {
       method,
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      headers: { ...(await dauPhien()), ...(body === undefined ? {} : { "content-type": "application/json" }) },
+      body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     })
   } catch {

@@ -10,14 +10,15 @@ import { InfoTip } from "@/components/shared/info-tip"
 import { Stat, StatGrid } from "@/components/shared/stat"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ReadinessDonut } from "@/features/charts/readiness-donut"
-import { duLieu } from "@/lib/data"
+import { coSuaDoi, duLieu, toi } from "@/lib/data"
 import { conNgay, ngay, ty } from "@/lib/format"
 import { KET_LUAN } from "@/lib/types"
 
 export const metadata: Metadata = { title: "Tổng quan" }
 
 export default async function TongQuan() {
-  const d = await duLieu()
+  const [d, nguoi] = await Promise.all([duLieu(), toi()])
+  const xemGia = nguoi?.quyen.includes("xem_gia") ?? false
   const tongYc = d.bang.length
   const dat = d.dem["Đạt"]
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
@@ -29,7 +30,10 @@ export default async function TongQuan() {
   )
     .map(([phong, so]) => ({ phong, so }))
     .sort((a, b) => b.so - a.so || a.phong.localeCompare(b.phong, "vi"))
-  const sanSang = !viec.length && !loiBaoLanh.length && !d.xep.tong_thieu
+  // Thư chưa nhập ô nào thì chưa có gì để gọi là sai.
+  const thu = d.bao_lanh
+  const chuaCoThu = !thu.ben_thu_huong && !thu.so_tien && !thu.ngay_hieu_luc && !thu.ngay_het_han
+  const sanSang = tongYc > 0 && !viec.length && !loiBaoLanh.length && !d.xep.tong_thieu
 
   return (
     <>
@@ -47,11 +51,16 @@ export default async function TongQuan() {
         </Button>
       </section>
 
-      {!d.sua_doi && (
+      {!d.sua_doi && coSuaDoi(d) && (
         <Alert className="border-warning/30 bg-warning/5">
           <TriangleAlertIcon className="text-warning!" />
           <AlertTitle>
-            Sửa đổi số 1 chưa áp dụng: đóng thầu dời sang <span className="so">{ngay(d.van_ban_sua_doi.ngay_dong_thau)}</span>
+            Sửa đổi số 1 chưa áp dụng
+            {d.van_ban_sua_doi.ngay_dong_thau && (
+              <>
+                : đóng thầu dời sang <span className="so">{ngay(d.van_ban_sua_doi.ngay_dong_thau)}</span>
+              </>
+            )}
           </AlertTitle>
         </Alert>
       )}
@@ -70,13 +79,13 @@ export default async function TongQuan() {
         />
         <Stat
           icon={ShieldCheckIcon}
-          tone={loiBaoLanh.length ? "destructive" : "success"}
+          tone={chuaCoThu ? "warning" : loiBaoLanh.length ? "destructive" : "success"}
           label="Bảo lãnh"
-          value={loiBaoLanh.length ? `Sai ${loiBaoLanh.length} chỗ` : "Khớp"}
+          value={chuaCoThu ? "Chưa nhập" : loiBaoLanh.length ? `Xem lại ${loiBaoLanh.length}` : "Khớp"}
         />
         <Stat
           icon={UsersIcon}
-          tone={d.xep.tong_thieu ? "warning" : "success"}
+          tone={d.xep.tong_thieu || !canNhanSu ? "warning" : "success"}
           label="Nhân sự"
           value={
             <>
@@ -89,7 +98,7 @@ export default async function TongQuan() {
           icon={CalculatorIcon}
           tone="primary"
           label="Dự trù"
-          value={d.tong ? ty(d.tong) : "Chưa đủ số"}
+          value={d.tong ? ty(d.tong) : xemGia ? "Chưa đủ số" : "Không xem được"}
         />
       </StatGrid>
 
@@ -124,7 +133,7 @@ export default async function TongQuan() {
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-medium">{r.yc.giay_to}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {r.yc.nguoi}
+                          {r.yc.nguoi || "Chưa giao"}
                           {con <= 7 && <span className="text-destructive"> · {con < 0 ? "quá hạn" : `còn ${con} ngày`}</span>}
                         </span>
                       </span>
@@ -198,7 +207,7 @@ export default async function TongQuan() {
             </CardAction>
           </CardHeader>
           <CardContent>
-            <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-3">
+            <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:auto-cols-fr md:grid-flow-col">
               {nghiGap.map((n) => (
                 <li key={n.ma} className="bg-card p-4 text-sm leading-snug font-medium text-pretty">
                   {n.van_de}

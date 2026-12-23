@@ -1,0 +1,124 @@
+"use server"
+
+import { cookies } from "next/headers"
+import { redirect } from "next/navigation"
+import { revalidatePath } from "next/cache"
+
+import { COOKIE_GOI, ghi, type KetQuaGhi } from "@/lib/api"
+
+// Mọi kiểm tra quyền và giá trị nằm ở backend. Ở đây chỉ chuyển dữ liệu biểu mẫu thành JSON.
+
+export type TrangThaiForm = { loi: string | null; luc: number } | null
+
+const chu = (f: FormData, k: string) => String(f.get(k) ?? "").trim()
+const so = (f: FormData, k: string) => Number(chu(f, k).replace(/[.,\s]/g, "") || 0)
+const goi = (ma: string) => `/api/goi/${encodeURIComponent(ma)}`
+
+async function xong<T>(kq: Promise<KetQuaGhi<T>>): Promise<KetQuaGhi> {
+  const { loi } = await kq
+  if (loi !== null) return { loi }
+  revalidatePath("/", "layout")
+  return { loi: null, du_lieu: null }
+}
+const veForm = async (kq: Promise<KetQuaGhi>): Promise<TrangThaiForm> => ({ loi: (await kq).loi, luc: Date.now() })
+
+export async function moGoi(ma: string): Promise<never> {
+  ;(await cookies()).set(COOKIE_GOI, ma, { path: "/", sameSite: "lax", maxAge: 60 * 60 * 24 * 30 })
+  revalidatePath("/", "layout")
+  redirect("/quy-trinh")
+}
+
+export async function taoGoi(_: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  const kq = await ghi<{ ma: string }>("/api/goi", "POST", {
+    ma: chu(f, "ma"),
+    ten: chu(f, "ten"),
+    ben_moi_thau: chu(f, "ben_moi_thau"),
+    linh_vuc: chu(f, "linh_vuc"),
+    ngay_dong_thau: chu(f, "ngay_dong_thau"),
+    bao_lanh_so_ngay: so(f, "bao_lanh_so_ngay"),
+    bao_lanh_so_tien: so(f, "bao_lanh_so_tien"),
+    gia_goi: so(f, "gia_goi"),
+  })
+  if (kq.loi !== null) return { loi: kq.loi, luc: Date.now() }
+  return moGoi(kq.du_lieu.ma)
+}
+
+export async function chuyenBuoc(ma: string, tu: string, den: string, ghiChu: string) {
+  return xong(ghi(`${goi(ma)}/chuyen-buoc`, "POST", { tu, den, ghi_chu: ghiChu }))
+}
+
+export async function themYeuCau(ma: string, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(
+    xong(
+      ghi(`${goi(ma)}/yeu-cau`, "POST", {
+        loai: chu(f, "loai"),
+        nhom: chu(f, "nhom"),
+        noi_dung: chu(f, "noi_dung"),
+        trang: so(f, "trang"),
+        phong: chu(f, "phong"),
+        giay_to: chu(f, "giay_to"),
+        truoc_dong_thau: so(f, "truoc_dong_thau"),
+      }),
+    ),
+  )
+}
+
+export async function xoaYeuCau(ma: string, yc: string) {
+  return xong(ghi(`${goi(ma)}/yeu-cau/${encodeURIComponent(yc)}`, "DELETE"))
+}
+
+export async function giaoViec(ma: string, yc: string, nguoi: number) {
+  return xong(ghi(`${goi(ma)}/yeu-cau/${encodeURIComponent(yc)}/phu-trach`, "PUT", { nguoi_dung_id: nguoi }))
+}
+
+export async function themThanhVien(ma: string, nguoi: number) {
+  return xong(ghi(`${goi(ma)}/thanh-vien`, "POST", { nguoi_dung_id: nguoi }))
+}
+
+export async function boThanhVien(ma: string, nguoi: number) {
+  return xong(ghi(`${goi(ma)}/thanh-vien/${Number(nguoi)}`, "DELETE"))
+}
+
+export async function luuBaoLanh(ma: string, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(
+    xong(
+      ghi(`${goi(ma)}/bao-lanh`, "PUT", {
+        ben_thu_huong: chu(f, "ben_thu_huong"),
+        so_tien: chu(f, "so_tien") ? so(f, "so_tien") : null,
+        ngay_hieu_luc: chu(f, "ngay_hieu_luc") || null,
+        ngay_het_han: chu(f, "ngay_het_han") || null,
+      }),
+    ),
+  )
+}
+
+export async function xacNhanGiayTo(id: number) {
+  return xong(ghi(`/api/giay-to/${Number(id)}/xac-nhan`, "PUT"))
+}
+
+export async function themNguoiDung(_: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(
+    xong(
+      ghi("/api/nguoi-dung", "POST", {
+        ten_dang_nhap: chu(f, "ten_dang_nhap"),
+        ho_ten: chu(f, "ho_ten"),
+        phong: chu(f, "phong"),
+        vai_tro: chu(f, "vai_tro"),
+        mat_khau: String(f.get("mat_khau") ?? ""),
+      }),
+    ),
+  )
+}
+
+export async function suaNguoiDung(id: number, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(
+    xong(
+      ghi(`/api/nguoi-dung/${Number(id)}`, "PUT", {
+        phong: chu(f, "phong"),
+        vai_tro: chu(f, "vai_tro"),
+        khoa: chu(f, "khoa") === "co",
+        mat_khau: String(f.get("mat_khau") ?? "") || null,
+      }),
+    ),
+  )
+}

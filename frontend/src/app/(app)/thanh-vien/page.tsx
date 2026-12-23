@@ -1,0 +1,63 @@
+import type { Metadata } from "next"
+import { CheckIcon } from "lucide-react"
+
+import { PageHeader } from "@/components/shared/page-header"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { BangNguoiDung, ThemNguoiDung } from "@/features/thanh-vien/nguoi-dung"
+import { layNguoiDung, layVaiTro } from "@/lib/api"
+import { canMoTrang } from "@/lib/data"
+
+export const metadata: Metadata = { title: "Thành viên" }
+
+export default async function ThanhVienPage() {
+  const t = await canMoTrang()
+  const [ds, bang] = await Promise.all([layNguoiDung(), layVaiTro()])
+  const sua = t.quyen.includes("quan_ly_nguoi_dung")
+
+  return (
+    <>
+      <PageHeader title="Thành viên">
+        {sua && bang && <ThemNguoiDung bang={bang} />}
+      </PageHeader>
+      <BangNguoiDung ds={ds} bang={bang} sua={sua} toiId={t.id} />
+      {bang && (
+        <Card className="gap-0 pb-0">
+          <CardHeader>
+            <CardTitle>Quyền theo vai trò</CardTitle>
+          </CardHeader>
+          <CardContent className="overflow-x-auto px-0">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="min-w-64">Việc</TableHead>
+                  {bang.vai_tro.map((v) => (
+                    <TableHead key={v.ma} className="min-w-28 text-center whitespace-normal" title={v.mo_ta}>
+                      {v.ten}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {bang.quyen.map((q) => (
+                  <TableRow key={q.ma}>
+                    <TableCell className="whitespace-normal">{q.mo_ta}</TableCell>
+                    {bang.vai_tro.map((v) => (
+                      <TableCell key={v.ma} className="text-center">
+                        {v.quyen.includes(q.ma) ? (
+                          <CheckIcon className="mx-auto size-4 text-success" aria-label="Có" />
+                        ) : (
+                          <span className="sr-only">Không</span>
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      )}
+    </>
+  )
+}

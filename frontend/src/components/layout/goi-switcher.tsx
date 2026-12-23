@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { FilterSelect } from "@/components/shared/filter-bar"
 import { gomNhom } from "@/components/shared/group-tables"
+import { useLuu } from "@/hooks/use-luu"
 import { ngay } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -28,7 +29,7 @@ const linhVucCua = (g: GoiTomTat) => g.linh_vuc || CHUA_XEP
 export function GoiSwitcher({ ds, dangMo }: { ds: GoiTomTat[]; dangMo: { ma: string; ten: string } }) {
   const [mo, setMo] = React.useState(false)
   const [linhVuc, setLinhVuc] = React.useState("")
-  const [, start] = React.useTransition()
+  const [, start] = useLuu()
   const router = useRouter()
   const { setOpenMobile } = useSidebar()
 

@@ -14,9 +14,10 @@ import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { Person } from "@/components/shared/person"
 import { StatusBadge } from "@/components/shared/status-badge"
+import { useLuu } from "@/hooks/use-luu"
 import { luuTrangThai } from "@/lib/actions"
 import { conNgay, ngay } from "@/lib/format"
-import type { DongYeuCau } from "@/lib/types"
+import type { DongYeuCau, Toi } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 const GOM = ["Theo hạn", "Theo phòng", "Theo trạng thái", "Không gom"] as const
@@ -26,6 +27,7 @@ const mocHan = (han: string) => {
   return con < 0 ? MOC_HAN[0] : con <= 7 ? MOC_HAN[1] : con <= 14 ? MOC_HAN[2] : MOC_HAN[3]
 }
 
+const nguoiCua = (r: DongYeuCau) => r.yc.nguoi || "Chưa giao"
 const TRANG_THAI = ["Chưa làm", "Đang chờ", "Đã gửi"] as const
 
 const MAU_NHOM: Record<string, MauNhom> = {
@@ -42,13 +44,13 @@ function ConLai({ con, className, gon }: { con: number; className?: string; /** 
   return <span className={cn("so block text-xs", mau, className)}>{con < 0 ? "Quá hạn" : `${gon ? "" : "còn "}${con} ngày`}</span>
 }
 
-export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }) {
+export function TaskBoard({ rows, maGoi, toi }: { rows: DongYeuCau[]; maGoi: string; toi: Toi }) {
   // Trạng thái đã lưu nằm ở yc.trang_thai (backend ghép theo mã yêu cầu); khi đang lưu thì hiện lạc quan.
   const [tt, datLacQuan] = React.useOptimistic(
     React.useMemo(() => Object.fromEntries(rows.map((r) => [r.yc.ma, r.yc.trang_thai])), [rows]),
     (p: Record<string, string>, [k, v]: [string, string]) => ({ ...p, [k]: v }),
   )
-  const [, startTransition] = React.useTransition()
+  const [, startTransition] = useLuu()
   const doi = (r: DongYeuCau, v: string) =>
     startTransition(async () => {
       datLacQuan([r.yc.ma, v])
@@ -57,12 +59,17 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
     })
   const [q, setQ] = React.useState("")
   const [phong, setPhong] = React.useState("")
+  // Mở ra thấy việc của mình trước; không được giao việc nào thì thấy tất cả.
+  const cuaToi = (r: DongYeuCau) => r.yc.nguoi_dung_id !== null && r.yc.nguoi_dung_id === toi.id
+  const [nguoi, setNguoi] = React.useState(() => (rows.some(cuaToi) ? nguoiCua(rows.find(cuaToi)!) : ""))
+  const duocDoi = (r: DongYeuCau) =>
+    toi.quyen.includes("cap_nhat_viec") || (toi.quyen.includes("viec_phong_minh") && (r.yc.phong === toi.phong || cuaToi(r)))
   const [tab, setTab] = React.useState("")
   const [gom, setGom] = React.useState<string>(GOM[0])
 
   const trangThai = (r: DongYeuCau) => tt[r.yc.ma] ?? r.yc.trang_thai
   const loc = rows.filter(
-    (r) => (!tab || trangThai(r) === tab) && (!phong || r.yc.phong === phong) && khop(`${r.yc.giay_to} ${r.yc.nguoi} ${r.kq.ly_do}`, q),
+    (r) => (!tab || trangThai(r) === tab) && (!phong || r.yc.phong === phong) && (!nguoi || nguoiCua(r) === nguoi) && khop(`${r.yc.giay_to} ${r.yc.nguoi} ${r.kq.ly_do}`, q),
   )
   const { sorted, sort, toggle } = useSort<DongYeuCau, "han" | "viec" | "nguoi" | "tt">(
     loc,
@@ -106,6 +113,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
       >
         <SearchInput value={q} onChange={setQ} placeholder="Tìm việc" />
         <FilterSelect label="Trạng thái" value={tab} onChange={setTab} options={demLuaChon(rows, trangThai, TRANG_THAI)} />
+        <FilterSelect label="Phụ trách" value={nguoi} onChange={setNguoi} options={demLuaChon(rows, nguoiCua)} />
         <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={demLuaChon(rows, (r) => r.yc.phong)} />
       </FilterBar>
 
@@ -115,6 +123,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
           onReset={() => {
             setQ("")
             setPhong("")
+            setNguoi("")
             setTab("")
           }}
         />
@@ -158,20 +167,20 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                       <span className="so text-foreground">{ngay(r.han)}</span>
                       <ConLai con={con} />
                     </span>
-                    <span>{r.yc.nguoi}</span>
+                    <span>{nguoiCua(r)}</span>
                   </div>
                 </TableCell>
                 <TableCell className="hidden whitespace-normal xl:table-cell" title={r.kq.ly_do}>
                   <span className="line-clamp-2">{r.kq.ly_do}</span>
                 </TableCell>
                 <TableCell className="hidden md:table-cell">
-                  <Person name={r.yc.nguoi} />
+                  <Person name={nguoiCua(r)} />
                 </TableCell>
                 <TableCell className="hidden xl:table-cell">
                   <StatusBadge value={r.kq.ket_luan} />
                 </TableCell>
                 <TableCell className="py-1 align-top sm:align-middle">
-                  <Select value={trangThai(r)} onValueChange={(v) => doi(r, v)}>
+                  <Select value={trangThai(r)} disabled={!duocDoi(r)} onValueChange={(v) => doi(r, v)}>
                     <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
                       <SelectValue />
                     </SelectTrigger>

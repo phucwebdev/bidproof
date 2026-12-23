@@ -130,7 +130,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
                 </div>
               </TableCell>
               <TableCell className="hidden md:table-cell">
-                <Person name={r.yc.nguoi} />
+                <Person name={r.yc.nguoi || "Chưa giao"} />
               </TableCell>
               <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
               <TableCell>

@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use anyhow::Context;
 use bidproof::kho::{self, Kho};
+use bidproof::nguoi_dung;
 use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
@@ -167,6 +168,27 @@ async fn main() -> anyhow::Result<()> {
                 && kho::nap_mau(pool).await?
             {
                 tracing::info!("đã nạp gói thầu mẫu vào Postgres");
+            }
+            if let Some(pool) = kho.pool() {
+                if bien("BIDPROOF_NAP_MAU").as_deref() == Some("1") {
+                    nguoi_dung::nap_nguoi_mau(pool).await?;
+                }
+                if let (Some(ten), Some(mk)) = (
+                    bien("BIDPROOF_QUAN_TRI_TEN"),
+                    bien("BIDPROOF_QUAN_TRI_MAT_KHAU"),
+                ) && nguoi_dung::tao_quan_tri(pool, &ten, &mk).await?
+                {
+                    tracing::info!("đã tạo tài khoản quản trị đầu tiên");
+                }
+                if let Some(ds) = bien("BIDPROOF_TAI_KHOAN") {
+                    let so = nguoi_dung::dat_mat_khau(pool, &ds).await?;
+                    tracing::info!("đã đặt mật khẩu lần đầu cho {so} tài khoản");
+                }
+                if !nguoi_dung::co_ai_vao_duoc(pool).await? {
+                    tracing::warn!(
+                        "chưa tài khoản nào có mật khẩu nên không ai đăng nhập được: đặt BIDPROOF_TAI_KHOAN hoặc BIDPROOF_QUAN_TRI_TEN và BIDPROOF_QUAN_TRI_MAT_KHAU"
+                    );
+                }
             }
             tracing::info!("dữ liệu: {}", kho.ten_nguon());
             let dia_chi = format!(

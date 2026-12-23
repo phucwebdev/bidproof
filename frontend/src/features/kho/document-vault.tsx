@@ -17,7 +17,9 @@ import { GroupTables, gomNhom } from "@/components/shared/group-tables"
 import { NoResults } from "@/components/shared/no-results"
 import { PageHeader } from "@/components/shared/page-header"
 import { SortableHead, useSort } from "@/components/shared/sortable"
+import { useLuu } from "@/hooks/use-luu"
 import { luuGiayTo } from "@/lib/actions"
+import { xacNhanGiayTo } from "@/lib/actions/quy-trinh"
 import { ngay } from "@/lib/format"
 import type { GiayTo } from "@/lib/types"
 
@@ -29,10 +31,22 @@ const laNhapTay = (g: GiayTo) => !g.da_xem && g.ghi_chu === GHI_CHU_NHAP_TAY
 
 type Dong = { g: GiayTo; them: boolean; id: string }
 
-export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: GiayTo[]; ngayDongThau: string; initialQ?: string }) {
+export function DocumentVault({
+  rows,
+  ngayDongThau,
+  initialQ = "",
+  duocThem,
+  duocXacNhan,
+}: {
+  rows: GiayTo[]
+  ngayDongThau: string
+  initialQ?: string
+  duocThem: boolean
+  duocXacNhan: boolean
+}) {
   // Giấy tờ đang gửi lên máy chủ hiện ngay; lưu xong thì trang tải lại danh sách thật, lỗi thì tự bỏ.
   const [dangGui, themLacQuan] = React.useOptimistic<GiayToThem[], GiayToThem>([], (p, g) => [...p, g])
-  const [dangLuu, startTransition] = React.useTransition()
+  const [dangLuu, startTransition] = useLuu()
   const [loiNhap, setLoiNhap] = React.useState<string | null>(null)
   const [q, setQ] = React.useState(initialQ)
   const [loai, setLoai] = React.useState("")
@@ -45,7 +59,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
   const tatCa: Dong[] = [
     ...dangGui.map((t, i) => ({
       id: `gui-${i}`,
-      g: { ten: t.ten.trim(), loai: t.loai, cua_ai: t.cua_ai.trim(), het_han: t.het_han || null, ghi_chu: GHI_CHU_NHAP_TAY, da_xem: false },
+      g: { id: null, nguoi_them_id: null, ten: t.ten.trim(), loai: t.loai, cua_ai: t.cua_ai.trim(), het_han: t.het_han || null, ghi_chu: GHI_CHU_NHAP_TAY, da_xem: false },
       them: true,
     })),
     ...daLuu.filter((d) => d.them).reverse(),
@@ -59,6 +73,12 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
     loai: ({ g }) => g.loai,
     han: ({ g }) => g.het_han,
   })
+
+  const xacNhan = (id: number) =>
+    startTransition(async () => {
+      const { loi } = await xacNhanGiayTo(id)
+      if (loi) toast.error("Chưa xác nhận được", { description: loi })
+    })
 
   const luu = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -86,10 +106,12 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
   return (
     <>
       <PageHeader title="Giấy tờ">
-        <Button onClick={() => setMo(true)}>
-          <PlusIcon data-icon="inline-start" />
-          Thêm
-        </Button>
+        {duocThem && (
+          <Button onClick={() => setMo(true)}>
+            <PlusIcon data-icon="inline-start" />
+            Thêm
+          </Button>
+        )}
       </PageHeader>
       <div className={KHUNG_BANG}>
         <FilterBar
@@ -146,12 +168,14 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
                   <div className="mt-1 text-xs text-muted-foreground md:hidden">{g.cua_ai}</div>
                   <div className="mt-1.5 sm:hidden">
                     <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
+{duocXacNhan && !g.da_xem && g.id !== null && <XacNhan ten={g.ten} dangLuu={dangLuu} onClick={() => xacNhan(g.id!)} />}
                   </div>
                 </TableCell>
                 <TableCell className="hidden align-top whitespace-normal md:table-cell">{g.cua_ai}</TableCell>
                 <TableCell className="so align-top">{g.het_han ? ngay(g.het_han) : "Không ghi"}</TableCell>
                 <TableCell className="hidden align-top whitespace-normal sm:table-cell">
                   <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
+{duocXacNhan && !g.da_xem && g.id !== null && <XacNhan ten={g.ten} dangLuu={dangLuu} onClick={() => xacNhan(g.id!)} />}
                 </TableCell>
               </TableRow>
             )}
@@ -240,4 +264,12 @@ function GhiChu({ g, nhapTay, ngayDongThau }: { g: GiayTo; nhapTay: boolean; nga
   if (g.het_han && g.het_han < ngayDongThau) return <Badge variant="destructive">Hết hạn trước đóng thầu</Badge>
   if (g.da_xem) return <Badge variant="success">Đã xác nhận</Badge>
   return <span className="text-sm text-muted-foreground">{g.ghi_chu}</span>
+}
+
+function XacNhan({ ten, dangLuu, onClick }: { ten: string; dangLuu: boolean; onClick: () => void }) {
+  return (
+    <Button variant="outline" size="sm" className="mt-1.5 block" disabled={dangLuu} aria-label={`Xác nhận đã đọc ${ten}`} onClick={onClick}>
+      Xác nhận
+    </Button>
+  )
 }

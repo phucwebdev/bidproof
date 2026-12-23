@@ -4,11 +4,12 @@ import * as React from "react"
 import { toast } from "sonner"
 
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLuu } from "@/hooks/use-luu"
 import { datSuaDoi } from "@/lib/actions/sua-doi"
 
 /** Chọn bản hồ sơ mời thầu đang dùng để tính hạn: bản gốc hay sau văn bản sửa đổi. */
 export function AmendmentSwitch({ checked, ngayMoi }: { checked: boolean; ngayMoi: string }) {
-  const [pending, start] = React.useTransition()
+  const [pending, start] = useLuu()
   const [on, setOn] = React.useOptimistic(checked)
 
   return (
