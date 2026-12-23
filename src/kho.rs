@@ -85,6 +85,7 @@ enum Nguon {
 pub struct Kho {
     nguon: Nguon,
     dem: RwLock<HashMap<String, (Instant, Arc<DuLieuGoi>)>>,
+    dem_ds: RwLock<Option<(Instant, Vec<TomTatGoi>)>>,
     giu: Duration,
 }
 
@@ -98,6 +99,7 @@ impl Kho {
                 trang_thai: HashMap::new(),
             }))),
             dem: RwLock::default(),
+            dem_ds: RwLock::default(),
             giu: Duration::ZERO,
         }
     }
@@ -106,6 +108,7 @@ impl Kho {
         Self {
             nguon: Nguon::Pg(pool),
             dem: RwLock::default(),
+            dem_ds: RwLock::default(),
             giu,
         }
     }
@@ -114,7 +117,7 @@ impl Kho {
         PgPoolOptions::new()
             .max_connections(so_ket_noi)
             .min_connections(1)
-            .acquire_timeout(Duration::from_secs(5))
+            .acquire_timeout(Duration::from_secs(15))
             .idle_timeout(Duration::from_secs(300))
             .connect(url)
             .await
@@ -137,6 +140,7 @@ impl Kho {
 
     fn xoa_dem(&self) {
         self.dem.write().expect("khóa bộ đệm").clear();
+        *self.dem_ds.write().expect("khóa bộ đệm") = None;
     }
 
     pub async fn kiem_tra(&self) -> anyhow::Result<()> {
@@ -155,11 +159,22 @@ impl Kho {
                     ten: m.ho_so.goi.ten.clone(),
                 }])
             }
-            Nguon::Pg(pool) => Ok(sqlx::query_as(
-                "select ma, ten from goi_thau order by tao_luc, id",
-            )
-            .fetch_all(pool)
-            .await?),
+            Nguon::Pg(pool) => {
+                if !self.giu.is_zero()
+                    && let Some((luc, ds)) = &*self.dem_ds.read().expect("khóa bộ đệm")
+                    && luc.elapsed() < self.giu
+                {
+                    return Ok(ds.clone());
+                }
+                let ds: Vec<TomTatGoi> =
+                    sqlx::query_as("select ma, ten from goi_thau order by tao_luc, id")
+                        .fetch_all(pool)
+                        .await?;
+                if !self.giu.is_zero() {
+                    *self.dem_ds.write().expect("khóa bộ đệm") = Some((Instant::now(), ds.clone()));
+                }
+                Ok(ds)
+            }
         }
     }
 
