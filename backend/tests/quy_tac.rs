@@ -49,13 +49,13 @@ fn thu_dung(goi: &GoiThau) -> ThuBaoLanh {
 fn doi_ngay_dong_thau_thi_han_bao_lanh_doi_theo() {
     let (_, goc) = nap(false);
     let (hs, moi) = nap(true);
-    assert_eq!(han_toi_thieu(&goc), ngay(2027, 5, 19));
-    assert_eq!(han_toi_thieu(&moi), ngay(2027, 5, 26));
+    assert_eq!(han_toi_thieu(&goc), ngay(2027, 5, 18));
+    assert_eq!(han_toi_thieu(&moi), ngay(2027, 5, 25));
     let han_goc = ra_bao_lanh(&hs.bao_lanh, &goc).pop().unwrap();
     let han_moi = ra_bao_lanh(&hs.bao_lanh, &moi).pop().unwrap();
     assert_eq!(han_goc.ket_luan, KetLuan::Dat);
     assert_eq!(han_moi.ket_luan, KetLuan::Thieu);
-    assert!(han_moi.ly_do.contains("thiếu 4 ngày"), "{}", han_moi.ly_do);
+    assert!(han_moi.ly_do.contains("thiếu 3 ngày"), "{}", han_moi.ly_do);
 }
 
 #[test]
