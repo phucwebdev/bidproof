@@ -80,7 +80,7 @@ async fn so_lieu_tren_trang_dung_nhu_ban_python() {
         "hỏi đáp mẫu phải trỏ về trang 31"
     );
     let (_, html) = goi(&app, "GET", "/ra-soat?sua_doi=true", None).await;
-    assert!(html.contains("thư thiếu 4 ngày"));
+    assert!(html.contains("thư thiếu 3 ngày"));
     let (_, html) = goi(&app, "GET", "/nhan-su", None).await;
     assert!(html.contains("vị trí"));
     let (_, html) = goi(&app, "GET", "/du-tru", None).await;

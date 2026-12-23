@@ -5,8 +5,8 @@ use crate::dinh_dang::{dong, ngay};
 use crate::mo_hinh::{GoiThau, KetLuan, KetQua, ThuBaoLanh};
 
 pub fn han_toi_thieu(goi: &GoiThau) -> NaiveDate {
-    // TODO: đối chiếu cách đếm ngày (có tính ngày đóng thầu hay không) với hồ sơ mời thầu thật.
-    goi.ngay_dong_thau + Duration::days(goi.bao_lanh_so_ngay)
+    // Ngày đóng thầu là ngày thứ 1 (khoản 32 Điều 4 Luật Đấu thầu 22/2023/QH15), nên trừ đi 1.
+    goi.ngay_dong_thau + Duration::days((goi.bao_lanh_so_ngay - 1).max(0))
 }
 
 fn gon(s: &str) -> String {
@@ -77,9 +77,9 @@ pub fn ra_bao_lanh(thu: &ThuBaoLanh, goi: &GoiThau) -> Vec<KetQua> {
 
     let can = han_toi_thieu(goi);
     let mut ly_do = format!(
-        "{} + {} ngày = {}",
-        ngay(dong_thau),
+        "{} ngày, tính cả ngày đóng thầu {}, là đến {}",
         goi.bao_lanh_so_ngay,
+        ngay(dong_thau),
         ngay(can)
     );
     if let Some(het) = thu.ngay_het_han.filter(|&h| h < can) {
