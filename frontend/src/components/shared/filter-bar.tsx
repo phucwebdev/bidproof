@@ -20,7 +20,7 @@ export function SearchInput({
   label?: string
 }) {
   return (
-    <InputGroup className="w-full sm:max-w-xs">
+    <InputGroup className="w-full sm:w-auto sm:max-w-60 sm:min-w-44 sm:flex-1">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
@@ -112,23 +112,25 @@ export function FilterSelect({
   )
 }
 
-/** Một khung viền chung cho thanh lọc, bảng và dòng đếm bên dưới. */
-export const KHUNG_BANG =
-  "flex flex-col border bg-card *:data-[slot=filter-bar]:border-b *:data-[slot=filter-bar]:p-2.5 *:data-[slot=card]:border-0 *:data-[slot=empty]:border-0"
+/** Thanh công cụ và các khung bảng bên dưới, cách đều nhau. */
+export const KHUNG_BANG = "flex flex-col gap-4"
 
-export function FilterBar({ children }: { children: React.ReactNode }) {
+/** Thanh công cụ nằm giữa hai đường kẻ: `trai` là nút xuất, cách gom; bên phải là ô tìm và các bộ lọc. */
+export function FilterBar({ trai, children }: { trai?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div data-slot="filter-bar" className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+    <div className="grid grid-cols-2 gap-2 border-y py-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+      {trai && <div className="col-span-2 flex gap-2 sm:mr-auto">{trai}</div>}
       {children}
     </div>
   )
 }
 
-/** Chân bảng: tổng số dòng, hoặc số đang hiện trên tổng khi có lọc. */
+/** Khi bộ lọc làm danh sách ngắn đi: số đang hiện trên tổng. */
 export function SoDong({ hien, tong }: { hien: number; tong: number }) {
+  if (hien === tong) return null
   return (
-    <p className="so border-t px-3 py-2 text-[13px] text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
-      Tổng số: <span className="font-semibold text-foreground">{hien === tong ? tong : `${hien}/${tong}`}</span>
+    <p className="so text-[13px] text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
+      Tổng số: <span className="font-medium text-foreground">{`${hien}/${tong}`}</span>
     </p>
   )
 }

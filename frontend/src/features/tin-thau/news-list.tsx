@@ -182,7 +182,7 @@ export function NewsList({
           value={loc.linhVuc}
           onChange={(v) => doiLoc({ ...loc, linhVuc: v as LinhVuc | "" })}
           nhom={NHOM_LINH_VUC.map((n) => ({ ten: n.ten, options: n.ma.map((ma) => ({ value: ma, label: TEN_LINH_VUC[ma], so: soTheoLinhVuc.get(ma) ?? 0 })) }))}
-          className="col-span-2 sm:min-w-56"
+          className="col-span-2 sm:min-w-40"
         />
         <FilterSelect
           label="Loại"
@@ -194,7 +194,7 @@ export function NewsList({
         {dangTai === "loc" && <Loader2Icon aria-label="Đang tải" className="size-4 animate-spin text-muted-foreground" />}
       </FilterBar>
 
-      <div ref={dauDanhSach} className="scroll-mt-20" />
+      <div ref={dauDanhSach} className="-mt-4 scroll-mt-20" />
 
       {cho.length > 0 && (
         <div className="sticky top-16 z-[5] flex justify-center">

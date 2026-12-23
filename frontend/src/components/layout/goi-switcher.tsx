@@ -8,7 +8,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
 import { FilterSelect } from "@/components/shared/filter-bar"
-import { gomNhom } from "@/components/shared/group-rows"
+import { gomNhom } from "@/components/shared/group-tables"
 import { ngay } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +49,7 @@ export function GoiSwitcher({ ds, dangMo }: { ds: GoiTomTat[]; dangMo: { ma: str
         <Popover open={mo} onOpenChange={setMo}>
           <PopoverTrigger asChild>
             <SidebarMenuButton size="lg" tooltip={dangMo.ten} aria-label={`Đổi gói thầu, đang mở ${dangMo.ten}`} className="border bg-background">
-              <span className="flex size-6 shrink-0 items-center justify-center bg-primary text-[11px] font-semibold text-primary-foreground">GT</span>
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-primary text-[11px] font-semibold text-primary-foreground">GT</span>
               <span className="min-w-0 flex-1 truncate text-sm font-medium group-data-[collapsible=icon]:hidden">{dangMo.ten}</span>
               <ChevronsUpDownIcon className="text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>

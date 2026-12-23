@@ -26,10 +26,10 @@ export function SiteHeader({
 }) {
   const con = conLai < 0 ? "đã đóng" : `${conLai} ngày`
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 md:px-6">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b bg-background px-4 md:px-8">
       <SidebarTrigger className="-ml-1" />
+      <CommandMenu index={index} />
       <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
-        <CommandMenu index={index} />
         <Popover>
           <PopoverTrigger asChild>
             <Button

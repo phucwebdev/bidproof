@@ -10,10 +10,10 @@ import { Button } from "@/components/ui/button"
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableCell, TableHead, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { FilterBar, KHUNG_BANG, FilterSelect, SoDong, demLuaChon } from "@/components/shared/filter-bar"
-import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
+import { GroupTables, gomNhom } from "@/components/shared/group-tables"
 import { NoResults } from "@/components/shared/no-results"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ngay } from "@/lib/format"
@@ -104,50 +104,41 @@ function MocCard({ m, compact = false }: { m: Moc; compact?: boolean }) {
 }
 
 function DongThoiGian({ moc }: { moc: Moc[] }) {
-  const { dong, doi } = useNhomDong()
   return (
-    <Card className="py-0">
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-28">Ngày</TableHead>
-            <TableHead className="hidden w-32 sm:table-cell">Còn</TableHead>
-            <TableHead>Mốc</TableHead>
-            <TableHead className="hidden w-44 sm:table-cell">Loại</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {gomNhom(moc, (m) => (m.con < 0 ? "Đã qua" : thangCua(m.ngay))).map((n) => (
-            <React.Fragment key={n.ten}>
-              <GroupRow ten={n.ten} so={n.ds.length} dong={dong.has(n.ten)} onToggle={() => doi(n.ten)} />
-              {!dong.has(n.ten) &&
-                n.ds.map((m) => (
-                  <TableRow key={m.id} className={cn(m.loai === "Đóng thầu" && "bg-primary/5 font-semibold")}>
-                    <TableCell className="align-top sm:align-middle">
-                      <div className="so">{ngay(m.ngay)}</div>
-                      <ConLai con={m.con} className="sm:hidden" />
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      <ConLai con={m.con} gon className="text-[13px]" />
-                    </TableCell>
-                    <TableCell className="whitespace-normal">
-                      <Link href={m.href} className="hover:underline">
-                        {m.tieuDe}
-                      </Link>
-                      <div className="mt-1 sm:hidden">
-                        <LoaiBadge m={m} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      <LoaiBadge m={m} />
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </React.Fragment>
-          ))}
-        </TableBody>
-      </Table>
-    </Card>
+    <GroupTables
+      nhom={gomNhom(moc, (m) => (m.con < 0 ? "Đã qua" : thangCua(m.ngay)))}
+      mau={(ten) => (ten === "Đã qua" ? "destructive" : "primary")}
+      dau={
+        <TableRow>
+          <TableHead className="w-28">Ngày</TableHead>
+          <TableHead className="hidden w-32 sm:table-cell">Còn</TableHead>
+          <TableHead>Mốc</TableHead>
+          <TableHead className="hidden w-44 sm:table-cell">Loại</TableHead>
+        </TableRow>
+      }
+      dong={(m) => (
+        <TableRow key={m.id} className={cn(m.loai === "Đóng thầu" && "bg-primary/5 font-semibold")}>
+          <TableCell className="align-top sm:align-middle">
+            <div className="so">{ngay(m.ngay)}</div>
+            <ConLai con={m.con} className="sm:hidden" />
+          </TableCell>
+          <TableCell className="hidden sm:table-cell">
+            <ConLai con={m.con} gon className="text-[13px]" />
+          </TableCell>
+          <TableCell className="whitespace-normal">
+            <Link href={m.href} className="hover:underline">
+              {m.tieuDe}
+            </Link>
+            <div className="mt-1 sm:hidden">
+              <LoaiBadge m={m} />
+            </div>
+          </TableCell>
+          <TableCell className="hidden sm:table-cell">
+            <LoaiBadge m={m} />
+          </TableCell>
+        </TableRow>
+      )}
+    />
   )
 }
 
@@ -256,17 +247,18 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
   const loc = trongKhoang.filter((m) => !loai || m.loai === loai)
 
   return (
-    <Tabs defaultValue="danh-sach" className={cn(KHUNG_BANG, "gap-0")}>
-      <div data-slot="filter-bar" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <FilterBar>
-          <FilterSelect label="Thời gian" value={khoang} onChange={setKhoang} options={[...KHOANG]} tatCa="Mọi mốc" />
-          <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
-        </FilterBar>
-        <TabsList className="sm:ml-auto">
-          <TabsTrigger value="danh-sach">Danh sách</TabsTrigger>
-          <TabsTrigger value="lich-thang">Lịch tháng</TabsTrigger>
-        </TabsList>
-      </div>
+    <Tabs defaultValue="danh-sach" className={KHUNG_BANG}>
+      <FilterBar
+        trai={
+          <TabsList>
+            <TabsTrigger value="danh-sach">Danh sách</TabsTrigger>
+            <TabsTrigger value="lich-thang">Lịch tháng</TabsTrigger>
+          </TabsList>
+        }
+      >
+        <FilterSelect label="Thời gian" value={khoang} onChange={setKhoang} options={[...KHOANG]} tatCa="Mọi mốc" />
+        <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
+      </FilterBar>
 
       {loc.length === 0 ? (
         <NoResults
@@ -278,10 +270,10 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
         />
       ) : (
         <>
-          <TabsContent value="danh-sach" className="*:data-[slot=card]:border-0">
+          <TabsContent value="danh-sach" className={KHUNG_BANG}>
             <DongThoiGian moc={loc} />
           </TabsContent>
-          <TabsContent value="lich-thang" className="p-3">
+          <TabsContent value="lich-thang">
             <LichThang moc={loc} homNay={homNay} />
           </TabsContent>
         </>

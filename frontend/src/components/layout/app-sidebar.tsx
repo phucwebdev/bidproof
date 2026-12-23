@@ -20,6 +20,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { GoiSwitcher, type GoiTomTat } from "@/components/layout/goi-switcher"
+import { cn } from "@/lib/utils"
 import { NAV, type DemKey } from "@/config/nav"
 
 export function AppSidebar({
@@ -37,12 +38,12 @@ export function AppSidebar({
 
   return (
     <Sidebar collapsible="icon" variant="sidebar">
-      <SidebarHeader>
+      <SidebarHeader className="gap-3">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="BidProof">
               <Link href="/tong-quan" onClick={() => setOpenMobile(false)}>
-                <span className="flex size-8 shrink-0 items-center justify-center ">
+                <span className="flex size-8 shrink-0 items-center justify-center">
                   <Image src="/logo.svg" alt="" width={20} height={20} />
                 </span>
                 <span className="font-heading truncate text-[15px] font-semibold">BidProof</span>
@@ -59,7 +60,7 @@ export function AppSidebar({
             <SidebarGroup className="py-1">
               {nhom.label && (
                 <SidebarGroupLabel asChild>
-                  <CollapsibleTrigger className="group/nhom w-full justify-between hover:text-foreground">
+                  <CollapsibleTrigger className="group/nhom w-full justify-between tracking-wide uppercase hover:text-foreground">
                     {nhom.label}
                     <ChevronDownIcon className="transition-transform group-data-[state=closed]/nhom:-rotate-90" />
                   </CollapsibleTrigger>
@@ -72,12 +73,18 @@ export function AppSidebar({
                       const active = pathname.startsWith(it.href)
                       const so = it.dem ? dem[it.dem] : 0
                       return (
-                        <SidebarMenuItem key={it.href}>
+                        <SidebarMenuItem
+                          key={it.href}
+                          className={cn(
+                            active &&
+                              "before:absolute before:top-2 before:-left-2 before:h-5 before:w-1 before:rounded-r before:bg-primary",
+                          )}
+                        >
                           <SidebarMenuButton
                             asChild
                             isActive={active}
                             tooltip={it.title}
-                            className="text-sidebar-foreground/80 data-active:bg-sidebar-accent data-active:text-foreground data-active:font-semibold data-active:shadow-[inset_2px_0_0_var(--primary)] data-active:[&_svg]:text-primary"
+                            className="h-9 border border-transparent px-2.5 text-sidebar-foreground/80 data-active:border-border data-active:text-primary"
                           >
                             <Link href={it.href} onClick={() => setOpenMobile(false)} aria-current={active ? "page" : undefined}>
                               <it.icon />
@@ -85,7 +92,7 @@ export function AppSidebar({
                             </Link>
                           </SidebarMenuButton>
                           {so > 0 && (
-                            <SidebarMenuBadge className="bg-primary/10 px-1.5 text-[11px] text-primary peer-data-active/menu-button:text-primary peer-hover/menu-button:text-primary">
+                            <SidebarMenuBadge className="top-2! rounded-full bg-primary/10 px-1.5 text-[11px] text-primary peer-data-active/menu-button:text-primary peer-hover/menu-button:text-primary">
                               {so}
                             </SidebarMenuBadge>
                           )}

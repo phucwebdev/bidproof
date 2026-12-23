@@ -13,7 +13,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <div className="flex min-w-0 items-center gap-1">
-        <h1 className="font-heading text-xl leading-tight font-semibold text-balance">{title}</h1>
+        <h1 className="font-heading text-2xl leading-tight font-semibold text-balance">{title}</h1>
         {info && <InfoTip label={title}>{info}</InfoTip>}
       </div>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}

@@ -30,9 +30,9 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
 
   return (
     <div className={KHUNG_BANG}>
-      <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Tìm gói" />
-        <FilterSelect label="Loại giá" value={loai} onChange={setLoai} options={dsLoai} />
+      <FilterBar
+        trai={
+          <>
         <ExportCsvButton
           filename="bidproof-thi-truong.csv"
           headers={["Gói thầu", "Nhà thầu", "Giá gói", "Giá nhà thầu", "Loại giá", "Số nhà thầu", "Nguồn"]}
@@ -46,6 +46,11 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
             g.nguon,
           ])}
         />
+          </>
+        }
+      >
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm gói" />
+        <FilterSelect label="Loại giá" value={loai} onChange={setLoai} options={dsLoai} />
       </FilterBar>
       {loc.length === 0 ? (
         <NoResults

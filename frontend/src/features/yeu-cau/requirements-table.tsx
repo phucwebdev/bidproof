@@ -4,15 +4,15 @@ import * as React from "react"
 import { RefreshCwIcon, Rows3Icon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
 import { Sheet, SheetContent } from "@/components/ui/sheet"
-import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
+import { TableCell, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ExportCsvButton } from "@/components/shared/export-csv"
 import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
-import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
+import { GroupTables, gomNhom, type MauNhom } from "@/components/shared/group-tables"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
+import { Person } from "@/components/shared/person"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { RequirementDetail } from "@/features/yeu-cau/requirement-detail"
 import { KET_LUAN, type DongYeuCau } from "@/lib/types"
@@ -22,6 +22,8 @@ const chuaDat = (ds: DongYeuCau[]) => {
   return n && ds.length > 1 ? `${n} chưa đạt` : null
 }
 
+const MAU_NHOM: Record<string, MauNhom> = { Thiếu: "destructive", "Cần người xem": "warning", Đạt: "success" }
+
 const GOM = ["Theo nhóm", "Theo phòng", "Theo kết luận", "Không gom"] as const
 
 export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: DongYeuCau[]; initialKl: string; initialMa?: string }) {
@@ -30,7 +32,6 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
   const [phong, setPhong] = React.useState("")
   const [nhomHs, setNhomHs] = React.useState("")
   const [gom, setGom] = React.useState<string>(GOM[0])
-  const { dong, doi } = useNhomDong()
   const [chon, setChon] = React.useState<DongYeuCau | null>(() => rows.find((r) => r.yc.ma === initialMa) ?? null)
 
   const loc = rows.filter(
@@ -60,88 +61,84 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
 
   return (
     <div className={KHUNG_BANG}>
-      <FilterBar>
+      <FilterBar
+        trai={
+          <>
+            <ExportCsvButton
+              filename="bidproof-yeu-cau.csv"
+              headers={["Mã", "Yêu cầu", "Nhóm", "Giấy tờ", "Phụ trách", "Phòng", "Trang", "Kết luận"]}
+              rows={sorted.map((r) => [r.yc.ma, r.yc.noi_dung, r.yc.nhom, r.yc.giay_to, r.yc.nguoi, r.yc.phong, r.yc.trang, r.kq.ket_luan])}
+            />
+            <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} icon={Rows3Icon} tatCa={null} />
+          </>
+        }
+      >
         <SearchInput value={q} onChange={setQ} placeholder="Tìm yêu cầu" />
         <FilterSelect label="Nhóm hồ sơ" value={nhomHs} onChange={setNhomHs} options={demLuaChon(rows, (r) => r.yc.nhom)} />
         <FilterSelect label="Kết luận" value={kl} onChange={setKl} options={demLuaChon(rows, (r) => r.kq.ket_luan, KET_LUAN)} />
         <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={demLuaChon(rows, (r) => r.yc.phong)} />
-        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} icon={Rows3Icon} tatCa={null} />
-        <ExportCsvButton
-          filename="bidproof-yeu-cau.csv"
-          headers={["Mã", "Yêu cầu", "Nhóm", "Giấy tờ", "Phụ trách", "Phòng", "Trang", "Kết luận"]}
-          rows={sorted.map((r) => [r.yc.ma, r.yc.noi_dung, r.yc.nhom, r.yc.giay_to, r.yc.nguoi, r.yc.phong, r.yc.trang, r.kq.ket_luan])}
-        />
       </FilterBar>
 
       {loc.length === 0 ? (
         <NoResults what="yêu cầu" onReset={xoa} />
       ) : (
-        <Card className="py-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <SortableHead label="Mã" k="ma" sort={sort} onSort={toggle} className="hidden w-20 sm:table-cell" />
-                <SortableHead label="Yêu cầu" k="yc" sort={sort} onSort={toggle} />
-                <SortableHead label="Phụ trách" k="nguoi" sort={sort} onSort={toggle} className="hidden w-32 md:table-cell" />
-                <SortableHead label="Trang" k="trang" sort={sort} onSort={toggle} align="right" className="hidden w-20 sm:table-cell" />
-                <SortableHead label="Kết luận" k="kl" sort={sort} onSort={toggle} className="sm:w-40" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {nhom.map((n) => (
-                <React.Fragment key={n.ten}>
-                  {n.ten && (
-                    <GroupRow ten={n.ten} so={n.ds.length} phu={chuaDat(n.ds)} dong={dong.has(n.ten)} onToggle={() => doi(n.ten)} />
+        <GroupTables
+          nhom={nhom}
+          phu={chuaDat}
+          mau={(ten) => MAU_NHOM[ten] ?? "primary"}
+          dau={
+            <TableRow>
+              <SortableHead label="Mã" k="ma" sort={sort} onSort={toggle} className="hidden w-20 sm:table-cell" />
+              <SortableHead label="Yêu cầu" k="yc" sort={sort} onSort={toggle} />
+              <SortableHead label="Phụ trách" k="nguoi" sort={sort} onSort={toggle} className="hidden w-44 md:table-cell" />
+              <SortableHead label="Trang" k="trang" sort={sort} onSort={toggle} align="right" className="hidden w-20 sm:table-cell" />
+              <SortableHead label="Kết luận" k="kl" sort={sort} onSort={toggle} className="w-36 sm:w-40" />
+            </TableRow>
+          }
+          dong={(r) => (
+            <TableRow
+              key={r.yc.ma}
+              className="cursor-pointer"
+              onClick={() => setChon(r)}
+              data-state={chon?.yc.ma === r.yc.ma ? "selected" : undefined}
+            >
+              <TableCell className="so hidden text-muted-foreground sm:table-cell">{r.yc.ma}</TableCell>
+              <TableCell className="whitespace-normal">
+                <button
+                  type="button"
+                  className="-my-0.5 min-h-6 py-0.5 text-left hover:underline focus-visible:underline focus-visible:outline-none"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setChon(r)
+                  }}
+                >
+                  {r.yc.noi_dung}
+                </button>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="so sm:hidden">{r.yc.ma}</span>
+                  {r.doi && (
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Badge variant="secondary" className="h-4.5 text-[11px]">
+                          <RefreshCwIcon data-icon="inline-start" />
+                          Đổi
+                        </Badge>
+                      </TooltipTrigger>
+                      <TooltipContent>Kết luận đổi theo văn bản sửa đổi</TooltipContent>
+                    </Tooltip>
                   )}
-                  {!dong.has(n.ten) &&
-                    n.ds.map((r) => (
-                      <TableRow
-                        key={r.yc.ma}
-                        className="cursor-pointer"
-                        onClick={() => setChon(r)}
-                        data-state={chon?.yc.ma === r.yc.ma ? "selected" : undefined}
-                      >
-                        <TableCell className="so hidden text-muted-foreground sm:table-cell">{r.yc.ma}</TableCell>
-                        <TableCell className="whitespace-normal">
-                          <button
-                            type="button"
-                            className="-my-0.5 min-h-6 py-0.5 text-left hover:underline focus-visible:underline focus-visible:outline-none"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              setChon(r)
-                            }}
-                          >
-                            {r.yc.noi_dung}
-                          </button>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                            <span className="so sm:hidden">{r.yc.ma}</span>
-                            {r.doi && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Badge variant="secondary" className="h-4.5 text-[11px]">
-                                    <RefreshCwIcon data-icon="inline-start" />
-                                    Đổi
-                                  </Badge>
-                                </TooltipTrigger>
-                                <TooltipContent>Kết luận đổi theo văn bản sửa đổi</TooltipContent>
-                              </Tooltip>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="hidden whitespace-normal md:table-cell">
-                          {r.yc.nguoi}
-                        </TableCell>
-                        <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
-                        <TableCell>
-                          <StatusBadge value={r.kq.ket_luan} />
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                </React.Fragment>
-              ))}
-            </TableBody>
-          </Table>
-        </Card>
+                </div>
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                <Person name={r.yc.nguoi} />
+              </TableCell>
+              <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
+              <TableCell>
+                <StatusBadge value={r.kq.ket_luan} />
+              </TableCell>
+            </TableRow>
+          )}
+        />
       )}
       <SoDong hien={loc.length} tong={rows.length} />
 

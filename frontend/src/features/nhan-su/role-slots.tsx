@@ -4,17 +4,12 @@ import { UserPlusIcon } from "lucide-react"
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { chuDau } from "@/components/shared/person"
 import { ngay } from "@/lib/format"
 
 export interface NguoiTrongVaiTro {
   ho_ten: string
   het_han: string | null
-}
-
-// Tên người Việt đứng cuối họ tên: "Nguyễn Văn An" → "A".
-const chuDau = (hoTen: string) => {
-  const tu = hoTen.trim().split(/\s+/)
-  return (tu[tu.length - 1]?.charAt(0) ?? "?").toUpperCase()
 }
 
 /** Dãy ô người cho một vai trò: mỗi vị trí cần là một ô, ô trống viền đứt nét. */
