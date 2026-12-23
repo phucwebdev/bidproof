@@ -16,22 +16,22 @@ colors:
   unknown: "#4c5566"
 typography:
   body:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   heading:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.25
   section:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.35
   caption:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
@@ -108,7 +108,7 @@ Trạng thái luôn có chữ và biểu tượng (`StatusBadge`), màu không p
 
 ## Typography
 
-IBM Plex Sans (subset vietnamese) qua `next/font`, fallback Segoe UI, Arial. Số
+Inter (subset vietnamese) qua `next/font`, fallback Segoe UI, Arial. Số
 tiền, ngày, bộ đếm dùng class `so` (`tabular-nums`). Tiêu đề trang 24px semibold,
 tiêu đề khối 16px, chữ chính 14px, chú thích 12–13px.
 
