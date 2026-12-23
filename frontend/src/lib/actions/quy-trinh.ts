@@ -12,6 +12,8 @@ export type TrangThaiForm = { loi: string | null; luc: number } | null
 
 const chu = (f: FormData, k: string) => String(f.get(k) ?? "").trim()
 const so = (f: FormData, k: string) => Number(chu(f, k).replace(/[.,\s]/g, "") || 0)
+/** Chưa chọn hoặc chọn “Chưa rõ” đều là `null`: không đoán thay người nhập. */
+const coKhong = (f: FormData, k: string) => ({ co: true, khong: false })[chu(f, k)] ?? null
 const goi = (ma: string) => `/api/goi/${encodeURIComponent(ma)}`
 
 async function xong<T>(kq: Promise<KetQuaGhi<T>>): Promise<KetQuaGhi> {
@@ -87,6 +89,12 @@ export async function luuBaoLanh(ma: string, _: TrangThaiForm, f: FormData): Pro
         so_tien: chu(f, "so_tien") ? so(f, "so_tien") : null,
         ngay_hieu_luc: chu(f, "ngay_hieu_luc") || null,
         ngay_het_han: chu(f, "ngay_het_han") || null,
+        so_tien_chu: chu(f, "so_tien_chu"),
+        ngay_ky: chu(f, "ngay_ky") || null,
+        ngay_phat_hanh: chu(f, "ngay_phat_hanh") || null,
+        du_cam_ket: coKhong(f, "du_cam_ket"),
+        nguoi_ky_co_uy_quyen: coKhong(f, "nguoi_ky_co_uy_quyen"),
+        nop_gap_ba: coKhong(f, "nop_gap_ba"),
       }),
     ),
   )

@@ -35,6 +35,8 @@ export default async function RaSoatPage({ searchParams }: { searchParams: Promi
           goi: d.goi.ten,
           hieuLuc: ngay(d.bao_lanh.ngay_hieu_luc) || "..../..../........",
           hetHan: ngay(d.bao_lanh.ngay_het_han),
+          soTienChu: d.bao_lanh.so_tien_chu || "................",
+          ngayKy: ngay(d.bao_lanh.ngay_ky) || "..../..../........",
         }}
       />
     </>

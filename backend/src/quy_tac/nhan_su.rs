@@ -109,19 +109,22 @@ pub fn xep_nhan_su(
         .collect();
     let mut chac: IndexMap<usize, HashSet<String>> = IndexMap::new();
     let mut chua_ro: IndexMap<usize, HashSet<String>> = IndexMap::new();
-    let mut dong_theo_so: HashMap<&str, usize> = HashMap::new();
+    let mut dong_theo_so: HashMap<String, usize> = HashMap::new();
 
     for (i, p) in ds.iter().enumerate() {
         let vai_tro: HashSet<String> = p.vai_tro.iter().cloned().collect();
-        match (
-            p.so_dinh_danh.as_deref().filter(|s| !s.is_empty()),
-            p.chung_chi_het_han,
-        ) {
+        // Bỏ mọi khoảng trắng: “MAU-001 ” và “MAU-001” là một người.
+        let so_dinh_danh = p
+            .so_dinh_danh
+            .as_deref()
+            .map(|s| s.split_whitespace().collect::<String>())
+            .filter(|s| !s.is_empty());
+        match (so_dinh_danh, p.chung_chi_het_han) {
             (_, Some(han)) if han < ngay_dong_thau => {
                 bang[i].tinh_trang = "Chứng chỉ hết hạn trước ngày đóng thầu".into();
             }
-            (None, _) | (_, None) => {
-                let thieu = if p.so_dinh_danh.as_deref().is_none_or(str::is_empty) {
+            (so @ None, _) | (so, None) => {
+                let thieu = if so.is_none() {
                     "số định danh"
                 } else {
                     "ngày hết hạn chứng chỉ"
@@ -130,7 +133,7 @@ pub fn xep_nhan_su(
                 chua_ro.insert(i, vai_tro);
             }
             (Some(so), _) => {
-                if let Some(&dau) = dong_theo_so.get(so) {
+                if let Some(&dau) = dong_theo_so.get(&so) {
                     chac.get_mut(&dau).expect("dòng đầu đã có").extend(vai_tro);
                     bang[i].tinh_trang = format!("Trùng số định danh với {}", ds[dau].ho_ten);
                 } else {

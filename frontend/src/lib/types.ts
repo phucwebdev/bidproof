@@ -107,7 +107,18 @@ export interface DuLieu {
   ngay_dong_thau_goc: string
   van_ban_sua_doi: { ngay_dong_thau: string | null; bao_lanh_so_ngay: number | null; bao_lanh_so_tien: number | null; nhan_su_can: Record<string, number> | null }
   giay_to: GiayTo[]
-  bao_lanh: { ben_thu_huong: string | null; so_tien: number | null; ngay_hieu_luc: string | null; ngay_het_han: string | null }
+  bao_lanh: {
+    ben_thu_huong: string | null
+    so_tien: number | null
+    ngay_hieu_luc: string | null
+    ngay_het_han: string | null
+    so_tien_chu: string | null
+    ngay_ky: string | null
+    ngay_phat_hanh: string | null
+    du_cam_ket: boolean | null
+    nguoi_ky_co_uy_quyen: boolean | null
+    nop_gap_ba: boolean | null
+  }
   bang: DongYeuCau[]
   dem: Record<KetLuan, number>
   ra_soat: KetQua[]

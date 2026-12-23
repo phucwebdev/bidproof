@@ -161,6 +161,26 @@ async fn phan_quyen_va_quy_trinh() {
     let tt = format!("/api/goi/{MA}/trang-thai");
     let dat = |k: &str| json!({"khoa": k, "gia_tri": "Đã gửi"});
     m.lam(kth, "PUT", &tt, dat("YC-09"), 204).await;
+    m.lam(hs1, "PUT", &tt, dat("YC-99"), 404).await;
+    let nv = &m.xem(tp, "/api/du-lieu").await["nghi_van"][0];
+    let nv = format!(
+        "{} {}",
+        nv["van_de"].as_str().unwrap(),
+        nv["hoi_ai"].as_str().unwrap()
+    );
+    m.lam(tp, "PUT", &tt, dat(&nv), 204).await;
+    // Ký tự rỗng là lỗi của dữ liệu gửi lên.
+    m.lam(tp, "GET", "/api/tin-thau?q=%00", Value::Null, 422)
+        .await;
+    m.lam(tp, "GET", "/api/goi/%00", Value::Null, 422).await;
+    m.lam(
+        tp,
+        "POST",
+        "/api/giay-to",
+        json!({"ten": "a\u{0}b", "cua_ai": "B"}),
+        422,
+    )
+    .await;
     m.lam(kth, "PUT", &tt, dat("YC-01"), 403).await;
     m.lam(gd, "PUT", &tt, dat("YC-01"), 403).await;
     m.lam(qt, "PUT", &tt, dat("YC-01"), 404).await;
@@ -293,7 +313,7 @@ async fn loc_du_lieu(m: &May, gd: &str, hs1: &str, kt: &str, kth: &str, ns: &str
     );
     let d = m.xem(kt, "/api/du-lieu").await;
     assert!(d["tong"].is_i64());
-    assert_eq!(d["ra_soat"].as_array().unwrap().len(), 4);
+    assert_eq!(d["ra_soat"].as_array().unwrap().len(), 8);
 
     // Quản trị tài khoản không xem gói nào.
     assert_eq!(m.xem(qt, "/api/goi").await, json!([]));
@@ -420,7 +440,9 @@ async fn het_quy_trinh(
     assert_eq!(trinh["duoc"], false);
     m.chuyen(hs1, "THU-1", "ra_soat", "cho_duyet", "x", 403)
         .await;
-    let bl = json!({"ben_thu_huong": "Bên thử", "so_tien": 1000000, "ngay_hieu_luc": "2027-02-20", "ngay_het_han": "2027-07-30"});
+    let bl = json!({"ben_thu_huong": "Bên thử", "so_tien": 1000000, "ngay_hieu_luc": "2027-02-20", "ngay_het_han": "2027-07-30",
+        "so_tien_chu": "Một triệu đồng", "ngay_ky": "2027-02-18", "ngay_phat_hanh": "2027-02-01", "du_cam_ket": true,
+        "nguoi_ky_co_uy_quyen": true, "nop_gap_ba": false});
     m.lam(tp, "PUT", &u("bao-lanh"), bl.clone(), 409).await;
     m.chuyen(tp, "THU-1", "ra_soat", "chuan_bi", "", 422).await;
     m.chuyen(

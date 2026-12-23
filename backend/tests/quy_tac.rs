@@ -42,6 +42,12 @@ fn thu_dung(goi: &GoiThau) -> ThuBaoLanh {
         so_tien: Some(goi.bao_lanh_so_tien),
         ngay_hieu_luc: Some(goi.ngay_dong_thau),
         ngay_het_han: Some(han_toi_thieu(goi)),
+        so_tien_chu: Some("Một trăm năm mươi triệu đồng".into()),
+        ngay_ky: Some(ngay(2027, 1, 12)),
+        ngay_phat_hanh: Some(ngay(2027, 1, 12)),
+        du_cam_ket: Some(true),
+        nguoi_ky_co_uy_quyen: Some(true),
+        nop_gap_ba: Some(false),
     }
 }
 
@@ -49,13 +55,13 @@ fn thu_dung(goi: &GoiThau) -> ThuBaoLanh {
 fn doi_ngay_dong_thau_thi_han_bao_lanh_doi_theo() {
     let (_, goc) = nap(false);
     let (hs, moi) = nap(true);
-    assert_eq!(han_toi_thieu(&goc), ngay(2027, 5, 19));
-    assert_eq!(han_toi_thieu(&moi), ngay(2027, 5, 26));
-    let han_goc = ra_bao_lanh(&hs.bao_lanh, &goc).pop().unwrap();
-    let han_moi = ra_bao_lanh(&hs.bao_lanh, &moi).pop().unwrap();
+    assert_eq!(han_toi_thieu(&goc), ngay(2027, 5, 18));
+    assert_eq!(han_toi_thieu(&moi), ngay(2027, 5, 25));
+    let han_goc = ra_bao_lanh(&hs.bao_lanh, &goc).swap_remove(3);
+    let han_moi = ra_bao_lanh(&hs.bao_lanh, &moi).swap_remove(3);
     assert_eq!(han_goc.ket_luan, KetLuan::Dat);
     assert_eq!(han_moi.ket_luan, KetLuan::Thieu);
-    assert!(han_moi.ly_do.contains("thiếu 4 ngày"), "{}", han_moi.ly_do);
+    assert!(han_moi.ly_do.contains("thiếu 3 ngày"), "{}", han_moi.ly_do);
 }
 
 #[test]
@@ -71,11 +77,16 @@ fn thu_bao_lanh_dung_het_thi_dat() {
 #[test]
 fn thieu_du_lieu_thi_khong_bao_gio_ghi_dat() {
     let (_, goi) = nap(true);
-    let xoa: [fn(&mut ThuBaoLanh); 4] = [
+    let xoa: [fn(&mut ThuBaoLanh); 9] = [
         |t| t.ben_thu_huong = None,
-        |t| t.so_tien = None,
         |t| t.ngay_hieu_luc = None,
         |t| t.ngay_het_han = None,
+        |t| t.so_tien_chu = None,
+        |t| t.ngay_ky = None,
+        |t| t.ngay_phat_hanh = None,
+        |t| t.du_cam_ket = None,
+        |t| t.nguoi_ky_co_uy_quyen = None,
+        |t| t.nop_gap_ba = None,
     ];
     for f in xoa {
         let mut t = thu_dung(&goi);
@@ -166,4 +177,65 @@ fn chi_xac_nhan_tay_moi_dat_khi_chua_co_quy_tac() {
             assert_eq!(k.ket_luan == KetLuan::Dat, da_xem, "{}", yc.ma);
         }
     }
+}
+
+#[test]
+fn ten_ben_thu_huong_khac_hoa_thuong_thi_can_nguoi_xem() {
+    let (_, goi) = nap(true);
+    let ra = |ten: &str| {
+        let mut t = thu_dung(&goi);
+        t.ben_thu_huong = Some(ten.into());
+        ra_bao_lanh(&t, &goi)[0].ket_luan
+    };
+    assert_eq!(ra("Trung ta\u{302}m Lưu trữ  Mẫu"), KetLuan::Dat);
+    assert_eq!(ra("TRUNG TÂM LƯU TRỮ MẪU"), KetLuan::CanNguoiXem);
+    assert_eq!(ra("Trung tâm Lưu Mẫu"), KetLuan::Thieu);
+}
+
+#[test]
+fn mat_so_tien_thi_ca_so_lan_chu_chua_kiem_duoc() {
+    let (_, goi) = nap(true);
+    let mut t = thu_dung(&goi);
+    t.so_tien = None;
+    let kq = ra_bao_lanh(&t, &goi);
+    assert_eq!(kq[1].ket_luan, KetLuan::ChuaKiemDuoc);
+    assert_eq!(kq[4].ket_luan, KetLuan::ChuaKiemDuoc);
+}
+
+#[test]
+fn so_dinh_danh_thua_khoang_trang_van_la_mot_nguoi() {
+    let (y, m, d) = DONG_THAU;
+    let han = Some(ngay(2028, 1, 1));
+    let hai = [
+        nguoi("MAU-001", &["Quét"], han),
+        nguoi(" MAU-001 ", &["Quét"], han),
+    ];
+    let kq = xep_nhan_su(&hai, &can(&[("Quét", 2)]), ngay(y, m, d));
+    assert_eq!(kq.tong_thieu(), 1);
+    let trong = xep_nhan_su(
+        &[nguoi("  ", &["Quét"], han)],
+        &can(&[("Quét", 1)]),
+        ngay(y, m, d),
+    );
+    assert_eq!(trong.ket_luan, KetLuan::ChuaKiemDuoc);
+}
+
+#[test]
+fn giay_to_trung_ten_lay_ban_nhap_sau() {
+    let (mut hs, goi) = nap(true);
+    let ten = "Chứng nhận quản lý chất lượng";
+    let ra = |hs: &HoSo| {
+        bang_yeu_cau(&goi, hs)
+            .into_iter()
+            .find(|(yc, _)| yc.giay_to == ten)
+            .unwrap()
+            .1
+            .ket_luan
+    };
+    assert_eq!(ra(&hs), KetLuan::Thieu);
+    let mut moi = hs.giay_to.iter().find(|g| g.ten == ten).unwrap().clone();
+    moi.ten = "chứng nhận  quản lý chất lượng".into();
+    moi.het_han = Some(ngay(2030, 1, 1));
+    hs.giay_to.push(moi);
+    assert_eq!(ra(&hs), KetLuan::Dat);
 }

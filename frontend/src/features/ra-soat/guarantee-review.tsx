@@ -39,7 +39,7 @@ function SoSanh({ k }: { k: KetQua }) {
   )
 }
 
-export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: string; goi: string; hieuLuc: string; hetHan: string } }) {
+export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: string; goi: string; hieuLuc: string; hetHan: string; soTienChu: string; ngayKy: string } }) {
   const [chon, setChon] = React.useState(() =>
     Math.max(
       0,
@@ -117,13 +117,15 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
             </p>
             <p>
               Theo đề nghị của nhà thầu, ngân hàng bảo lãnh cho nhà thầu tham dự gói thầu “{thu.goi}” với số tiền{" "}
-              <Cho i={1}>{items[1]?.trong_ho_so}</Cho>.
+              <Cho i={1}>{items[1]?.trong_ho_so}</Cho> (bằng chữ: <Cho i={4}>{thu.soTienChu}</Cho>).
             </p>
             <p>
               Bảo lãnh này có hiệu lực kể từ ngày <Cho i={2}>{thu.hieuLuc}</Cho> đến hết ngày <Cho i={3}>{thu.hetHan}</Cho>.
             </p>
             <p className="mt-4 text-right">
-              Đại diện ngân hàng
+              Ngày <Cho i={5}>{thu.ngayKy}</Cho>
+              <br />
+              <Cho i={7}>Đại diện ngân hàng</Cho>
               <br />
               <span className="text-sm text-muted-foreground">(ký tên, đóng dấu)</span>
             </p>

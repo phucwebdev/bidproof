@@ -961,6 +961,18 @@ pub struct BaoLanhMoi {
     ngay_hieu_luc: Option<String>,
     #[serde(default)]
     ngay_het_han: Option<String>,
+    #[serde(default)]
+    so_tien_chu: String,
+    #[serde(default)]
+    ngay_ky: Option<String>,
+    #[serde(default)]
+    ngay_phat_hanh: Option<String>,
+    #[serde(default)]
+    du_cam_ket: Option<bool>,
+    #[serde(default)]
+    nguoi_ky_co_uy_quyen: Option<bool>,
+    #[serde(default)]
+    nop_gap_ba: Option<bool>,
 }
 
 pub async fn sua_bao_lanh(
@@ -986,6 +998,13 @@ pub async fn sua_bao_lanh(
             .transpose()?,
         ngay_hieu_luc: ngay("Ngày hiệu lực", b.ngay_hieu_luc)?,
         ngay_het_han: ngay("Ngày hết hạn", b.ngay_het_han)?,
+        so_tien_chu: Some(o_chu("Số tiền bằng chữ", &b.so_tien_chu, 300, false)?)
+            .filter(|s| !s.is_empty()),
+        ngay_ky: ngay("Ngày ký", b.ngay_ky)?,
+        ngay_phat_hanh: ngay("Ngày phát hành hồ sơ mời thầu", b.ngay_phat_hanh)?,
+        du_cam_ket: b.du_cam_ket,
+        nguoi_ky_co_uy_quyen: b.nguoi_ky_co_uy_quyen,
+        nop_gap_ba: b.nop_gap_ba,
     };
     let mut tx = pool.begin().await?;
     let id = khoa_goi(
