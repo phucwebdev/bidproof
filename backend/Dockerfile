@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Bước 1: biên dịch. Cache mount giữ registry và target giữa các lần dựng,
 # nên chỉ sửa mã nguồn thì không phải tải và biên dịch lại thư viện.
-FROM rust:1-slim-bookworm AS bien_dich
+FROM rust:1-slim-trixie AS bien_dich
 WORKDIR /app
 COPY Cargo.toml Cargo.lock ./
 COPY src src
@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     && cp target/release/bidproof /bidproof
 
 # Bước 2: chạy. Ảnh distroless, không có shell, chạy bằng người dùng không phải root (uid 65532).
-FROM gcr.io/distroless/cc-debian12:nonroot
+FROM gcr.io/distroless/cc-debian13:nonroot
 ARG GIT_SHA=dev
 LABEL org.opencontainers.image.title="bidproof" \
       org.opencontainers.image.description="Kiểm tra hồ sơ dự thầu" \
