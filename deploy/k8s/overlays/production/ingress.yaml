@@ -1,5 +1,6 @@
 # Cần ingress-nginx và cert-manager (ClusterIssuer letsencrypt) trong cụm.
 # Đổi bidproof.example.com thành tên miền thật trước khi triển khai.
+# Chỉ frontend ra ngoài; backend chỉ nhận request trong cụm.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -20,6 +21,6 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: bidproof
+                name: frontend
                 port:
                   name: http
