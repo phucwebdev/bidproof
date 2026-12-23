@@ -1,20 +1,15 @@
 import type { Metadata } from "next"
-import { Be_Vietnam_Pro, Familjen_Grotesk } from "next/font/google"
+import { Inter } from "next/font/google"
 
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
 
-const body = Be_Vietnam_Pro({
-  variable: "--font-body",
+// Một phông cho cả giao diện. Trục opsz tự đổi nét chữ cho tiêu đề và số lớn.
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-})
-
-const display = Familjen_Grotesk({
-  variable: "--font-display",
-  subsets: ["latin", "vietnamese"],
-  weight: ["500", "600", "700"],
+  axes: ["opsz"],
 })
 
 export const metadata: Metadata = {
@@ -24,7 +19,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" style={{ colorScheme: "light" }} className={`${body.variable} ${display.variable}`}>
+    <html lang="vi" style={{ colorScheme: "light" }} className={inter.variable}>
       <body className="antialiased">
         <>
           <TooltipProvider>{children}</TooltipProvider>

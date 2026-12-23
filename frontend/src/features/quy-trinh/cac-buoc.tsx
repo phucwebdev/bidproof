@@ -5,7 +5,7 @@ import { CheckIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/textarea"
@@ -45,13 +45,13 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
       <CardHeader>
         <CardTitle>{ketThuc ? ketThuc.ten : `Bước ${viTri + 1}: ${q.ten_buoc}`}</CardTitle>
         {!ketThuc && q.chua_dat > 0 && (
-          <CardDescription>
+          <CardAction className="so text-muted-foreground">
             {q.chua_dat}/{q.tong_yeu_cau} yêu cầu chưa đạt
-          </CardDescription>
+          </CardAction>
         )}
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
-        <ol className="grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-7" aria-label="Các bước của gói thầu">
+        <ol className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-7" aria-label="Các bước của gói thầu">
           {q.cac_buoc.map((b, i) => {
             const hien = b.ma === q.buoc
             return (

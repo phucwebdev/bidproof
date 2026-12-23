@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { FilterBar, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
 import { InfoTip } from "@/components/shared/info-tip"
 import { NoResults } from "@/components/shared/no-results"
 import { so } from "@/lib/format"
@@ -174,7 +174,7 @@ export function NewsList({
   const conNua = muc.length < tong
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={oTim} onChange={setOTim} placeholder="Tìm tin" label="Tìm tin thầu" />
         <FilterSelect
@@ -182,7 +182,7 @@ export function NewsList({
           value={loc.linhVuc}
           onChange={(v) => doiLoc({ ...loc, linhVuc: v as LinhVuc | "" })}
           nhom={NHOM_LINH_VUC.map((n) => ({ ten: n.ten, options: n.ma.map((ma) => ({ value: ma, label: TEN_LINH_VUC[ma], so: soTheoLinhVuc.get(ma) ?? 0 })) }))}
-          className="col-span-2 sm:min-w-56"
+          className="col-span-2 sm:min-w-40"
         />
         <FilterSelect
           label="Loại"
@@ -194,7 +194,7 @@ export function NewsList({
         {dangTai === "loc" && <Loader2Icon aria-label="Đang tải" className="size-4 animate-spin text-muted-foreground" />}
       </FilterBar>
 
-      <div ref={dauDanhSach} className="scroll-mt-20" />
+      <div ref={dauDanhSach} className="-mt-4 scroll-mt-20" />
 
       {cho.length > 0 && (
         <div className="sticky top-16 z-[5] flex justify-center">
@@ -217,7 +217,7 @@ export function NewsList({
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5">
         <p className="text-xs text-muted-foreground">
           {so(muc.length)}/{so(tong)}
         </p>

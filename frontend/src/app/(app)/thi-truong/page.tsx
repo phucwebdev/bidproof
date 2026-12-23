@@ -4,7 +4,7 @@ import { PackageIcon, TrendingDownIcon, UserIcon } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageHeader } from "@/components/shared/page-header"
 import { InfoTip } from "@/components/shared/info-tip"
-import { Stat } from "@/components/shared/stat"
+import { Stat, StatGrid } from "@/components/shared/stat"
 import { GiamGiaChart } from "@/features/charts/market-charts"
 import { MarketTable } from "@/features/thi-truong/market-table"
 import { duLieu } from "@/lib/data"
@@ -25,7 +25,7 @@ export default async function ThiTruongPage() {
         info={`Giá lấy từ báo chí, tra ngày ${ngay(d.ck.ngay_tra)}. Số gói ít nên chỉ để tham khảo.`}
       />
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <StatGrid cot={3}>
         <Stat icon={PackageIcon} tone="primary" label="Gói" value={ds.length} />
         <Stat
           icon={TrendingDownIcon}
@@ -33,15 +33,13 @@ export default async function ThiTruongPage() {
           label="Giảm khi trúng"
           value={giam.length ? `${pt(Math.min(...giam))} – ${pt(Math.max(...giam))}` : "Chưa rõ"}
         />
-        <div className="col-span-2 sm:col-span-1">
           <Stat
             icon={UserIcon}
             tone="warning"
             label="Một nhà thầu"
             value={`${motNhaThau}/${ds.length}`}
           />
-        </div>
-      </div>
+      </StatGrid>
 
       <MarketTable rows={ds} />
 

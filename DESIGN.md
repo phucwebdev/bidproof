@@ -16,22 +16,22 @@ colors:
   unknown: "#4c5566"
 typography:
   body:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
   heading:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 24px
     fontWeight: 600
     lineHeight: 1.25
   section:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.35
   caption:
-    fontFamily: Be Vietnam Pro
+    fontFamily: Inter
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.5
@@ -108,7 +108,7 @@ Trạng thái luôn có chữ và biểu tượng (`StatusBadge`), màu không p
 
 ## Typography
 
-IBM Plex Sans (subset vietnamese) qua `next/font`, fallback Segoe UI, Arial. Số
+Inter (subset vietnamese) qua `next/font`, fallback Segoe UI, Arial. Số
 tiền, ngày, bộ đếm dùng class `so` (`tabular-nums`). Tiêu đề trang 24px semibold,
 tiêu đề khối 16px, chữ chính 14px, chú thích 12–13px.
 
@@ -117,7 +117,7 @@ tiêu đề khối 16px, chữ chính 14px, chú thích 12–13px.
 Shadcn `Sidebar` (thu gọn thành icon, Sheet trên mobile), header dính cao 56px
 gồm breadcrumb, hạn đóng thầu, công tắc văn bản sửa đổi. Nội dung tối đa 80rem,
 lề 16/24/32px. Dữ liệu đặt trong `Card`; bảng dùng `Table` trong `Card py-0`,
-đầu bảng `bg-muted/50`. Trên mobile ẩn cột phụ và đưa thông tin phụ xuống dòng
+bảng chỉ kẻ ngang, đầu cột chữ xám. Trên mobile ẩn cột phụ và đưa thông tin phụ xuống dòng
 dưới ô chính, không để bảng cuộn ngang.
 
 ## Elevation & Depth
@@ -127,8 +127,8 @@ dùng nền trắng mờ khi cuộn.
 
 ## Shapes
 
-Không bo góc ở bất kỳ đâu, kể cả huy hiệu, ảnh đại diện và thanh tiến độ (yêu cầu của người dùng,
-23/12/2026). `globals.css` đặt `--radius: 0` và chặn mọi `rounded-*`; mã mới không cần thêm lớp này.
+Bo góc nhẹ theo ảnh mẫu người dùng gửi (24/12/2026). Độ bo nằm ở hai biến trong `globals.css`:
+`--radius` cho khung, nút, ô nhập và `--radius-tron` cho hình tròn. Đặt cả hai về `0px` là góc vuông toàn bộ.
 
 ## Motion & Micro-interaction
 
@@ -146,7 +146,7 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 - Trạng thái: `StatusBadge` (Badge + icon). Badge có thêm biến thể `success`, `warning`.
 - Lọc: mọi danh sách lựa chọn dùng dropdown `FilterSelect` có số đếm, chưa chọn thì hiện tên bộ lọc, đã chọn thì chỉ hiện giá trị; `InputGroup` để tìm.
 - Ít chữ nhất có thể: không câu mô tả dưới tiêu đề, lưu ý cần thiết nằm trong nút “i” (`InfoTip`).
-- Bảng dài: gom dòng theo nhóm bằng `GroupRow` + `gomNhom`, mỗi nhóm đóng mở được.
+- Bảng dài: gom theo nhóm bằng `GroupTables` + `gomNhom`, mỗi nhóm một khung bảng riêng, đóng mở được.
 - Gói thầu và tin thầu luôn chia theo lĩnh vực (`TEN_LINH_VUC` trong `lib/tin-thau.ts`). Đổi gói ở `GoiSwitcher`.
 - Chi tiết một dòng: `Sheet` bên phải. Tóm tắt cho giám đốc: `Dialog`.
 - Biểu đồ thanh: `BarList` dựa trên `Progress`.
@@ -166,10 +166,10 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 Mực ký trên giấy lạnh. Một màu chủ là xanh mực, đỏ dấu chỉ xuất hiện ở chỗ sai hoặc thiếu.
 Tham chiếu mức hoàn thiện: bản Nexora Flow của nhóm (VAIC).
 
-- Chữ: Familjen Grotesk cho tiêu đề và số lớn, Be Vietnam Pro cho nội dung (cả hai có dấu tiếng Việt).
-- Khung ứng dụng: sidebar và nội dung cùng nền trắng, ngăn bằng một đường kẻ. Mục đang mở có nền xanh nhạt
-  và vạch xanh bên trái; từng nhóm mục đóng mở được.
-- Thẻ: viền mảnh, gần như không bóng; số lớn màu chữ thường, sắc thái nằm ở ô biểu tượng nhỏ.
+- Chữ: Inter cho toàn bộ giao diện (24/12/2026, theo ảnh mẫu). Tên chính trong bảng đậm vừa và đen, thông tin còn lại xám đậm.
+- Khung ứng dụng: sidebar xám nhạt, nội dung là khung trắng trên nền xám rất nhạt. Mục đang mở nền trắng có viền
+  và vạch xanh ở mép trái; từng nhóm mục đóng mở được.
+- Thẻ: viền mảnh, gần như không bóng; số lớn màu chữ thường, sắc thái nằm ở biểu tượng trong vòng tròn xám.
 - Chỉ chế độ sáng (23/12/2026, theo yêu cầu người dùng). Quy ước từng trang ở `frontend/RULES.md`.
 - Landing: tiêu đề lớn bên trái; bên phải là khung rà thư bảo lãnh dùng được, bật văn bản sửa đổi là hạn tính lại
   (cả hai kết quả do backend tính sẵn). Không lưới thẻ biểu tượng, không gradient chữ, không nhãn nhỏ trên tiêu đề.

@@ -23,16 +23,16 @@ export default async function ThanhVienPage() {
       <BangNguoiDung ds={ds} bang={bang} sua={sua} toiId={t.id} />
       {bang && (
         <Card className="gap-0 pb-0">
-          <CardHeader className="pb-4">
+          <CardHeader>
             <CardTitle>Quyền theo vai trò</CardTitle>
           </CardHeader>
-          <CardContent className="overflow-x-auto border-t px-0">
+          <CardContent className="overflow-x-auto px-0">
             <Table>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow>
-                  <TableHead className="min-w-64 pl-4">Việc</TableHead>
+                  <TableHead className="min-w-64">Việc</TableHead>
                   {bang.vai_tro.map((v) => (
-                    <TableHead key={v.ma} className="min-w-28 text-center whitespace-normal last:pr-4" title={v.mo_ta}>
+                    <TableHead key={v.ma} className="min-w-28 text-center whitespace-normal" title={v.mo_ta}>
                       {v.ten}
                     </TableHead>
                   ))}
@@ -41,9 +41,9 @@ export default async function ThanhVienPage() {
               <TableBody>
                 {bang.quyen.map((q) => (
                   <TableRow key={q.ma}>
-                    <TableCell className="pl-4 whitespace-normal">{q.mo_ta}</TableCell>
+                    <TableCell className="whitespace-normal">{q.mo_ta}</TableCell>
                     {bang.vai_tro.map((v) => (
-                      <TableCell key={v.ma} className="text-center last:pr-4">
+                      <TableCell key={v.ma} className="text-center">
                         {v.quyen.includes(q.ma) ? (
                           <CheckIcon className="mx-auto size-4 text-success" aria-label="Có" />
                         ) : (

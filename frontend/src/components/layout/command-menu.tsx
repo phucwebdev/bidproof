@@ -55,7 +55,7 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
     <>
       <Button
         variant="outline"
-        className="hidden h-8 w-40 justify-between px-2.5 font-normal text-muted-foreground lg:inline-flex"
+        className="hidden h-9 w-72 justify-between px-2.5 font-normal text-muted-foreground lg:inline-flex"
         onClick={() => setOpen(true)}
       >
         <span className="flex items-center gap-2">

@@ -29,26 +29,26 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
 
   return (
     <Card className="gap-0 pb-0">
-      <CardHeader className="pb-4">
+      <CardHeader>
         <CardTitle>{ten}</CardTitle>
       </CardHeader>
       <Table>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Đối tác</TableHead>
+            <TableHead>Đối tác</TableHead>
             <TableHead className="hidden text-right lg:table-cell">Giá báo (đồng)</TableHead>
-            <TableHead className="w-40 pr-4 text-right sm:w-56 md:pr-2">Gồm thuế (đồng)</TableHead>
+            <TableHead className="w-40 text-right sm:w-56">Gồm thuế (đồng)</TableHead>
             <TableHead className="hidden text-right xl:table-cell">Giao hàng</TableHead>
             <TableHead className="hidden text-right xl:table-cell">Bảo hành</TableHead>
             <TableHead className="hidden xl:table-cell">Báo giá đến</TableHead>
-            <TableHead className="hidden pr-4 md:table-cell">Nhận xét</TableHead>
+            <TableHead className="hidden md:table-cell">Nhận xét</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {[...coGia, ...chuaRo].map(({ bao_gia: b, vuong, chon }) => (
             <TableRow key={b.doi_tac} data-state={chon ? "selected" : undefined}>
-              <TableCell className="pl-4 align-top whitespace-normal">
-                <div className="font-medium lg:whitespace-nowrap">{b.doi_tac}</div>
+              <TableCell className="align-top whitespace-normal">
+                <div className="lg:whitespace-nowrap">{b.doi_tac}</div>
                 <div className="so mt-1 text-xs text-muted-foreground xl:hidden">
                   Giao {b.giao_ngay} ngày · BH {b.bao_hanh_thang} tháng · đến {ngay(b.hieu_luc_den) || "không ghi"}
                 </div>
@@ -58,7 +58,7 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
                 </div>
               </TableCell>
               <TableCell className="so hidden text-right align-top lg:table-cell">{so(b.don_gia)}</TableCell>
-              <TableCell className="pr-4 align-top md:pr-2">
+              <TableCell className="align-top">
                 <div className="flex flex-col items-end gap-1.5">
                   <span className="so">{b.gia_gom_thue !== null ? so(b.gia_gom_thue) : "Chưa rõ thuế"}</span>
                   {b.gia_gom_thue !== null ? (
@@ -76,7 +76,7 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
               <TableCell className="so hidden text-right align-top xl:table-cell">{b.giao_ngay} ngày</TableCell>
               <TableCell className="so hidden text-right align-top xl:table-cell">{b.bao_hanh_thang} tháng</TableCell>
               <TableCell className="so hidden align-top xl:table-cell">{ngay(b.hieu_luc_den) || "Không ghi"}</TableCell>
-              <TableCell className="hidden pr-4 align-top whitespace-normal md:table-cell">
+              <TableCell className="hidden align-top whitespace-normal md:table-cell">
                 <NhanXet vuong={vuong} chon={chon} />
               </TableCell>
             </TableRow>

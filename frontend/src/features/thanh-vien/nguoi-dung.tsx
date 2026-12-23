@@ -3,6 +3,7 @@
 import { PlusIcon } from "lucide-react"
 
 import { FormDialog, OChon, OChu } from "@/components/shared/form-dialog"
+import { Person } from "@/components/shared/person"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -37,14 +38,14 @@ export function BangNguoiDung({ ds, bang, sua, toiId }: { ds: NguoiDung[]; bang:
   return (
     <Card className="py-0">
       <Table>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Người dùng</TableHead>
+            <TableHead>Người dùng</TableHead>
             <TableHead className="hidden sm:table-cell">Phòng</TableHead>
             <TableHead>Vai trò</TableHead>
-            <TableHead className="hidden pr-4 md:table-cell">Tình trạng</TableHead>
+            <TableHead className="hidden md:table-cell">Tình trạng</TableHead>
             {sua && (
-              <TableHead className="w-16 pr-4">
+              <TableHead className="w-16">
                 <span className="sr-only">Sửa</span>
               </TableHead>
             )}
@@ -53,18 +54,17 @@ export function BangNguoiDung({ ds, bang, sua, toiId }: { ds: NguoiDung[]; bang:
         <TableBody>
           {ds.map((n) => (
             <TableRow key={n.id}>
-              <TableCell className="pl-4 align-top whitespace-normal">
+              <TableCell className="align-top whitespace-normal">
                 <div className="font-medium">
-                  {n.ho_ten}
-                  {n.id === toiId && " (bạn)"}
+                  <Person name={n.ho_ten} />
                 </div>
-                <div className="text-xs break-all text-muted-foreground">{n.ten_dang_nhap}</div>
+                <div className="ml-8 text-xs break-all text-muted-foreground">{n.ten_dang_nhap}{n.id === toiId && " · bạn"}</div>
               </TableCell>
               <TableCell className="hidden align-top sm:table-cell">{n.phong}</TableCell>
               <TableCell className="align-top whitespace-normal">{n.ten_vai_tro}</TableCell>
-              <TableCell className="hidden pr-4 align-top md:table-cell">{n.khoa ? "Đã khóa" : n.co_mat_khau ? "Đang dùng" : "Chưa có mật khẩu"}</TableCell>
+              <TableCell className="hidden align-top md:table-cell">{n.khoa ? "Đã khóa" : n.co_mat_khau ? "Đang dùng" : "Chưa có mật khẩu"}</TableCell>
               {sua && (
-                <TableCell className="pr-4 text-right align-top">
+                <TableCell className="text-right align-top">
                   {bang && (
                     <FormDialog
                       trigger={

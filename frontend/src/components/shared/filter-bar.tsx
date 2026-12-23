@@ -20,7 +20,7 @@ export function SearchInput({
   label?: string
 }) {
   return (
-    <InputGroup className="w-full sm:max-w-xs">
+    <InputGroup className="w-full sm:w-auto sm:max-w-60 sm:min-w-44 sm:flex-1">
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
@@ -81,7 +81,7 @@ export function FilterSelect({
       <SelectTrigger
         aria-label={nhanChon ? `${label}: ${nhanChon}` : label}
         title={label}
-        className={cn("w-full min-w-0 sm:w-auto sm:min-w-32", value && tatCa !== null && "border-primary", className)}
+        className={cn("w-full min-w-0 text-[13px] sm:w-auto sm:min-w-32", value && tatCa !== null && "border-primary", className)}
       >
         <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
           {Icon && <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
@@ -112,20 +112,25 @@ export function FilterSelect({
   )
 }
 
-export function FilterBar({ children }: { children: React.ReactNode }) {
+/** Thanh công cụ và các khung bảng bên dưới, cách đều nhau. */
+export const KHUNG_BANG = "flex flex-col gap-4"
+
+/** Thanh công cụ nằm giữa hai đường kẻ: `trai` là nút xuất, cách gom; bên phải là ô tìm và các bộ lọc. */
+export function FilterBar({ trai, children }: { trai?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+    <div className="grid grid-cols-2 gap-2 border-y py-3 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+      {trai && <div className="col-span-2 flex gap-2 sm:mr-auto">{trai}</div>}
       {children}
     </div>
   )
 }
 
-/** Số dòng đang hiện, chỉ có mặt khi bộ lọc làm danh sách ngắn đi. */
+/** Khi bộ lọc làm danh sách ngắn đi: số đang hiện trên tổng. */
 export function SoDong({ hien, tong }: { hien: number; tong: number }) {
   if (hien === tong) return null
   return (
-    <p className="so text-xs text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
-      {hien}/{tong}
+    <p className="so text-[13px] text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
+      Tổng số: <span className="font-medium text-foreground">{`${hien}/${tong}`}</span>
     </p>
   )
 }

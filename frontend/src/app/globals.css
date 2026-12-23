@@ -7,8 +7,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body), "Segoe UI", Arial, sans-serif;
-  --font-heading: var(--font-display), var(--font-body), "Segoe UI", sans-serif;
+  --font-sans: var(--font-inter), "Segoe UI", Arial, sans-serif;
+  --font-heading: var(--font-inter), "Segoe UI", sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,41 +51,43 @@
 }
 
 :root {
-  /* BidProof: mực ký và dấu đỏ. Nền trắng, góc vuông; xanh mực làm chủ, đỏ chỉ cho chỗ sai. */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.035 262);
+  /* BidProof: mực ký và dấu đỏ. Khung trắng trên nền gần trắng, xám trung tính không ngả màu; xanh mực làm chủ, đỏ chỉ cho chỗ sai. */
+  --background: oklch(0.991 0 0);
+  --foreground: oklch(0.165 0.004 270);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.035 262);
+  --card-foreground: oklch(0.165 0.004 270);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.035 262);
+  --popover-foreground: oklch(0.165 0.004 270);
   --primary: oklch(0.47 0.19 263);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.955 0.014 260);
+  --secondary: oklch(0.965 0.012 262);
   --secondary-foreground: oklch(0.3 0.1 263);
-  --muted: oklch(0.962 0.008 258);
-  --muted-foreground: oklch(0.5 0.03 260);
-  --accent: oklch(0.948 0.022 262);
+  --muted: oklch(0.972 0 0);
+  --muted-foreground: oklch(0.47 0.008 270);
+  --accent: oklch(0.965 0.014 262);
   --accent-foreground: oklch(0.32 0.13 263);
-  --destructive: oklch(0.55 0.2 27);
-  --success: oklch(0.52 0.12 158);
-  --warning: oklch(0.55 0.13 62);
-  --info: oklch(0.55 0.11 225);
-  --border: oklch(0.905 0.012 258);
-  --input: oklch(0.88 0.014 258);
+  --destructive: oklch(0.555 0.22 27);
+  --success: oklch(0.505 0.14 152);
+  --warning: oklch(0.55 0.16 46);
+  --info: oklch(0.525 0.125 235);
+  --border: oklch(0.916 0.002 270);
+  --input: oklch(0.89 0.003 270);
   --ring: oklch(0.55 0.17 263);
   --chart-1: oklch(0.5 0.19 263);
   --chart-2: oklch(0.72 0.1 255);
   --chart-3: oklch(0.55 0.2 27);
   --chart-4: oklch(0.55 0.12 158);
   --chart-5: oklch(0.62 0.14 62);
-  --radius: 0;
-  --sidebar: oklch(1 0 0);
-  --sidebar-foreground: oklch(0.28 0.03 262);
+  /* Độ bo góc của cả giao diện. Muốn góc vuông hoàn toàn: đặt cả hai về 0px. */
+  --radius: 0.375rem;
+  --radius-tron: 999px;
+  --sidebar: oklch(0.979 0 0);
+  --sidebar-foreground: oklch(0.33 0.006 270);
   --sidebar-primary: oklch(0.47 0.19 263);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.955 0.014 260);
-  --sidebar-accent-foreground: oklch(0.22 0.08 263);
-  --sidebar-border: oklch(0.905 0.012 258);
+  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.165 0.004 270);
+  --sidebar-border: oklch(0.916 0.002 270);
   --sidebar-ring: oklch(0.55 0.17 263);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -102,11 +104,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    letter-spacing: -0.006em;
     overflow-x: clip;
   }
   h1, h2, h3, .font-heading {
     font-family: var(--font-heading);
-    letter-spacing: -0.022em;
+    letter-spacing: -0.02em;
   }
   button:not(:disabled), [role="button"]:not(:disabled) {
     cursor: pointer;
@@ -124,9 +127,9 @@
   }
 }
 
-/* Không bo góc ở bất kỳ đâu (yêu cầu của người dùng), kể cả rounded-full và rounded-[...]. */
-*, *::before, *::after {
-  border-radius: 0 !important;
+/* rounded-full cũng đi theo biến chung, để đổi độ bo ở một chỗ. */
+.rounded-full {
+  border-radius: var(--radius-tron) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

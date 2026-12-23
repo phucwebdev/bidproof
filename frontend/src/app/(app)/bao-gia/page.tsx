@@ -36,20 +36,20 @@ export default async function BaoGiaPage() {
       )}
 
       <Card className="gap-0 pb-0">
-        <CardHeader className="pb-4">
+        <CardHeader>
           <CardTitle className="flex items-center gap-1">
             Giá máy quét
             <InfoTip label="Giá máy quét">Giá niêm yết trên trang nơi bán ngày {ngay(d.ck.ngay_tra)}. Chưa đưa vào dự trù.</InfoTip>
           </CardTitle>
         </CardHeader>
         <Table>
-          <TableHeader className="bg-muted/50">
+          <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Máy</TableHead>
+              <TableHead>Máy</TableHead>
               <TableHead className="text-right">Giá (đồng)</TableHead>
               <TableHead className="hidden md:table-cell">VAT</TableHead>
               <TableHead className="hidden text-right lg:table-cell">Tờ/ngày</TableHead>
-              <TableHead className="pr-4">
+              <TableHead>
                 <span className="sr-only">Liên kết nguồn</span>
               </TableHead>
             </TableRow>
@@ -57,8 +57,8 @@ export default async function BaoGiaPage() {
           <TableBody>
             {d.ck.may_quet.map((m) => (
               <TableRow key={`${m.nha_ban}-${m.may}`}>
-                <TableCell className="pl-4 align-top whitespace-normal">
-                  <div className="font-medium">{m.may}</div>
+                <TableCell className="align-top whitespace-normal">
+                  <div>{m.may}</div>
                   <div className="mt-1 text-xs text-muted-foreground">{m.nha_ban}</div>
                   <div className="so mt-1 text-xs text-muted-foreground lg:hidden">
                     <span className="md:hidden">VAT: {m.vat.toLowerCase()} · </span>
@@ -70,7 +70,7 @@ export default async function BaoGiaPage() {
                 <TableCell className="so hidden text-right align-top lg:table-cell">
                   {m.cong_suat_to_ngay ? so(m.cong_suat_to_ngay) : "Không nêu"}
                 </TableCell>
-                <TableCell className="pr-4 text-right align-top">
+                <TableCell className="text-right align-top">
                   <SourceLink href={m.nguon} />
                 </TableCell>
               </TableRow>

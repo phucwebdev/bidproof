@@ -5,7 +5,6 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Separator } from "@/components/ui/separator"
 import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ngay } from "@/lib/format"
@@ -36,12 +35,11 @@ export function RequirementDetail({ row }: { row: DongYeuCau }) {
           </AlertTitle>
           <AlertDescription className="text-foreground">{kq.ly_do}</AlertDescription>
         </Alert>
-        <Separator />
-        <dl className="grid grid-cols-[6rem_1fr] gap-x-4 gap-y-3 text-sm">
+        <dl className="divide-y border text-[13px]">
           {thongTin.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd>{v}</dd>
+            <div key={k} className="grid grid-cols-[7rem_1fr]">
+              <dt className="border-r bg-muted/50 px-3 py-2">{k}</dt>
+              <dd className="px-3 py-2 font-medium">{v}</dd>
             </div>
           ))}
         </dl>

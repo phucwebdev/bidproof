@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { TEN_TRANG } from "@/config/nav"
 import { luuTrangThai } from "@/lib/actions"
@@ -70,7 +70,7 @@ export function VerifyList({
   )
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={q} onChange={setQ} placeholder="Tìm điểm cần hỏi" />
         <FilterSelect label="Mức" value={muc} onChange={setMuc} options={demLuaChon(items, mucCua, MUC)} />

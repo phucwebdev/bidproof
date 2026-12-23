@@ -5,6 +5,7 @@ import { PlusIcon, Trash2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { FormDialog, OChon, OChu } from "@/components/shared/form-dialog"
+import { Person } from "@/components/shared/person"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -43,7 +44,7 @@ export function BangGiaoViec({
 
   return (
     <Card className="gap-0 pb-0">
-      <CardHeader className="pb-4">
+      <CardHeader>
         <CardTitle>Yêu cầu</CardTitle>
         {suaDuoc && (
           <CardAction>
@@ -69,18 +70,18 @@ export function BangGiaoViec({
           </CardAction>
         )}
       </CardHeader>
-      <CardContent className="border-t px-0">
+      <CardContent className="px-0">
         {rows.length === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground">Chưa có yêu cầu nào.</p>
         ) : (
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">Yêu cầu</TableHead>
+                <TableHead>Yêu cầu</TableHead>
                 <TableHead className="hidden md:table-cell">Phòng</TableHead>
-                <TableHead className="w-44 pr-4 sm:w-56">Phụ trách</TableHead>
+                <TableHead className="w-44 sm:w-56">Phụ trách</TableHead>
                 {suaDuoc && (
-                  <TableHead className="w-10 pr-4">
+                  <TableHead className="w-10">
                     <span className="sr-only">Xóa</span>
                   </TableHead>
                 )}
@@ -89,14 +90,14 @@ export function BangGiaoViec({
             <TableBody>
               {rows.map((y) => (
                 <TableRow key={y.ma}>
-                  <TableCell className="pl-4 align-top whitespace-normal">
+                  <TableCell className="align-top whitespace-normal">
                     <div className="font-medium">{y.giay_to || y.noi_dung}</div>
                     <div className="text-xs text-muted-foreground" title={y.noi_dung}>
                       {y.ma} · tr. {y.trang}
                     </div>
                   </TableCell>
                   <TableCell className="hidden align-top md:table-cell">{y.phong}</TableCell>
-                  <TableCell className="pr-4 align-top whitespace-normal">
+                  <TableCell className="align-top whitespace-normal">
                     {nguoi.length > 0 ? (
                       <Select
                         value={y.nguoi_dung_id ? String(y.nguoi_dung_id) : ""}
@@ -120,11 +121,11 @@ export function BangGiaoViec({
                         </SelectContent>
                       </Select>
                     ) : (
-                      y.nguoi || "Chưa giao"
+                      <Person name={y.nguoi || "Chưa giao"} />
                     )}
                   </TableCell>
                   {suaDuoc && (
-                    <TableCell className="pr-4 align-top">
+                    <TableCell className="align-top">
                       <Button variant="ghost" size="icon-sm" disabled={dangGui} aria-label={`Xóa ${y.ma}`} onClick={() => lam(() => xoaYeuCau(ma, y.ma))}>
                         <Trash2Icon />
                       </Button>
