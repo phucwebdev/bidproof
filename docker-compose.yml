@@ -1,10 +1,17 @@
-# Chạy cả hệ trên máy: Postgres 17 và BidProof, có sẵn gói thầu mẫu.
+# Chạy cả hệ trên máy: Postgres 17, backend Rust và frontend Next.js, có sẵn gói thầu mẫu.
 #   docker compose up --build
-#   mở http://localhost:8000
-# Muốn dùng Supabase thay cho Postgres trong máy: đặt COMPOSE_DATABASE_URL trong .env
-# (compose tự đọc .env; tên khác DATABASE_URL để không vô tình trỏ vào Supabase)
-# rồi chạy `docker compose up --build app --no-deps`.
+#   http://localhost:3000  giao diện Next.js
+#   http://localhost:8000  API và giao diện Jinja cũ
+# Muốn backend nối Supabase thay cho Postgres trong máy: đặt COMPOSE_DATABASE_URL trong .env
+# (compose tự đọc .env; tên khác DATABASE_URL để không vô tình trỏ vào Supabase).
 name: bidproof
+
+x-cung: &cung
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  restart: unless-stopped
 
 services:
   db:
@@ -24,12 +31,13 @@ services:
       retries: 10
     restart: unless-stopped
 
-  app:
+  backend:
+    <<: *cung
     build:
-      context: .
+      context: ./backend
       args:
         GIT_SHA: local
-    image: bidproof:local
+    image: bidproof-backend:local
     environment:
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgres://bidproof:bidproof@db:5432/bidproof}
       BIDPROOF_NAP_MAU: "1"
@@ -41,11 +49,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    read_only: true
-    security_opt:
-      - no-new-privileges:true
-    cap_drop: [ALL]
-    restart: unless-stopped
+
+  frontend:
+    <<: *cung
+    build:
+      context: ./frontend
+      args:
+        GIT_SHA: local
+    image: bidproof-frontend:local
+    environment:
+      BIDPROOF_API: http://backend:8000
+    tmpfs:
+      - /app/.next/cache
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   du_lieu_pg:

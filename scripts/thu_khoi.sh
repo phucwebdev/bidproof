@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Gọi thử một máy chủ BidProof đang chạy: sống, nối được DB, đọc trang, ghi rồi trả lại trạng thái.
-#   ./scripts/thu_khoi.sh http://127.0.0.1:8000
+# Gọi thử BidProof đang chạy: backend sống, nối được DB, đọc trang, ghi rồi trả lại trạng thái;
+# có địa chỉ frontend thì mở thêm mọi trang Next.js (lấy số liệu từ backend).
+#   ./scripts/thu_khoi.sh http://127.0.0.1:8000 [http://127.0.0.1:3000]
 set -euo pipefail
 B="${1:-http://127.0.0.1:8000}"
+FE="${2:-}"
 
 doi() {
   for _ in $(seq 1 30); do
@@ -49,4 +51,19 @@ kiem 422 "chặn trạng thái sai" -X PUT -H 'content-type: application/json' \
 kiem 204 "trả lại trạng thái" -X PUT -H 'content-type: application/json' \
   --data '{"khoa":"YC-03","gia_tri":"Ch\u01b0a l\u00e0m"}' "$URL"
 kiem 404 "trang không có" "$B/khong-co"
+kiem 200 "/api/du-lieu" "$B/api/du-lieu"
+kiem 200 "/api/du-lieu?sua_doi=true" "$B/api/du-lieu?sua_doi=true"
+kiem 200 "/api/hoi-dap" "$B/api/hoi-dap"
+
+if [ -n "$FE" ]; then
+  for _ in $(seq 1 30); do
+    curl -fsS -o /dev/null "$FE/" 2>/dev/null && break
+    sleep 2
+  done
+  for trang in "" tong-quan thi-truong ben-moi-thau du-tru bao-gia xac-minh yeu-cau nhan-su viec ra-soat kho lich; do
+    kiem 200 "frontend /$trang" "$FE/$trang"
+  done
+  curl -fsS "$FE/yeu-cau" | grep -q "$MA" || { echo "SAI  frontend không hiện gói $MA" >&2; exit 1; }
+  echo "ĐẠT  frontend hiện số liệu của gói $MA"
+fi
 echo "Tất cả đều đạt"

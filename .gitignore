@@ -12,3 +12,10 @@ demo.html
 *.jpg
 *.jpeg
 *.png
+
+# Node / Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+.DS_Store
+.impeccable/review/

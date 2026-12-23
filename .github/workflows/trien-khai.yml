@@ -1,9 +1,9 @@
-# Triển khai một ảnh (theo digest) lên một environment. ci-cd.yml gọi cho staging rồi production.
+# Triển khai hai ảnh (theo digest) lên một environment. ci-cd.yml gọi cho staging rồi production.
 # Secret đặt riêng trong từng environment của GitHub; thiếu secret nào thì bỏ qua bước đó:
 #   SUPABASE_DATABASE_URL  chuỗi Session pooler, cổng 5432
 #   KUBE_CONFIG            kubeconfig của cụm (nội dung tệp, không mã hóa)
 #   GHCR_PULL_TOKEN        PAT quyền read:packages, chỉ cần khi gói ảnh trên GHCR để riêng tư
-#   DEPLOY_HOOK_URL        deploy hook của Render, nếu không dùng Kubernetes
+#   DEPLOY_HOOK_URL        deploy hook của Render cho backend, nếu không dùng Kubernetes
 name: trien-khai
 on:
   workflow_call:
@@ -14,8 +14,12 @@ on:
       overlay:
         type: string
         required: true
-      anh:
-        description: ghcr.io/<chủ>/<tên>@sha256:...
+      anh_backend:
+        description: ghcr.io/<chủ>/bidproof-backend@sha256:...
+        type: string
+        required: true
+      anh_frontend:
+        description: ghcr.io/<chủ>/bidproof-frontend@sha256:...
         type: string
         required: true
 
@@ -32,8 +36,8 @@ jobs:
       group: trien-khai-${{ inputs.moi_truong }}
       cancel-in-progress: false
     env:
-      ANH: ${{ inputs.anh }}
-      NS_OVERLAY: deploy/k8s/overlays/${{ inputs.overlay }}
+      ANH_BE: ${{ inputs.anh_backend }}
+      ANH_FE: ${{ inputs.anh_frontend }}
       SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
       KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
       GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
@@ -50,7 +54,7 @@ jobs:
       # Migration chỉ thêm, không xóa cột, nên bản cũ vẫn chạy được trên lược đồ mới.
       - name: Chạy migration trên Supabase
         if: env.SUPABASE_DATABASE_URL != ''
-        run: docker run --rm -e DATABASE_URL="$SUPABASE_DATABASE_URL" "$ANH" migrate
+        run: docker run --rm -e DATABASE_URL="$SUPABASE_DATABASE_URL" "$ANH_BE" migrate
 
       - name: Nối vào cụm Kubernetes
         if: env.KUBE_CONFIG != ''
@@ -63,16 +67,19 @@ jobs:
         if: env.KUBE_CONFIG != ''
         run: |
           set -euo pipefail
-          # Kustomization tạm, chỉ đổi ảnh sang đúng digest vừa dựng.
+          # Kustomization tạm, chỉ đổi hai ảnh sang đúng digest vừa dựng.
           mkdir -p deploy/k8s/_ci
           cat > deploy/k8s/_ci/kustomization.yaml <<EOF
           apiVersion: kustomize.config.k8s.io/v1beta1
           kind: Kustomization
           resources: [../overlays/${{ inputs.overlay }}]
           images:
-            - name: ghcr.io/phucwebdev/bidproof
-              newName: ${ANH%@*}
-              digest: ${ANH#*@}
+            - name: ghcr.io/phucwebdev/bidproof-backend
+              newName: ${ANH_BE%@*}
+              digest: ${ANH_BE#*@}
+            - name: ghcr.io/phucwebdev/bidproof-frontend
+              newName: ${ANH_FE%@*}
+              digest: ${ANH_FE#*@}
           EOF
           kubectl kustomize deploy/k8s/_ci > /tmp/ban.yaml
           NS=$(yq 'select(.kind == "Namespace") | .metadata.name' /tmp/ban.yaml)
@@ -94,25 +101,33 @@ jobs:
             || { echo "::error::Thiếu secret bidproof-db trong namespace $NS"; exit 1; }
 
           kubectl apply -f /tmp/ban.yaml
-          if ! kubectl -n "$NS" rollout status deployment/bidproof --timeout=300s; then
+          loi=0
+          for d in backend frontend; do
+            kubectl -n "$NS" rollout status "deployment/$d" --timeout=300s || loi=1
+          done
+          if [ "$loi" = 1 ]; then
             echo "::error::Bản mới không lên được, quay về bản trước"
-            kubectl -n "$NS" describe pods -l app.kubernetes.io/component=web | tail -60
-            kubectl -n "$NS" rollout undo deployment/bidproof
-            kubectl -n "$NS" rollout status deployment/bidproof --timeout=300s
+            kubectl -n "$NS" get pods
+            kubectl -n "$NS" describe pods | tail -80
+            for d in backend frontend; do
+              kubectl -n "$NS" rollout undo "deployment/$d" || true
+              kubectl -n "$NS" rollout status "deployment/$d" --timeout=300s || true
+            done
             exit 1
           fi
 
       - name: Gọi deploy hook
         if: env.DEPLOY_HOOK_URL != ''
-        # Render: hook dạng https://api.render.com/deploy/srv-...?key=..., imgURL chọn đúng ảnh vừa dựng.
-        run: curl -fsS -X POST "${DEPLOY_HOOK_URL}&imgURL=$(printf %s "$ANH" | jq -sRr @uri)" -o /dev/null
+        # Render: hook dạng https://api.render.com/deploy/srv-...?key=..., imgURL chọn đúng ảnh backend vừa dựng.
+        run: curl -fsS -X POST "${DEPLOY_HOOK_URL}&imgURL=$(printf %s "$ANH_BE" | jq -sRr @uri)" -o /dev/null
 
       - name: Tóm tắt
         if: always()
         run: |
           {
             echo "### ${{ inputs.moi_truong }}"
-            echo "Ảnh: \`$ANH\`"
+            echo "- Backend: \`$ANH_BE\`"
+            echo "- Frontend: \`$ANH_FE\`"
             [ -n "$SUPABASE_DATABASE_URL" ] || echo "- Chưa có secret SUPABASE_DATABASE_URL: bỏ qua migration."
             [ -n "$KUBE_CONFIG" ] && echo "- Kubernetes: namespace \`${NS:-?}\`" || echo "- Chưa có secret KUBE_CONFIG: không triển khai lên Kubernetes."
             [ -n "$DEPLOY_HOOK_URL" ] || echo "- Chưa có secret DEPLOY_HOOK_URL: không gọi deploy hook."

@@ -8,19 +8,19 @@ resources:
   - ../../base
 
 configMapGenerator:
-  - name: bidproof-cau-hinh
+  - name: backend-cau-hinh
     behavior: merge
     literals:
       - BIDPROOF_NAP_MAU=1
       - RUST_LOG=bidproof=debug,tower_http=info
 
 patches:
-  - target: { kind: Deployment, name: bidproof }
+  - target: { kind: Deployment }
     patch: |-
       - op: replace
         path: /spec/replicas
         value: 1
-  - target: { kind: HorizontalPodAutoscaler, name: bidproof }
+  - target: { kind: HorizontalPodAutoscaler }
     patch: |-
       - op: replace
         path: /spec/minReplicas

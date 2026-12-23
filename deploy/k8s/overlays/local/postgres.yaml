@@ -78,7 +78,7 @@ spec:
         - name: tam
           emptyDir: {}
 ---
-# Pod của BidProof trong cụm thử được ra cổng 5432 tới Postgres; Postgres chỉ nhận từ BidProof.
+# Postgres trong cụm thử chỉ nhận kết nối từ backend.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -92,7 +92,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app.kubernetes.io/component: web
+              app.kubernetes.io/component: backend
       ports:
         - port: 5432
           protocol: TCP
