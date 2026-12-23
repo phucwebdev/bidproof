@@ -1,0 +1,112 @@
+name: ci-cd
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  kiem-tra:
+    name: fmt, clippy, test (Postgres 17)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bidproof_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bidproof_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+  anh:
+    name: Dựng ảnh Docker
+    needs: kiem-tra
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      anh: ${{ steps.ten.outputs.anh }}
+      digest: ${{ steps.dung.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: ten
+        run: echo "anh=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.ten.outputs.anh }}
+          tags: |
+            type=sha,format=long
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
+      - id: dung
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          # Pull request chỉ dựng thử, không đẩy ảnh.
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  trien-khai:
+    name: Migration Supabase và triển khai
+    needs: anh
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      SUPABASE_DATABASE_URL: ${{ secrets.SUPABASE_DATABASE_URL }}
+      DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+      ANH: ${{ needs.anh.outputs.anh }}@${{ needs.anh.outputs.digest }}
+    steps:
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # Migration chạy trước khi đổi bản; lỗi thì dừng, bản đang chạy giữ nguyên.
+      - name: Chạy migration trên Supabase
+        if: env.SUPABASE_DATABASE_URL != ''
+        run: docker run --rm -e DATABASE_URL="$SUPABASE_DATABASE_URL" "$ANH" migrate
+      - name: Gọi deploy hook
+        if: env.DEPLOY_HOOK_URL != ''
+        # Render: hook dạng https://api.render.com/deploy/srv-...?key=..., imgURL chọn đúng ảnh vừa dựng.
+        run: curl -fsS -X POST "${DEPLOY_HOOK_URL}&imgURL=$(printf %s "$ANH" | jq -sRr @uri)" -o /dev/null
+      - name: Tóm tắt
+        run: |
+          echo "Ảnh: \`$ANH\`" >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$SUPABASE_DATABASE_URL" ] || echo "Chưa có secret SUPABASE_DATABASE_URL nên bỏ qua migration." >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$DEPLOY_HOOK_URL" ] || echo "Chưa có secret DEPLOY_HOOK_URL nên chưa triển khai." >> "$GITHUB_STEP_SUMMARY"

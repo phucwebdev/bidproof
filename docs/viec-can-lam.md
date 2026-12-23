@@ -13,12 +13,12 @@ Lịch theo kế hoạch cuối. Cột phụ trách ghi theo mảng, đội thay
 
 | Ngày | Việc | Chỗ sửa | Phụ trách |
 |---|---|---|---|
-| 30/12 | Nối SmartReader, SmartBot | `bidproof/vnpt/` | AI |
-| 30/12 | Tải hồ sơ mời thầu lên, tách yêu cầu kèm số trang | `bidproof/main.py`, mô-đun mới | AI, Backend |
+| 30/12 | Nối SmartReader, SmartBot | `src/vnpt.rs` | AI |
+| 30/12 | Tải hồ sơ mời thầu lên, tách yêu cầu kèm số trang | `src/web.rs`, mô-đun mới | AI, Backend |
 | 30/12 | Đọc văn bản sửa đổi thành `SuaDoi` | mô-đun mới | AI |
-| 31/12 | Lưu dữ liệu vào SQLite thay cho tệp JSON mẫu | `bidproof/main.py` | Backend |
+| 31/12 | ~~Lưu dữ liệu vào SQLite thay cho tệp JSON mẫu~~ Đã làm: Postgres trên Supabase | `src/kho.rs` | Backend |
 | 31/12 | Tải và sửa giấy tờ trong kho | trang Kho giấy tờ | Backend, Giao diện |
-| 31/12 | Nối eKYC, có ô nhập tay số định danh | `bidproof/vnpt/`, trang Xếp nhân sự | AI |
+| 31/12 | Nối eKYC, có ô nhập tay số định danh | `src/vnpt.rs`, trang Xếp nhân sự | AI |
 | 01/01 | Hạn và trạng thái cho từng việc | trang Việc của tôi | Backend, Giao diện |
 | 01/01 | Trang tóm tắt cho giám đốc | trang Rà soát | Giao diện |
 | 02/01 | Người ngoài dùng thử, sửa lỗi, tài liệu Việt và Anh | | Cả đội |
@@ -32,3 +32,10 @@ Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu c�
 - [ ] Lưu dự trù đã sửa để trang Cần xác minh và trang tóm tắt dùng theo
 - [ ] Hỏi người làm thầu xem các ngưỡng cảnh báo có hợp lý không
 - [ ] Mở lại từng nguồn trong `du_lieu_cong_khai/` trước khi đưa vào bài thi
+
+## Máy chủ và triển khai
+
+- [ ] Tạo dự án Supabase cho BidProof, đặt secret `SUPABASE_DATABASE_URL` trong môi trường `production` của GitHub
+- [ ] Chọn nơi chạy ảnh Docker (Render, Railway, Fly.io), đặt `DATABASE_URL` và secret `DEPLOY_HOOK_URL`
+- [ ] Đăng nhập (Supabase Auth) trước khi cho người ngoài dùng: hiện ai mở được trang thì ghi được
+- [ ] Trang nhập báo giá, gói tương tự và nhân sự thay cho dữ liệu mẫu trong cột `goi_thau.nghien_cuu`

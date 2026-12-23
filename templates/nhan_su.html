@@ -1,0 +1,20 @@
+{% extends "khung.html" %}
+{% from "macro.html" import nhan, loc, tim %}
+{% block ten %}Xếp nhân sự{% endblock %}
+{% block noi_dung %}
+<div class="dau"><h1>Xếp nhân sự</h1><p>{% if xep.tong_thieu %}Còn thiếu {{ xep.tong_thieu }} trong {{ goi.nhan_su_can.values() | sum }} vị trí. {% else %}Đủ {{ goi.nhan_su_can.values() | sum }} vị trí. {% endif %}Mỗi người chỉ tính cho một vai trò.</p></div>
+<table class="vai-tro">
+<thead><tr><th>Vai trò</th><th>Đã xếp</th><th class="so">Cần</th><th class="so">Thiếu</th></tr></thead>
+<tbody>{% for d in xep.dong %}<tr><th scope="row">{{ d.vai_tro }}</th>
+<td><span class="o-nguoi" aria-hidden="true">{% for i in range(d.can) %}<i{% if i >= d.co %} class="ho"{% endif %}></i>{% endfor %}</span>{{ d.co }}</td>
+<td class="so">{{ d.can }}</td><td class="so">{% if d.thieu %}<b class="chu-thieu">{{ d.thieu }}</b>{% else %}0{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<h2>Danh sách nhân sự</h2>
+<div class="thanh">{{ tim("Họ tên, số định danh") }}{{ loc("vt", "Xếp vào", goi.nhan_su_can.keys() | list + ["Chưa xếp"]) }}</div>
+<table class="xep">
+<thead><tr><th>Họ tên</th><th>Số định danh</th><th>Làm được</th><th>Chứng chỉ đến</th><th>Xếp vào</th></tr></thead>
+<tbody>{% for d in xep.nguoi %}<tr data-vt="{{ d.xep_vao or "Chưa xếp" }}"><td><b>{{ d.nguoi.ho_ten }}</b></td><td>{{ d.nguoi.so_dinh_danh or "Chưa có" }}</td><td>{{ d.nguoi.vai_tro | join(", ") }}</td><td>{{ d.nguoi.chung_chi_het_han | ngay or "Chưa có" }}</td>
+<td>{% if d.xep_vao %}{{ d.xep_vao }}{% else %}<span class="{{ "phu" if d.tinh_trang == "Dự phòng" else "chu-thieu" }}">{{ d.tinh_trang }}</span>{% endif %}</td></tr>
+{% endfor %}</tbody></table>
+<p class="trong" hidden>Không có ai khớp bộ lọc.</p>
+{% endblock %}

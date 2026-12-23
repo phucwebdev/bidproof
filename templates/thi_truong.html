@@ -1,0 +1,18 @@
+{% extends "khung.html" %}
+{% from "macro.html" import loc, tim, nguon %}
+{% block ten %}Thị trường{% endblock %}
+{% block noi_dung %}
+{% set ds = ck.goi_tuong_tu %}{% set trung = ds | selectattr("loai_gia", "equalto", "trúng") | list %}
+{% set giam = trung | map(attribute="giam_gia") | list %}{% set lon = ds | map(attribute="giam_gia") | max %}
+<div class="dau"><h1>Thị trường số hóa tài liệu</h1><p>Số liệu thật do báo đăng, tra ngày {{ ck.ngay_tra | ngay }}. Mỗi dòng có liên kết nguồn.</p></div>
+<dl class="so-lieu"><div><dt>Gói đã biết giá</dt><dd>{{ ds | length }}</dd></div><div><dt>Trong đó có giá trúng</dt><dd>{{ trung | length }}</dd></div><div><dt>Giảm giá khi trúng</dt><dd>{{ giam | min | pt }} đến {{ giam | max | pt }}</dd></div><div><dt>Chỉ có một nhà thầu</dt><dd>{{ ds | selectattr("so_nha_thau", "equalto", 1) | list | length }}/{{ ds | length }} gói</dd></div></dl>
+<h2>Giá nhà thầu thấp hơn giá gói bao nhiêu</h2>
+<div class="cot">{% for g in ds | sort(attribute="giam_gia", reverse=true) %}<div{% if g.loai_gia != "trúng" %} class="nhat"{% endif %}><span>{{ g.goi }}</span><i><b style="width:{{ (100 * g.giam_gia / lon) | round(1) }}%"></b></i><span>{{ g.giam_gia | pt }}, {{ "trúng" if g.loai_gia == "trúng" else "dự thầu" }}</span></div>{% endfor %}</div>
+<p class="ghi">Cột đậm là giá trúng, cột nhạt mới là giá dự thầu. Mẫu nhỏ và do báo chọn đăng, nên chỉ để tham khảo.</p>
+<h2>Các gói tương tự</h2>
+<div class="thanh">{{ tim("Tên gói, nhà thầu") }}{{ loc("gia", "Loại giá", ds | map(attribute="loai_gia") | map("capitalize") | unique) }}</div>
+<table class="xep"><thead><tr><th>Gói thầu</th><th>Nhà thầu</th><th class="so">Giá gói</th><th class="so">Giá nhà thầu</th><th>Loại giá</th><th class="so">Số nhà thầu</th><th>Liên kết</th></tr></thead>
+<tbody>{% for g in ds %}<tr data-gia="{{ g.loai_gia | capitalize }}"><td><b>{{ g.goi }}</b></td><td>{{ g.nha_thau }}</td><td class="so gon">{{ g.gia_goi_ty | string | replace(".", ",") }} tỷ</td><td class="so gon">{{ g.gia_nha_thau_ty | string | replace(".", ",") }} tỷ</td><td>{{ g.loai_gia | capitalize }}</td><td class="so">{{ g.so_nha_thau }}</td><td>{{ nguon(g.nguon) }}</td></tr>
+{% endfor %}</tbody></table>
+<p class="trong" hidden>Không có gói nào khớp bộ lọc.</p>
+{% endblock %}
