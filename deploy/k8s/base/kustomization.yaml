@@ -1,0 +1,38 @@
+# Phần chung cho mọi môi trường. Overlay đặt namespace, số bản, ảnh và cấu hình riêng.
+# Secret `bidproof-db` (khóa DATABASE_URL) không nằm ở đây: CI tạo nó từ secret của GitHub,
+# overlay local tự sinh nó cho Postgres trong cụm.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/name: bidproof
+      app.kubernetes.io/part-of: bidproof
+    includeSelectors: true
+
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - pdb.yaml
+  - networkpolicy.yaml
+
+# Tên ConfigMap có hậu tố băm, nên đổi cấu hình là Deployment tự cuộn bản mới.
+configMapGenerator:
+  - name: bidproof-cau-hinh
+    literals:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - RUST_LOG=bidproof=info,tower_http=info
+      - BIDPROOF_CACHE_GIAY=30
+      # Mỗi pod giữ ít kết nối; tổng = số pod tối đa x DB_MAX_CONN phải nằm trong giới hạn pooler.
+      - DB_MAX_CONN=3
+      # Migration chạy ở initContainer, container chính không chạy lại.
+      - BIDPROOF_MIGRATE=0
+
+images:
+  - name: bidproof
+    newName: ghcr.io/phucwebdev/bidproof
+    newTag: latest
