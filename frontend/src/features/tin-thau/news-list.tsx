@@ -1,14 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpIcon, ExternalLinkIcon, InfoIcon, Loader2Icon } from "lucide-react"
+import { ArrowUpIcon, ExternalLinkIcon, Loader2Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { FilterBar, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
+import { InfoTip } from "@/components/shared/info-tip"
 import { NoResults } from "@/components/shared/no-results"
 import { so } from "@/lib/format"
 import {
@@ -176,10 +176,9 @@ export function NewsList({
   return (
     <div className="flex flex-col gap-3">
       <FilterBar>
-        <SearchInput value={oTim} onChange={setOTim} placeholder="Tiêu đề, nhà thầu" label="Tìm tin thầu" />
+        <SearchInput value={oTim} onChange={setOTim} placeholder="Tìm tin" label="Tìm tin thầu" />
         <FilterSelect
           label="Lĩnh vực"
-          tatCa="Tất cả lĩnh vực"
           value={loc.linhVuc}
           onChange={(v) => doiLoc({ ...loc, linhVuc: v as LinhVuc | "" })}
           nhom={NHOM_LINH_VUC.map((n) => ({ ten: n.ten, options: n.ma.map((ma) => ({ value: ma, label: TEN_LINH_VUC[ma], so: soTheoLinhVuc.get(ma) ?? 0 })) }))}
@@ -201,7 +200,7 @@ export function NewsList({
         <div className="sticky top-16 z-[5] flex justify-center">
           <Button size="sm" onClick={xemTinMoi} className="shadow-md">
             <ArrowUpIcon data-icon="inline-start" />
-            {coLoc(loc) ? `Có ${cho.length} tin mới, cập nhật danh sách` : `${cho.length} tin mới`}
+            {coLoc(loc) ? `${cho.length} tin mới, tải lại` : `${cho.length} tin mới`}
           </Button>
         </div>
       )}
@@ -220,7 +219,7 @@ export function NewsList({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
-          Hiển thị {so(muc.length)}/{so(tong)} tin.
+          {so(muc.length)}/{so(tong)}
         </p>
         {conNua && (
           <Button variant="outline" size="sm" onClick={() => void tai(loc, trang + 1, "them")} disabled={dangTai !== null}>
@@ -269,18 +268,7 @@ function MucTin({ t, bayGio, moi }: { t: Tin; bayGio: number; moi: boolean }) {
           <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <span className="min-w-0 break-words">{phu.join(" · ")}</span>
             {t.tach_tu_dong && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label="Máy tách từ tiêu đề, chưa xác nhận"
-                    className="-my-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                  >
-                    <InfoIcon className="size-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>Máy tách từ tiêu đề, chưa xác nhận</TooltipContent>
-              </Tooltip>
+              <InfoTip label="thông tin tách tự động">Máy tách từ tiêu đề, chưa xác nhận.</InfoTip>
             )}
           </div>
         )}

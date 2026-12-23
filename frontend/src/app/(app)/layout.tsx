@@ -48,7 +48,6 @@ export default async function AppLayout({
       <SidebarInset className="min-w-0 md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:ring-border md:peer-data-[variant=inset]:shadow-[0_1px_3px_oklch(0.25_0.05_262/0.06)]">
         {d ? (
           <SiteHeader
-            tenGoi={d.goi.ten}
             ngayDong={ngay(d.goi.ngay_dong_thau)}
             ngayGoc={ngay(d.ngay_dong_thau_goc)}
             conLai={conNgay(d.goi.ngay_dong_thau)}

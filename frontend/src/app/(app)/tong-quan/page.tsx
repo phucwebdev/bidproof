@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { ArrowRightIcon, CalculatorIcon, ListChecksIcon, ShieldCheckIcon, TriangleAlertIcon, UsersIcon } from "lucide-react"
 
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { Alert, AlertTitle } from "@/components/ui/alert"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { InfoTip } from "@/components/shared/info-tip"
 import { Stat } from "@/components/shared/stat"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ReadinessDonut } from "@/features/charts/readiness-donut"
@@ -23,7 +25,6 @@ export default async function TongQuan() {
   const loiBaoLanh = d.ra_soat.filter((k) => k.ket_luan !== "Đạt")
   const canNhanSu = Object.values(d.goi.nhan_su_can).reduce((a, b) => a + b, 0)
   const nghiGap = d.nghi_van.filter((n) => n.quan_trong)
-  const gia = d.nc.quy_mo.gia_goi
   const theoPhong = Object.entries(
     viec.reduce<Record<string, number>>((acc, r) => ((acc[r.yc.phong] = (acc[r.yc.phong] ?? 0) + 1), acc), {}),
   )
@@ -38,49 +39,29 @@ export default async function TongQuan() {
     <>
       {/* Đầu trang: gói đang làm và câu trả lời chính */}
       <section className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex min-w-0 max-w-3xl flex-col gap-2">
-          <span className="text-[13px] text-muted-foreground">
-            {d.goi.ben_moi_thau} · Mã {d.goi.ma}
-          </span>
-          <h1 className="font-heading text-[28px] leading-tight font-semibold text-balance md:text-[32px]">{d.goi.ten}</h1>
-          <p className="text-[15px] text-pretty text-muted-foreground">
-            {sanSang ? (
-              "Hồ sơ đã đủ điều kiện trình ký."
-            ) : (
-              <>
-                Chưa nên trình ký: còn <span className="font-medium text-foreground">{viec.length} yêu cầu</span> chưa đạt
-                {chuaCoThu ? (
-                  ", chưa nhập thư bảo lãnh"
-                ) : loiBaoLanh.length ? (
-                  <>
-                    , thư bảo lãnh <span className="font-medium text-destructive">còn {loiBaoLanh.length} mục phải xem lại</span>
-                  </>
-                ) : null}
-                {d.xep.tong_thieu ? `, thiếu ${d.xep.tong_thieu} nhân sự` : ""}.
-              </>
-            )}
-          </p>
+        <div className="flex min-w-0 max-w-3xl flex-col items-start gap-2">
+          <h1 className="font-heading text-2xl leading-tight font-semibold text-balance">{d.goi.ten}</h1>
+          <Badge variant={sanSang ? "success" : "destructive"}>{sanSang ? "Trình ký được" : "Chưa nên trình ký"}</Badge>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" asChild className="bg-card">
-            <Link href="/viec">Việc của tôi</Link>
-          </Button>
-          <Button asChild>
-            <Link href="/ra-soat?tom-tat=1">
-              Tóm tắt cho giám đốc
-              <ArrowRightIcon data-icon="inline-end" />
-            </Link>
-          </Button>
-        </div>
+        <Button asChild>
+          <Link href="/ra-soat?tom-tat=1">
+            Tóm tắt
+            <ArrowRightIcon data-icon="inline-end" />
+          </Link>
+        </Button>
       </section>
 
       {!d.sua_doi && coSuaDoi(d) && (
         <Alert className="border-warning/30 bg-warning/5">
           <TriangleAlertIcon className="text-warning!" />
-          <AlertTitle>Có văn bản sửa đổi số 1 chưa áp dụng</AlertTitle>
-          <AlertDescription>
-            {d.van_ban_sua_doi.ngay_dong_thau && `Ngày đóng thầu dời sang ${ngay(d.van_ban_sua_doi.ngay_dong_thau)}. `}Chọn “Sửa đổi số 1” ở thanh trên để tính lại hạn bảo lãnh và hạn từng việc.
-          </AlertDescription>
+          <AlertTitle>
+            Sửa đổi số 1 chưa áp dụng
+            {d.van_ban_sua_doi.ngay_dong_thau && (
+              <>
+                : đóng thầu dời sang <span className="so">{ngay(d.van_ban_sua_doi.ngay_dong_thau)}</span>
+              </>
+            )}
+          </AlertTitle>
         </Alert>
       )}
 
@@ -88,40 +69,36 @@ export default async function TongQuan() {
         <Stat
           icon={ListChecksIcon}
           tone="success"
-          label="Yêu cầu đã đạt"
+          label="Yêu cầu đạt"
           value={
             <>
               {dat}
               <span className="text-base font-medium text-muted-foreground">/{tongYc}</span>
             </>
           }
-          hint={`${tongYc ? Math.round((100 * dat) / tongYc) : 0}% hồ sơ`}
         />
         <Stat
           icon={ShieldCheckIcon}
           tone={chuaCoThu ? "warning" : loiBaoLanh.length ? "destructive" : "success"}
-          label="Thư bảo lãnh"
-          value={chuaCoThu ? "Chưa nhập" : loiBaoLanh.length ? `Xem lại ${loiBaoLanh.length} mục` : "Khớp"}
-          hint={!chuaCoThu && loiBaoLanh.length ? loiBaoLanh.map((k) => k.muc).join(", ") : "So với hồ sơ mời thầu"}
+          label="Bảo lãnh"
+          value={chuaCoThu ? "Chưa nhập" : loiBaoLanh.length ? `Xem lại ${loiBaoLanh.length}` : "Khớp"}
         />
         <Stat
           icon={UsersIcon}
           tone={d.xep.tong_thieu || !canNhanSu ? "warning" : "success"}
-          label="Nhân sự chủ chốt"
+          label="Nhân sự"
           value={
             <>
               {canNhanSu - d.xep.tong_thieu}
               <span className="text-base font-medium text-muted-foreground">/{canNhanSu}</span>
             </>
           }
-          hint={d.xep.tong_thieu ? `Thiếu ${d.xep.tong_thieu} vị trí` : canNhanSu ? "Đủ vị trí" : "Chưa nhập số người cần"}
         />
         <Stat
           icon={CalculatorIcon}
           tone="primary"
-          label="Dự trù chi phí"
-          value={d.tong ? ty(d.tong) : xemGia ? "Chưa đủ số liệu" : "Không xem được"}
-          hint={d.tong ? `${Math.round((100 * d.tong) / gia)}% giá gói ${ty(gia)}` : `Giá gói ${ty(gia)}`}
+          label="Dự trù"
+          value={d.tong ? ty(d.tong) : xemGia ? "Chưa đủ số" : "Không xem được"}
         />
       </div>
 
@@ -129,8 +106,7 @@ export default async function TongQuan() {
         {/* Việc sắp đến hạn */}
         <Card className="gap-0 pb-0">
           <CardHeader className="border-b">
-            <CardTitle>Việc sắp đến hạn</CardTitle>
-            <CardDescription>Hạn tính lùi từ ngày đóng thầu {ngay(d.goi.ngay_dong_thau)}.</CardDescription>
+            <CardTitle>Việc gần hạn</CardTitle>
             <CardAction>
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/viec">
@@ -157,8 +133,8 @@ export default async function TongQuan() {
                       <span className="flex min-w-0 flex-col gap-0.5">
                         <span className="truncate text-sm font-medium">{r.yc.giay_to}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {r.yc.nguoi || "Chưa giao"} · {r.yc.phong} ·{" "}
-                          <span className={con <= 7 ? "text-destructive" : undefined}>{con < 0 ? "quá hạn" : `còn ${con} ngày`}</span>
+                          {r.yc.nguoi || "Chưa giao"}
+                          {con <= 7 && <span className="text-destructive"> · {con < 0 ? "quá hạn" : `còn ${con} ngày`}</span>}
                         </span>
                       </span>
                       <span className="col-start-2 sm:col-start-auto">
@@ -176,7 +152,6 @@ export default async function TongQuan() {
         <Card>
           <CardHeader>
             <CardTitle>Mức sẵn sàng</CardTitle>
-            <CardDescription>Kết luận của {tongYc} yêu cầu trong hồ sơ mời thầu.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <div className="grid grid-cols-1 items-center gap-5 min-[420px]:grid-cols-[auto_1fr]">
@@ -197,7 +172,7 @@ export default async function TongQuan() {
             </div>
             {theoPhong.length > 0 && (
               <div className="flex flex-col gap-3 border-t pt-5">
-                <span className="text-[13px] font-medium">Việc chưa đạt theo phòng</span>
+                <span className="text-[13px] font-medium">Theo phòng</span>
                 <ul className="flex flex-col gap-2.5">
                   {theoPhong.map((p) => (
                     <li key={p.phong} className="grid grid-cols-[6rem_1fr_1.5rem] items-center gap-3 text-[13px]">
@@ -218,8 +193,10 @@ export default async function TongQuan() {
       {nghiGap.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Nên làm rõ trước khi quyết định dự thầu</CardTitle>
-            <CardDescription>Gợi ý để hỏi, rút từ số liệu thị trường, dự trù và báo giá. Không phải kết luận ai sai.</CardDescription>
+            <CardTitle className="flex items-center gap-1">
+              Cần làm rõ
+              <InfoTip label="Cần làm rõ">Gợi ý để hỏi, rút từ số liệu thị trường, dự trù và báo giá. Không phải kết luận ai sai.</InfoTip>
+            </CardTitle>
             <CardAction>
               <Button variant="ghost" size="sm" asChild>
                 <Link href="/xac-minh">
@@ -232,12 +209,8 @@ export default async function TongQuan() {
           <CardContent>
             <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:auto-cols-fr md:grid-flow-col">
               {nghiGap.map((n) => (
-                <li key={n.ma} className="flex flex-col gap-2 bg-card p-4">
-                  <span className="text-sm leading-snug font-medium text-pretty">{n.van_de}</span>
-                  <span className="line-clamp-3 text-[13px] leading-relaxed text-muted-foreground">{n.can_cu}</span>
-                  <span className="mt-auto pt-1 text-xs text-muted-foreground">
-                    Hỏi <span className="font-medium text-foreground">{n.hoi_ai}</span>
-                  </span>
+                <li key={n.ma} className="bg-card p-4 text-sm leading-snug font-medium text-pretty">
+                  {n.van_de}
                 </li>
               ))}
             </ul>

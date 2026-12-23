@@ -4,9 +4,10 @@ import * as React from "react"
 import { RotateCcwIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { InfoTip } from "@/components/shared/info-tip"
 import { so } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -63,8 +64,10 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
   return (
     <Card className="pb-0">
       <CardHeader>
-        <CardTitle>Bảng dự trù</CardTitle>
-        <CardDescription>Sửa khối lượng hoặc đơn giá để xem tổng thay đổi ngay; thay đổi không được lưu.</CardDescription>
+        <CardTitle className="flex items-center gap-1">
+              Bảng dự trù
+              <InfoTip label="Bảng dự trù">Sửa số để xem tổng thay đổi. Thay đổi không được lưu.</InfoTip>
+            </CardTitle>
         <CardAction>
           <Button
             variant="ghost"
@@ -94,8 +97,10 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           {rows.map((r, i) => (
             <TableRow key={r.ten}>
               <TableCell className="pl-4 whitespace-normal">
-                <div className="font-medium">{r.ten}</div>
-                <div className="text-xs text-muted-foreground">{r.nguon}</div>
+                <span className="font-medium">{r.ten}</span>
+                <InfoTip label={r.ten} className="ml-1">
+                  {r.nguon}
+                </InfoTip>
                 <div className="mt-2 grid grid-cols-2 gap-2 md:hidden">
                   {o(kl[i], (v) => setKl((p) => p.map((x, j) => (j === i ? v : x))), `Khối lượng ${r.ten}`, r.don_vi)}
                   {o(dg[i], (v) => setDg((p) => p.map((x, j) => (j === i ? v : x))), `Đơn giá ${r.ten}`, "đ")}
@@ -119,7 +124,6 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           <TableRow>
             <TableCell className="pl-4">
               <div className="font-medium">Dự phòng</div>
-              <div className="text-xs text-muted-foreground">Phần trăm trên tổng các hạng mục</div>
               <div className="mt-2 w-32 md:hidden">{o(dp, setDp, "Phần trăm dự phòng", "%")}</div>
             </TableCell>
             <TableCell className="hidden md:table-cell">{o(dp, setDp, "Phần trăm dự phòng", "%")}</TableCell>
@@ -139,16 +143,24 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           </TableRow>
           <TableRow>
             <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
-              Còn lại so với giá gói
+              Còn lại
+              <InfoTip label="Còn lại" className="ml-1">
+                Giá gói trừ tổng dự trù. Chưa trừ chi phí quản lý, thuế thu nhập và lãi vay, nên không phải là lãi.
+              </InfoTip>
             </TableCell>
             <TableCell className={cn("so pr-4 pl-4 text-right whitespace-normal md:pl-2", !thieu && con < 0 && "text-destructive")}>
-              <span className="block text-left text-muted-foreground md:hidden">Còn lại so với giá gói</span>
+              <span className="block text-left text-muted-foreground md:hidden">
+                Còn lại
+                <InfoTip label="Còn lại" className="ml-1">
+                  Giá gói trừ tổng dự trù. Chưa trừ chi phí quản lý, thuế thu nhập và lãi vay, nên không phải là lãi.
+                </InfoTip>
+              </span>
               {thieu ? "Chưa tính được" : `${so(con)} đồng (${((100 * con) / giaGoi).toFixed(1).replace(".", ",")}%)`}
             </TableCell>
           </TableRow>
           <TableRow>
             <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
-              Dự trù trên mỗi trang
+              Mỗi trang
             </TableCell>
             <TableCell className="so pr-4 pl-4 text-right md:pl-2">
               <span className="float-left text-muted-foreground md:hidden">Mỗi trang</span>
@@ -157,9 +169,6 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
           </TableRow>
         </TableFooter>
       </Table>
-      <CardFooter className="border-t py-3 text-xs text-muted-foreground">
-        Phần còn lại chưa trừ chi phí quản lý công ty, thuế thu nhập và lãi vay, nên không phải là lãi.
-      </CardFooter>
     </Card>
   )
 }

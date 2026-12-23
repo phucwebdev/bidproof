@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { SourceLink } from "@/components/shared/source-link"
@@ -31,7 +31,7 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
   return (
     <div className="flex flex-col gap-3">
       <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Tên gói, nhà thầu" />
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm gói" />
         <FilterSelect label="Loại giá" value={loai} onChange={setLoai} options={dsLoai} />
         <ExportCsvButton
           filename="bidproof-thi-truong.csv"
@@ -78,7 +78,7 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
                     <div className="font-medium">{g.goi}</div>
                     <div className="text-xs text-muted-foreground lg:hidden">{g.nha_thau}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:hidden">
-                      <span className="so">Giá gói {tyStr(g.gia_goi_ty)}</span>
+                      <span className="so">Gói {tyStr(g.gia_goi_ty)}</span>
                       <span>{hoa(g.loai_gia)}</span>
                       <SourceLink href={g.nguon} />
                     </div>
@@ -99,9 +99,7 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
           </Table>
         </Card>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {sorted.length}/{rows.length} gói.
-      </p>
+      <SoDong hien={sorted.length} tong={rows.length} />
     </div>
   )
 }

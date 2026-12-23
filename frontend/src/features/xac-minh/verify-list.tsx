@@ -10,14 +10,14 @@ import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
-import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { NoResults } from "@/components/shared/no-results"
 import { TEN_TRANG } from "@/config/nav"
 import { luuTrangThai } from "@/lib/actions"
 import type { NghiVan } from "@/lib/types"
 
 const TRANG_THAI = ["Chưa hỏi", "Đã hỏi", "Đã rõ"] as const
-const MUC = ["Trước khi quyết định", "Hỏi thêm"] as const
+const MUC = ["Ưu tiên", "Hỏi thêm"] as const
 
 const mucCua = (n: NghiVan) => (n.quan_trong ? MUC[0] : MUC[1])
 // Khóa giống bản Jinja (data-viec) để trạng thái đã lưu giữ nguyên ý nghĩa.
@@ -72,9 +72,9 @@ export function VerifyList({
   return (
     <div className="flex flex-col gap-3">
       <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Vấn đề, người cần hỏi" />
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm điểm cần hỏi" />
         <FilterSelect label="Mức" value={muc} onChange={setMuc} options={demLuaChon(items, mucCua, MUC)} />
-        <FilterSelect label="Thuộc phần" value={trangCan} onChange={setTrangCan} options={demLuaChon(items, trangCua)} />
+        <FilterSelect label="Phần" value={trangCan} onChange={setTrangCan} options={demLuaChon(items, trangCua)} />
         <FilterSelect label="Trạng thái" value={trangThai} onChange={setTrangThai} options={demLuaChon(items, ttCua, TRANG_THAI)} />
       </FilterBar>
 
@@ -97,10 +97,7 @@ export function VerifyList({
                   <div className="flex flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4">
                     <CollapsibleTrigger className="group/dong flex min-w-0 flex-1 items-start gap-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <ChevronRightIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform group-data-[state=open]/dong:rotate-90" />
-                      <span className="flex min-w-0 flex-col gap-0.5">
-                        <span className="text-sm font-medium text-pretty">{n.van_de}</span>
-                        <span className="text-xs text-muted-foreground">Hỏi {n.hoi_ai}</span>
-                      </span>
+                      <span className="min-w-0 text-sm font-medium text-pretty">{n.van_de}</span>
                     </CollapsibleTrigger>
                     <div className="flex shrink-0 items-center gap-3 pl-6 sm:pl-0">
                       {n.quan_trong && <Badge variant="warning">{MUC[0]}</Badge>}
@@ -123,17 +120,17 @@ export function VerifyList({
                   <CollapsibleContent className="flex flex-col gap-3 border-t bg-muted/40 py-3 pr-4 pl-10 text-sm">
                     <p className="text-pretty">{n.can_cu}</p>
                     <p className="text-pretty">
-                      <span className="font-medium">Câu hỏi: </span>
+                      <span className="font-medium">Hỏi {n.hoi_ai}: </span>
                       {n.cau_hoi}
                     </p>
                     <div className="flex flex-wrap items-center gap-2">
                       <Button variant="outline" size="sm" onClick={() => chep(n)}>
                         <CopyIcon data-icon="inline-start" />
-                        Chép câu hỏi
+                        Chép
                       </Button>
                       <Button variant="ghost" size="sm" asChild>
                         <Link href={`/${n.trang}`}>
-                          Xem ở {trangCua(n)}
+                          {trangCua(n)}
                           <ArrowRightIcon data-icon="inline-end" />
                         </Link>
                       </Button>
@@ -145,9 +142,7 @@ export function VerifyList({
           </ul>
         </Card>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {loc.length}/{items.length} điểm.
-      </p>
+      <SoDong hien={loc.length} tong={items.length} />
     </div>
   )
 }

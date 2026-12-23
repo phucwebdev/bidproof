@@ -1,6 +1,6 @@
 "use client"
 
-import { SearchIcon, XIcon } from "lucide-react"
+import { SearchIcon, XIcon, type LucideIcon } from "lucide-react"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -49,7 +49,7 @@ export interface LuaChon {
   so?: number
 }
 
-/** Dropdown lọc. `options` là danh sách phẳng, hoặc `nhom` là các nhóm có tiêu đề. Giá trị rỗng nghĩa là không lọc. */
+/** Dropdown lọc: chưa chọn thì hiện tên bộ lọc, đã chọn thì chỉ hiện giá trị. `options` là danh sách phẳng, hoặc `nhom` là các nhóm có tiêu đề. Giá trị rỗng nghĩa là không lọc. */
 export function FilterSelect({
   label,
   value,
@@ -57,6 +57,7 @@ export function FilterSelect({
   options = [],
   nhom,
   tatCa = "Tất cả",
+  icon: Icon,
   className,
 }: {
   label: string
@@ -66,23 +67,26 @@ export function FilterSelect({
   nhom?: { ten: string; options: LuaChon[] }[]
   /** Nhãn của mục không lọc; null thì bắt buộc chọn một mục. */
   tatCa?: string | null
+  /** Biểu tượng nói thay tên bộ lọc khi luôn có giá trị, ví dụ Gom theo. */
+  icon?: LucideIcon
   className?: string
 }) {
   const ds = (nhom ?? [{ ten: "", options }]).map((n) => ({
     ten: n.ten,
     options: (n.options as (string | LuaChon)[]).map((o) => (typeof o === "string" ? { value: o, label: o } : o)),
   }))
-  const nhanChon = ds.flatMap((n) => n.options).find((o) => o.value === value)?.label ?? (value || tatCa)
+  const nhanChon = ds.flatMap((n) => n.options).find((o) => o.value === value)?.label ?? value
   return (
     <Select value={value || TAT_CA} onValueChange={(v) => onChange(v === TAT_CA ? "" : v)}>
       <SelectTrigger
-        aria-label={label}
-        className={cn("w-full min-w-0 sm:w-auto sm:min-w-40", value && tatCa !== null && "border-primary", className)}
+        aria-label={nhanChon ? `${label}: ${nhanChon}` : label}
+        title={label}
+        className={cn("w-full min-w-0 sm:w-auto sm:min-w-32", value && tatCa !== null && "border-primary", className)}
       >
         <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-          <span className="shrink-0 text-muted-foreground">{label}:</span>
+          {Icon && <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
           <span className="truncate">
-            <SelectValue>{nhanChon}</SelectValue>
+            <SelectValue>{nhanChon || label}</SelectValue>
           </span>
         </span>
       </SelectTrigger>
@@ -113,6 +117,16 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
     <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
       {children}
     </div>
+  )
+}
+
+/** Số dòng đang hiện, chỉ có mặt khi bộ lọc làm danh sách ngắn đi. */
+export function SoDong({ hien, tong }: { hien: number; tong: number }) {
+  if (hien === tong) return null
+  return (
+    <p className="so text-xs text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
+      {hien}/{tong}
+    </p>
   )
 }
 

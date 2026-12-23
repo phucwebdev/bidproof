@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
+import { Rows3Icon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -18,7 +20,7 @@ import { conNgay, ngay } from "@/lib/format"
 import type { DongYeuCau, Toi } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
-const GOM = ["Hạn xong", "Phòng", "Trạng thái", "Không gom"] as const
+const GOM = ["Theo hạn", "Theo phòng", "Theo trạng thái", "Không gom"] as const
 const MOC_HAN = ["Quá hạn", "Trong 7 ngày", "8 đến 14 ngày", "Sau 14 ngày"] as const
 const mocHan = (han: string) => {
   const con = conNgay(han)
@@ -75,18 +77,18 @@ export function TaskBoard({ rows, maGoi, toi }: { rows: DongYeuCau[]; maGoi: str
 
   const nhom = gomNhom(
     sorted,
-    (r) => (gom === "Hạn xong" ? mocHan(r.han) : gom === "Phòng" ? r.yc.phong : gom === "Trạng thái" ? trangThai(r) : ""),
-    gom === "Hạn xong" ? MOC_HAN : gom === "Trạng thái" ? TRANG_THAI : undefined,
+    (r) => (gom === "Theo hạn" ? mocHan(r.han) : gom === "Theo phòng" ? r.yc.phong : gom === "Theo trạng thái" ? trangThai(r) : ""),
+    gom === "Theo hạn" ? MOC_HAN : gom === "Theo trạng thái" ? TRANG_THAI : undefined,
   )
 
   return (
     <div className="flex flex-col gap-4">
       <FilterBar>
-        <SearchInput value={q} onChange={setQ} placeholder="Việc, người phụ trách" />
+        <SearchInput value={q} onChange={setQ} placeholder="Tìm việc" />
         <FilterSelect label="Trạng thái" value={tab} onChange={setTab} options={demLuaChon(rows, trangThai, TRANG_THAI)} />
         <FilterSelect label="Phụ trách" value={nguoi} onChange={setNguoi} options={demLuaChon(rows, nguoiCua)} />
         <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={demLuaChon(rows, (r) => r.yc.phong)} />
-        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} tatCa={null} />
+        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} icon={Rows3Icon} tatCa={null} />
         <ExportCsvButton
           filename="bidproof-viec.csv"
           headers={["Mã", "Hạn", "Việc", "Lý do", "Phụ trách", "Phòng", "Kết luận", "Trạng thái"]}
@@ -131,12 +133,14 @@ export function TaskBoard({ rows, maGoi, toi }: { rows: DongYeuCau[]; maGoi: str
                           </TableCell>
                           <TableCell className="pl-4 align-top whitespace-normal sm:pl-2">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                              <span className="font-medium">{r.yc.giay_to}</span>
+                              <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="font-medium hover:underline">
+                                {r.yc.giay_to}
+                              </Link>
                               <span className="xl:hidden">
                                 <StatusBadge value={r.kq.ket_luan} />
                               </span>
                             </div>
-                            <div className="mt-0.5 line-clamp-3 text-xs text-muted-foreground" title={r.kq.ly_do}>
+                            <div className="mt-0.5 line-clamp-1 text-xs text-muted-foreground" title={r.kq.ly_do}>
                               {r.kq.ly_do}
                             </div>
                             <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
@@ -144,14 +148,11 @@ export function TaskBoard({ rows, maGoi, toi }: { rows: DongYeuCau[]; maGoi: str
                                 <span className="so font-medium text-foreground">{ngay(r.han)}</span>
                                 <ConLai con={con} />
                               </span>
-                              <span>
-                                {nguoiCua(r)} · {r.yc.phong}
-                              </span>
+                              <span>{nguoiCua(r)}</span>
                             </div>
                           </TableCell>
                           <TableCell className="hidden align-top whitespace-normal md:table-cell">
-                            <div>{nguoiCua(r)}</div>
-                            <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
+                            {nguoiCua(r)}
                           </TableCell>
                           <TableCell className="hidden align-top xl:table-cell">
                             <StatusBadge value={r.kq.ket_luan} />
@@ -181,9 +182,7 @@ export function TaskBoard({ rows, maGoi, toi }: { rows: DongYeuCau[]; maGoi: str
           </Table>
         </Card>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {sorted.length}/{rows.length} việc.
-      </p>
+      <SoDong hien={sorted.length} tong={rows.length} />
     </div>
   )
 }

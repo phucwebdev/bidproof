@@ -8,11 +8,11 @@ import { vi } from "react-day-picker/locale"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FilterBar, FilterSelect, demLuaChon } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SoDong, demLuaChon } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -91,21 +91,12 @@ function MocCard({ m, compact = false }: { m: Moc; compact?: boolean }) {
             <LoaiBadge m={m} />
             <span className="min-w-0 text-sm font-medium text-pretty">{m.tieuDe}</span>
           </div>
-          <p className="truncate text-xs text-muted-foreground">
-            {m.phu}
-            {compact && (
-              <>
-                {" · "}
-                <ConLai con={m.con} />
-              </>
-            )}
-          </p>
+          {compact && <ConLai con={m.con} />}
         </div>
       </div>
-      <Button variant="ghost" size="sm" asChild className="shrink-0">
+      <Button variant="ghost" size="icon-sm" asChild className="shrink-0">
         <Link href={m.href} aria-label={`Mở ${m.tieuDe}`}>
-          <span className="hidden sm:inline">Mở</span>
-          <ArrowRightIcon data-icon="inline-end" />
+          <ArrowRightIcon />
         </Link>
       </Button>
     </div>
@@ -122,9 +113,6 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
             <TableHead className="w-28 pl-4">Ngày</TableHead>
             <TableHead className="pr-4 sm:pr-2">Mốc</TableHead>
             <TableHead className="hidden w-44 sm:table-cell">Loại</TableHead>
-            <TableHead className="hidden w-16 pr-4 sm:table-cell">
-              <span className="sr-only">Mở trang</span>
-            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -142,20 +130,12 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
                       <Link href={m.href} className="font-medium hover:underline">
                         {m.tieuDe}
                       </Link>
-                      <div className="text-xs font-normal text-muted-foreground">{m.phu}</div>
                       <div className="mt-1 sm:hidden">
                         <LoaiBadge m={m} />
                       </div>
                     </TableCell>
                     <TableCell className="hidden align-top sm:table-cell">
                       <LoaiBadge m={m} />
-                    </TableCell>
-                    <TableCell className="hidden pr-4 text-right align-top sm:table-cell">
-                      <Button variant="ghost" size="icon-sm" asChild>
-                        <Link href={m.href} aria-label={`Mở ${m.tieuDe}`}>
-                          <ArrowRightIcon />
-                        </Link>
-                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -235,7 +215,6 @@ function LichThang({ moc, homNay }: { moc: Moc[]; homNay: string }) {
                 })
               : "Chưa chọn ngày"}
           </CardTitle>
-          <CardDescription>{chon ? `${dsChon.length} mốc trong ngày` : "Chọn một ngày trên lịch để xem các mốc."}</CardDescription>
         </CardHeader>
         <CardContent>
           {dsChon.length ? (
@@ -252,8 +231,7 @@ function LichThang({ moc, homNay }: { moc: Moc[]; homNay: string }) {
                 <EmptyMedia variant="icon">
                   <CalendarX2Icon />
                 </EmptyMedia>
-                <EmptyTitle>Không có mốc nào</EmptyTitle>
-                <EmptyDescription>Ngày có mốc được đánh dấu bằng chấm màu dưới số ngày.</EmptyDescription>
+                <EmptyTitle>Không có mốc</EmptyTitle>
               </EmptyHeader>
             </Empty>
           )}
@@ -278,7 +256,7 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <FilterBar>
           <FilterSelect label="Thời gian" value={khoang} onChange={setKhoang} options={[...KHOANG]} tatCa="Mọi mốc" />
-          <FilterSelect label="Loại mốc" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
+          <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
         </FilterBar>
         <TabsList className="sm:ml-auto">
           <TabsTrigger value="danh-sach">Danh sách</TabsTrigger>
@@ -304,9 +282,7 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
           </TabsContent>
         </>
       )}
-      <p className="text-xs text-muted-foreground">
-        Hiển thị {loc.length}/{moc.length} mốc.
-      </p>
+      <SoDong hien={loc.length} tong={trongKhoang.length} />
     </Tabs>
   )
 }

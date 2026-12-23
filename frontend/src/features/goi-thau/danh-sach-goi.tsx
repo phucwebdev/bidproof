@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { Button } from "@/components/ui/button"
@@ -101,6 +101,7 @@ export function DanhSachGoi({ ds }: { ds: GoiTomTat[] }) {
           </Table>
         </Card>
       )}
+      <SoDong hien={loc.length} tong={ds.length} />
     </div>
   )
 }

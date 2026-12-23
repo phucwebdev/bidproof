@@ -52,10 +52,7 @@ export function AppSidebar({
                 <span className="flex size-8 shrink-0 items-center justify-center ">
                   <Image src="/logo.svg" alt="" width={20} height={20} />
                 </span>
-                <span className="flex min-w-0 flex-col leading-tight">
-                  <span className="font-heading truncate text-[15px] font-semibold">BidProof</span>
-                  <span className="truncate text-xs text-muted-foreground">Hồ sơ dự thầu</span>
-                </span>
+                <span className="font-heading truncate text-[15px] font-semibold">BidProof</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

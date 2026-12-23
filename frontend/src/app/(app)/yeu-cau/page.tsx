@@ -6,16 +6,13 @@ import { RequirementsTable } from "@/features/yeu-cau/requirements-table"
 import { layHoiDap } from "@/lib/api"
 import { duLieu } from "@/lib/data"
 
-export const metadata: Metadata = { title: "Bảng yêu cầu" }
+export const metadata: Metadata = { title: "Yêu cầu" }
 
 export default async function YeuCauPage({ searchParams }: { searchParams: Promise<{ kl?: string; ma?: string }> }) {
   const [d, hoiDap, { kl, ma }] = await Promise.all([duLieu(), layHoiDap(), searchParams])
   return (
     <>
-      <PageHeader
-        title="Bảng yêu cầu"
-        description="Từng yêu cầu trong hồ sơ mời thầu kèm kết luận, lý do và người phụ trách. Bấm một dòng để xem chi tiết."
-      >
+      <PageHeader title="Yêu cầu">
         {hoiDap.length > 0 && <AskSheet items={hoiDap} />}
       </PageHeader>
       <RequirementsTable

@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 type Dong = { bao_gia: BaoGia; vuong: string[]; chon: boolean }
 
 function NhanXet({ vuong, chon }: Pick<Dong, "vuong" | "chon">) {
-  if (chon) return <Badge variant="success">Đang dùng trong dự trù</Badge>
+  if (chon) return <Badge variant="success">Đang dùng</Badge>
   if (vuong.length > 0)
     return (
       <span className="inline-flex items-start gap-1.5 text-sm text-destructive">
@@ -18,7 +18,7 @@ function NhanXet({ vuong, chon }: Pick<Dong, "vuong" | "chon">) {
         {vuong.join(". ")}
       </span>
     )
-  return <span className="text-sm text-muted-foreground">Dùng được, giá cao hơn</span>
+  return <span className="text-sm text-muted-foreground">Dùng được</span>
 }
 
 /** Bảng so báo giá của một hạng mục, xếp theo giá đã gồm thuế; thanh ngang chỉ minh họa số backend trả về. */
@@ -37,7 +37,7 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
           <TableRow>
             <TableHead className="pl-4">Đối tác</TableHead>
             <TableHead className="hidden text-right lg:table-cell">Giá báo (đồng)</TableHead>
-            <TableHead className="w-40 pr-4 text-right sm:w-56 md:pr-2">Đã gồm thuế (đồng)</TableHead>
+            <TableHead className="w-40 pr-4 text-right sm:w-56 md:pr-2">Gồm thuế (đồng)</TableHead>
             <TableHead className="hidden text-right xl:table-cell">Giao hàng</TableHead>
             <TableHead className="hidden text-right xl:table-cell">Bảo hành</TableHead>
             <TableHead className="hidden xl:table-cell">Báo giá đến</TableHead>
@@ -50,9 +50,9 @@ export function PartnerCompare({ ten, ds }: { ten: string; ds: Dong[] }) {
               <TableCell className="pl-4 align-top whitespace-normal">
                 <div className="font-medium lg:whitespace-nowrap">{b.doi_tac}</div>
                 <div className="so mt-1 text-xs text-muted-foreground xl:hidden">
-                  Giao {b.giao_ngay} ngày · Bảo hành {b.bao_hanh_thang} tháng · Đến {ngay(b.hieu_luc_den) || "không ghi"}
+                  Giao {b.giao_ngay} ngày · BH {b.bao_hanh_thang} tháng · đến {ngay(b.hieu_luc_den) || "không ghi"}
                 </div>
-                <div className="so mt-1 text-xs text-muted-foreground lg:hidden">Giá báo {so(b.don_gia)} đồng</div>
+                {b.don_gia !== b.gia_gom_thue && <div className="so mt-1 text-xs text-muted-foreground lg:hidden">Giá báo {so(b.don_gia)}</div>}
                 <div className="mt-1.5 md:hidden">
                   <NhanXet vuong={vuong} chon={chon} />
                 </div>
