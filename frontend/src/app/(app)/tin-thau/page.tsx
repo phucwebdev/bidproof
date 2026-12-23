@@ -9,14 +9,14 @@ import { MuoiBonNgay, TheoTinh } from "@/features/tin-thau/side-panels"
 import { TinStats } from "@/features/tin-thau/tin-stats"
 import { TinThauProvider } from "@/features/tin-thau/tin-thau-context"
 import { layThongKeTinThau, layTinThau } from "@/lib/api"
-import { chuKy, chuoiTruyVan, laLoai, type BoLocTin } from "@/lib/tin-thau"
+import { chuKy, chuoiTruyVan, laLinhVuc, laLoai, type BoLocTin } from "@/lib/tin-thau"
 
 export const metadata: Metadata = { title: "Tin thầu toàn quốc" }
 export const dynamic = "force-dynamic"
 
-export default async function TinThauPage({ searchParams }: { searchParams: Promise<{ q?: string; loai?: string; tinh?: string }> }) {
+export default async function TinThauPage({ searchParams }: { searchParams: Promise<{ q?: string; loai?: string; linh_vuc?: string; tinh?: string }> }) {
   const sp = await searchParams
-  const loc: BoLocTin = { q: (sp.q ?? "").slice(0, 200), loai: laLoai(sp.loai) ? sp.loai : "", tinh: sp.tinh ?? "" }
+  const loc: BoLocTin = { q: (sp.q ?? "").slice(0, 200), loai: laLoai(sp.loai) ? sp.loai : "", linhVuc: laLinhVuc(sp.linh_vuc) ? sp.linh_vuc : "", tinh: sp.tinh ?? "" }
   const [thongKe, ds] = await Promise.all([layThongKeTinThau(), layTinThau(chuoiTruyVan(loc))])
   const dsTinh = thongKe.theo_tinh.flatMap((t) => (t.tinh ? [t.tinh] : []))
   if (loc.tinh && !dsTinh.includes(loc.tinh)) dsTinh.push(loc.tinh)

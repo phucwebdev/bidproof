@@ -4,8 +4,8 @@ description: Giao diện làm hồ sơ dự thầu, rõ dữ liệu và dễ ki�
 colors:
   primary: "#1f4fd1"
   primary-hover: "#1a43b3"
-  background: "#f8fafd"
-  sidebar: "#f2f4f8"
+  background: "#ffffff"
+  sidebar: "#ffffff"
   text: "#1b2230"
   muted: "#596273"
   border: "#d5d9e0"
@@ -36,9 +36,9 @@ typography:
     fontWeight: 400
     lineHeight: 1.5
 rounded:
-  sm: 5px
-  md: 6px
-  lg: 8px
+  sm: 0px
+  md: 0px
+  lg: 0px
 spacing:
   xs: 4px
   sm: 8px
@@ -127,7 +127,8 @@ dùng nền trắng mờ khi cuộn.
 
 ## Shapes
 
-Bo góc theo `--radius: 0.5rem` của shadcn. Không tự đặt bán kính riêng.
+Không bo góc ở bất kỳ đâu, kể cả huy hiệu, ảnh đại diện và thanh tiến độ (yêu cầu của người dùng,
+23/12/2026). `globals.css` đặt `--radius: 0` và chặn mọi `rounded-*`; mã mới không cần thêm lớp này.
 
 ## Motion & Micro-interaction
 
@@ -143,7 +144,9 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 ## Components
 
 - Trạng thái: `StatusBadge` (Badge + icon). Badge có thêm biến thể `success`, `warning`.
-- Lọc: `ToggleGroup`/`Tabs` có số đếm cho lọc nhanh, `InputGroup` tìm kiếm, `Select` có nhãn.
+- Lọc: mọi danh sách lựa chọn dùng dropdown `FilterSelect` có nhãn và số đếm; `InputGroup` để tìm.
+- Bảng dài: gom dòng theo nhóm bằng `GroupRow` + `gomNhom`, mỗi nhóm đóng mở được.
+- Gói thầu và tin thầu luôn chia theo lĩnh vực (`TEN_LINH_VUC` trong `lib/tin-thau.ts`). Đổi gói ở `GoiSwitcher`.
 - Chi tiết một dòng: `Sheet` bên phải. Tóm tắt cho giám đốc: `Dialog`.
 - Biểu đồ thanh: `BarList` dựa trên `Progress`.
 - Rỗng: `Empty` với nút xóa bộ lọc. Phản hồi thao tác: `sonner`.
@@ -163,8 +166,8 @@ Mực ký trên giấy lạnh. Một màu chủ là xanh mực, đỏ dấu ch�
 Tham chiếu mức hoàn thiện: bản Nexora Flow của nhóm (VAIC).
 
 - Chữ: Familjen Grotesk cho tiêu đề và số lớn, Be Vietnam Pro cho nội dung (cả hai có dấu tiếng Việt).
-- Khung ứng dụng: sidebar dạng inset trên nền xám nhạt, vùng nội dung là tấm bo 12px nổi lên.
-  Biểu tượng một màu, mục đang mở là ô trắng có viền, biểu tượng chuyển xanh.
+- Khung ứng dụng: sidebar và nội dung cùng nền trắng, ngăn bằng một đường kẻ. Mục đang mở có nền xanh nhạt
+  và vạch xanh bên trái; từng nhóm mục đóng mở được.
 - Thẻ: viền mảnh, gần như không bóng; số lớn màu chữ thường, sắc thái nằm ở ô biểu tượng nhỏ.
 - Chỉ chế độ sáng (23/12/2026, theo yêu cầu người dùng). Quy ước từng trang ở `frontend/RULES.md`.
 - Landing: tiêu đề lớn bên trái; bên phải là khung rà thư bảo lãnh dùng được, bật văn bản sửa đổi là hạn tính lại

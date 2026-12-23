@@ -40,7 +40,7 @@ export function ProductTour({ d }: { d: TourData }) {
               onClick={() => setTab(t.id)}
               className={cn(
                 "group flex min-w-56 shrink-0 flex-col gap-1 rounded-xl border p-4 text-left transition-[background-color,border-color,box-shadow] duration-200 lg:min-w-0",
-                on ? "border-primary/30 bg-card shadow-[0_8px_24px_-12px_oklch(0.3_0.12_263/0.3)]" : "border-transparent hover:bg-card/60",
+                on ? "border-primary/30 bg-card" : "border-transparent hover:bg-card/60",
               )}
             >
               <span className="flex items-center gap-2 text-sm font-medium">

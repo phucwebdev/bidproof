@@ -26,7 +26,7 @@ export default async function NhanSuPage({ searchParams }: { searchParams: Promi
         description="Xếp người vào từng vai trò hồ sơ mời thầu yêu cầu; mỗi người chỉ tính cho một vai trò và chứng chỉ phải còn hạn đến ngày đóng thầu."
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat icon={UsersIcon} label="Vị trí cần" value={can} hint={`${d.xep.dong.length} vai trò`} />
         <Stat
           icon={UserMinusIcon}

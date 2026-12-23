@@ -2,6 +2,7 @@
 //!
 //! - `nguon.rs`: danh sách nguồn (RSS Báo Đấu thầu) và cách tải.
 //! - `rss.rs`: đọc RSS. `tach.rs`: tách loại tin, tỉnh, giá trị, nhà thầu từ chữ.
+//! - `linh_vuc.rs`: xếp tin vào lĩnh vực.
 //! - `luu.rs`: ghi, đọc Postgres. `api.rs`: `/api/tin-thau...`.
 //!
 //! Sự kiện thời gian thực: trigger trong Postgres gọi `pg_notify` khi có tin hay lượt thu mới;
@@ -9,6 +10,7 @@
 //! lượt thu chạy ở pod khác hay ở lệnh `bidproof thu-thap`. Không LISTEN được thì tác vụ thu
 //! của chính máy chủ phát thẳng.
 pub mod api;
+pub mod linh_vuc;
 pub mod luu;
 pub mod nguon;
 pub mod rss;
@@ -189,6 +191,15 @@ fn cho_lan_sau(chu_ky: Duration, ttl: Option<Duration>, loi_lien_tiep: u32) -> D
 pub fn chay_nen(pool: PgPool, tt: Arc<TrungTam>) -> anyhow::Result<()> {
     let http = nguon::tao_http()?;
     tt.tu_thu.store(true, Ordering::Relaxed);
+    // Quy tắc tách vừa đổi thì tin cũ được tách lại một lần, không cần chạy lệnh tay.
+    let pool_cu = pool.clone();
+    tokio::spawn(async move {
+        match luu::tach_lai(&pool_cu).await {
+            Ok(0) => {}
+            Ok(n) => tracing::info!("đã tách lại {n} tin cũ theo quy tắc mới"),
+            Err(e) => tracing::warn!("tách lại tin cũ: {e:#}"),
+        }
+    });
     for (i, n) in NGUON_MAC_DINH.into_iter().enumerate() {
         let (pool, tt, http) = (pool.clone(), tt.clone(), http.clone());
         tokio::spawn(async move {

@@ -75,8 +75,6 @@ export default async function Landing() {
       >
         Bỏ qua đến nội dung
       </a>
-      <div aria-hidden className="vang-sang pointer-events-none absolute inset-x-0 top-0 -z-10 h-[56rem]" />
-      <div aria-hidden className="luoi-cham pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] mask-[radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
 
       <SiteNav />
 
@@ -204,8 +202,6 @@ export default async function Landing() {
         {/* Kết */}
         <section className="px-4 pb-20 md:px-6 md:pb-28">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-[oklch(0.24_0.09_264)] px-6 py-14 text-white md:px-14 md:py-20">
-            <div aria-hidden className="luoi-cham absolute inset-0 opacity-40 mask-[radial-gradient(ellipse_at_right,black,transparent_70%)]" />
-            <div aria-hidden className="absolute -top-32 -right-24 size-[28rem] rounded-full bg-[radial-gradient(closest-side,oklch(0.6_0.18_262/0.55),transparent)]" />
             <div className="relative flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               <div className="flex max-w-2xl flex-col gap-3">
                 <h2 className="font-heading text-3xl leading-tight font-semibold text-balance md:text-[2.75rem]">

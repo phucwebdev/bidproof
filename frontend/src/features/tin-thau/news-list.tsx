@@ -13,7 +13,9 @@ import { NoResults } from "@/components/shared/no-results"
 import { so } from "@/lib/format"
 import {
   LOAI_TIN,
+  NHOM_LINH_VUC,
   MAU_LOAI,
+  TEN_LINH_VUC,
   TEN_LOAI,
   chuoiTruyVan,
   giaTri,
@@ -22,6 +24,7 @@ import {
   nhanNgay,
   type BoLocTin,
   type DanhSachTin,
+  type LinhVuc,
   type LoaiTin,
   type Tin,
 } from "@/lib/tin-thau"
@@ -29,13 +32,14 @@ import { cn } from "@/lib/utils"
 
 import { useTinThau } from "./tin-thau-context"
 
-const coLoc = (l: BoLocTin) => !!(l.q.trim() || l.loai || l.tinh)
+const coLoc = (l: BoLocTin) => !!(l.q.trim() || l.loai || l.linhVuc || l.tinh)
 
 /** Ghi bộ lọc lên thanh địa chỉ để chia sẻ được, không tải lại trang. */
 function ghiUrl(l: BoLocTin) {
   const p = new URLSearchParams()
   if (l.q.trim()) p.set("q", l.q.trim())
   if (l.loai) p.set("loai", l.loai)
+  if (l.linhVuc) p.set("linh_vuc", l.linhVuc)
   if (l.tinh) p.set("tinh", l.tinh)
   const s = p.toString()
   window.history.replaceState(null, "", s ? `?${s}` : window.location.pathname)
@@ -52,7 +56,7 @@ export function NewsList({
   dsTinh: string[]
   bayGioDau: number
 }) {
-  const { nghe, lanLo } = useTinThau()
+  const { nghe, lanLo, thongKe } = useTinThau()
   const [loc, setLoc] = React.useState(locDau)
   const [oTim, setOTim] = React.useState(locDau.q)
   const [muc, setMuc] = React.useState(dau.muc)
@@ -163,15 +167,24 @@ export function NewsList({
 
   const xoaLoc = () => {
     setOTim("")
-    doiLoc({ q: "", loai: "", tinh: "" })
+    doiLoc({ q: "", loai: "", linhVuc: "", tinh: "" })
   }
 
+  const soTheoLinhVuc = new Map(thongKe.theo_linh_vuc?.map((x) => [x.linh_vuc, x.so]))
   const conNua = muc.length < tong
 
   return (
     <div className="flex flex-col gap-3">
       <FilterBar>
         <SearchInput value={oTim} onChange={setOTim} placeholder="Tiêu đề, nhà thầu" label="Tìm tin thầu" />
+        <FilterSelect
+          label="Lĩnh vực"
+          tatCa="Tất cả lĩnh vực"
+          value={loc.linhVuc}
+          onChange={(v) => doiLoc({ ...loc, linhVuc: v as LinhVuc | "" })}
+          nhom={NHOM_LINH_VUC.map((n) => ({ ten: n.ten, options: n.ma.map((ma) => ({ value: ma, label: TEN_LINH_VUC[ma], so: soTheoLinhVuc.get(ma) ?? 0 })) }))}
+          className="col-span-2 sm:min-w-56"
+        />
         <FilterSelect
           label="Loại"
           value={loc.loai ? TEN_LOAI[loc.loai] : ""}
@@ -239,7 +252,7 @@ function MucTin({ t, bayGio, moi }: { t: Tin; bayGio: number; moi: boolean }) {
             <span aria-hidden className={cn("size-1.5 rounded-full", MAU_LOAI[t.loai])} />
             {TEN_LOAI[t.loai]}
           </Badge>
-          {t.chuyen_muc !== TEN_LOAI[t.loai] && <span className="text-xs text-muted-foreground">{t.chuyen_muc}</span>}
+          {!t.linh_vuc?.startsWith("dau_gia") && <span className="text-xs text-muted-foreground">{TEN_LINH_VUC[t.linh_vuc] ?? t.chuyen_muc}</span>}
           {moi && <span className="text-xs font-medium text-primary">Mới</span>}
         </div>
         <a

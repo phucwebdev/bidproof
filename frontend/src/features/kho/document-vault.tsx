@@ -7,21 +7,14 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { luuGiayTo } from "@/lib/actions"
@@ -36,21 +29,15 @@ const laNhapTay = (g: GiayTo) => !g.da_xem && g.ghi_chu === GHI_CHU_NHAP_TAY
 
 type Dong = { g: GiayTo; them: boolean; id: string }
 
-export function DocumentVault({
-  rows,
-  ngayDongThau,
-  initialQ = "",
-}: {
-  rows: GiayTo[]
-  ngayDongThau: string
-  initialQ?: string
-}) {
+export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: GiayTo[]; ngayDongThau: string; initialQ?: string }) {
   // Giấy tờ đang gửi lên máy chủ hiện ngay; lưu xong thì trang tải lại danh sách thật, lỗi thì tự bỏ.
   const [dangGui, themLacQuan] = React.useOptimistic<GiayToThem[], GiayToThem>([], (p, g) => [...p, g])
   const [dangLuu, startTransition] = React.useTransition()
   const [loiNhap, setLoiNhap] = React.useState<string | null>(null)
   const [q, setQ] = React.useState(initialQ)
   const [loai, setLoai] = React.useState("")
+  const [tinhTrang, setTinhTrang] = React.useState("")
+  const { dong, doi } = useNhomDong()
   const [mo, setMo] = React.useState(false)
 
   const dsLoai = [...new Set(rows.map((g) => g.loai))].sort()
@@ -65,7 +52,9 @@ export function DocumentVault({
     ...daLuu.filter((d) => d.them).reverse(),
     ...daLuu.filter((d) => !d.them),
   ]
-  const loc = tatCa.filter(({ g }) => (!loai || g.loai === loai) && khop(g.ten, q))
+  const loc = tatCa.filter(
+    ({ g }) => (!loai || g.loai === loai) && (!tinhTrang || tinhTrangCua(g, ngayDongThau) === tinhTrang) && khop(g.ten, q),
+  )
   const { sorted, sort, toggle } = useSort(loc, {
     ten: ({ g }) => g.ten,
     loai: ({ g }) => g.loai,
@@ -100,7 +89,13 @@ export function DocumentVault({
       <div className="flex flex-col gap-3">
         <FilterBar>
           <SearchInput value={q} onChange={setQ} placeholder="Tên giấy tờ" />
-          <FilterSelect label="Loại" value={loai} onChange={setLoai} options={dsLoai} />
+          <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(rows, (g) => g.loai)} />
+          <FilterSelect
+            label="Tình trạng"
+            value={tinhTrang}
+            onChange={setTinhTrang}
+            options={demLuaChon(rows, (g) => tinhTrangCua(g, ngayDongThau), TINH_TRANG)}
+          />
           <ExportCsvButton
             filename="bidproof-kho-giay-to.csv"
             headers={["Giấy tờ", "Loại", "Của ai", "Hết hạn", "Ghi chú"]}
@@ -124,6 +119,7 @@ export function DocumentVault({
             onReset={() => {
               setQ("")
               setLoai("")
+              setTinhTrang("")
             }}
           />
         ) : (
@@ -132,33 +128,33 @@ export function DocumentVault({
               <TableHeader className="bg-muted/50">
                 <TableRow>
                   <SortableHead label="Giấy tờ" k="ten" sort={sort} onSort={toggle} className="pl-4" />
-                  <SortableHead label="Loại" k="loai" sort={sort} onSort={toggle} className="hidden md:table-cell" />
                   <TableHead className="hidden md:table-cell">Của ai</TableHead>
                   <SortableHead label="Hết hạn" k="han" sort={sort} onSort={toggle} className="w-28 pr-4 sm:pr-2" />
                   <TableHead className="hidden pr-4 sm:table-cell">Ghi chú</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {sorted.map(({ g, them: nhapTay, id }) => (
-                  <TableRow key={id}>
-                    <TableCell className="pl-4 align-top whitespace-normal">
-                      <div className="font-medium">{g.ten}</div>
-                      <div className="mt-1 text-xs text-muted-foreground md:hidden">
-                        {g.loai} · {g.cua_ai}
-                      </div>
-                      <div className="mt-1.5 sm:hidden">
-                        <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden align-top md:table-cell">
-                      <Badge variant="outline">{g.loai}</Badge>
-                    </TableCell>
-                    <TableCell className="hidden align-top whitespace-normal md:table-cell">{g.cua_ai}</TableCell>
-                    <TableCell className="so pr-4 align-top sm:pr-2">{g.het_han ? ngay(g.het_han) : "Không ghi"}</TableCell>
-                    <TableCell className="hidden pr-4 align-top whitespace-normal sm:table-cell">
-                      <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
-                    </TableCell>
-                  </TableRow>
+                {gomNhom(sorted, (d) => d.g.loai).map((n) => (
+                  <React.Fragment key={n.ten}>
+                    <GroupRow ten={n.ten} so={n.ds.length} dong={dong.has(n.ten)} onToggle={() => doi(n.ten)} />
+                    {!dong.has(n.ten) &&
+                      n.ds.map(({ g, them: nhapTay, id }) => (
+                        <TableRow key={id}>
+                          <TableCell className="pl-4 align-top whitespace-normal">
+                            <div className="font-medium">{g.ten}</div>
+                            <div className="mt-1 text-xs text-muted-foreground md:hidden">{g.cua_ai}</div>
+                            <div className="mt-1.5 sm:hidden">
+                              <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden align-top whitespace-normal md:table-cell">{g.cua_ai}</TableCell>
+                          <TableCell className="so pr-4 align-top sm:pr-2">{g.het_han ? ngay(g.het_han) : "Không ghi"}</TableCell>
+                          <TableCell className="hidden pr-4 align-top whitespace-normal sm:table-cell">
+                            <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                  </React.Fragment>
                 ))}
               </TableBody>
             </Table>
@@ -231,6 +227,10 @@ export function DocumentVault({
   )
 }
 
+const TINH_TRANG = ["Hết hạn trước đóng thầu", "Cần xem lại", "Đã xác nhận"] as const
+const tinhTrangCua = (g: GiayTo, ngayDongThau: string) =>
+  g.het_han && g.het_han < ngayDongThau ? TINH_TRANG[0] : g.da_xem ? TINH_TRANG[2] : TINH_TRANG[1]
+
 /** Chữ ghi chú cho CSV, cùng thứ tự điều kiện với GhiChu bên dưới. */
 function ghiChuChu(g: GiayTo, nhapTay: boolean, ngayDongThau: string) {
   if (nhapTay) return GHI_CHU_NHAP_TAY
@@ -242,8 +242,7 @@ function ghiChuChu(g: GiayTo, nhapTay: boolean, ngayDongThau: string) {
 /** Quy tắc hiển thị giữ nguyên từ kho.html: so chuỗi ISO với ngày đóng thầu. */
 function GhiChu({ g, nhapTay, ngayDongThau }: { g: GiayTo; nhapTay: boolean; ngayDongThau: string }) {
   if (nhapTay) return <Badge variant="warning">{GHI_CHU_NHAP_TAY}</Badge>
-  if (g.het_han && g.het_han < ngayDongThau)
-    return <Badge variant="destructive">Hết hạn trước ngày đóng thầu</Badge>
+  if (g.het_han && g.het_han < ngayDongThau) return <Badge variant="destructive">Hết hạn trước ngày đóng thầu</Badge>
   if (g.da_xem) return <Badge variant="success">Đã xem và xác nhận</Badge>
   return <span className="text-sm text-muted-foreground">{g.ghi_chu}</span>
 }

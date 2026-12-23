@@ -32,12 +32,15 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 - Dùng `Table` của shadcn trong `Card className="py-0"`. Đầu bảng `TableHeader className="bg-muted/50"`.
 - Cột đầu `pl-4`, cột cuối `pr-4`. Số căn phải và có `.so` (tabular).
 - Màn hẹp: ẩn cột phụ bằng `hidden md:table-cell` / `lg:` / `xl:` và gộp thông tin vào dòng phụ dưới cột chính. Bảng không bao giờ làm tràn ngang trang.
+- Danh sách lựa chọn luôn là dropdown `FilterSelect` (có số đếm), không dùng hàng nút hay tab để lọc.
+- Bảng có thể dài trên 10 dòng thì gom nhóm bằng `GroupRow`, cho đóng mở từng nhóm.
 - Có lọc thì có `NoResults` khi rỗng và dòng “Hiển thị x/y …” dưới bảng.
 
 ## 5. Trạng thái và màu
 
 - Kết luận luôn dùng `StatusBadge` (chữ + biểu tượng). Không tự tô màu chữ cho kết luận.
 - Đỏ (`destructive`) chỉ cho thiếu/sai/quá hạn. Cam (`warning`) cho cần người xem. Xanh lá (`success`) cho đạt. Chưa đủ căn cứ: “Chưa kiểm được”, không bao giờ “Đạt”.
+- Nền trắng, không bo góc, không đổ bóng trang trí, không chuyển màu.
 - Màu chỉ lấy từ token trong `globals.css`. Không mã hex, không `bg-blue-500` kiểu Tailwind thô.
 
 ## 6. Chữ

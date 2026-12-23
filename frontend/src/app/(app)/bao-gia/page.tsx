@@ -1,10 +1,11 @@
 import type { Metadata } from "next"
 
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/shared/page-header"
 import { SourceLink } from "@/components/shared/source-link"
-import { PartnerCompare } from "@/features/bao-gia/partner-compare"
+import { PartnerList } from "@/features/bao-gia/partner-list"
 import { duLieu } from "@/lib/data"
 import { ngay, so } from "@/lib/format"
 
@@ -23,11 +24,16 @@ export default async function BaoGiaPage() {
         description="So báo giá theo giá đã gồm thuế; báo giá thấp bất thường, chưa rõ thuế hoặc hết hạn trước ngày đóng thầu không được đưa vào dự trù."
       />
 
-      <div className="flex flex-col gap-6">
-        {Object.entries(d.bao_gia).map(([ten, ds]) => (
-          <PartnerCompare key={ten} ten={ten} ds={ds} />
-        ))}
-      </div>
+      {Object.keys(d.bao_gia).length ? (
+        <PartnerList baoGia={d.bao_gia} />
+      ) : (
+        <Empty className="border py-10">
+          <EmptyHeader>
+            <EmptyTitle>Chưa có báo giá để xem</EmptyTitle>
+            <EmptyDescription>Gói này chưa nhập báo giá, hoặc tài khoản của bạn không được xem giá.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
 
       <Card className="gap-0 pb-0">
         <CardHeader className="pb-4">

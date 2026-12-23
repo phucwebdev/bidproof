@@ -6,9 +6,9 @@ import { toast } from "sonner"
 import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, khop } from "@/components/shared/filter-bar"
+import { FilterBar, FilterSelect, SearchInput, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -16,6 +16,13 @@ import { luuTrangThai } from "@/lib/actions"
 import { conNgay, ngay } from "@/lib/format"
 import type { DongYeuCau } from "@/lib/types"
 import { cn } from "@/lib/utils"
+
+const GOM = ["Hạn xong", "Phòng", "Trạng thái", "Không gom"] as const
+const MOC_HAN = ["Quá hạn", "Trong 7 ngày", "8 đến 14 ngày", "Sau 14 ngày"] as const
+const mocHan = (han: string) => {
+  const con = conNgay(han)
+  return con < 0 ? MOC_HAN[0] : con <= 7 ? MOC_HAN[1] : con <= 14 ? MOC_HAN[2] : MOC_HAN[3]
+}
 
 const TRANG_THAI = ["Chưa làm", "Đang chờ", "Đã gửi"] as const
 
@@ -40,13 +47,13 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
     })
   const [q, setQ] = React.useState("")
   const [phong, setPhong] = React.useState("")
-  const [tab, setTab] = React.useState("tat-ca")
+  const [tab, setTab] = React.useState("")
+  const [gom, setGom] = React.useState<string>(GOM[0])
+  const { dong, doi: doiNhom } = useNhomDong()
 
   const trangThai = (r: DongYeuCau) => tt[r.yc.ma] ?? r.yc.trang_thai
-  const dsPhong = [...new Set(rows.map((r) => r.yc.phong))].sort()
-  const dem = (t: string) => rows.filter((r) => trangThai(r) === t).length
   const loc = rows.filter(
-    (r) => (tab === "tat-ca" || trangThai(r) === tab) && (!phong || r.yc.phong === phong) && khop(`${r.yc.giay_to} ${r.yc.nguoi} ${r.kq.ly_do}`, q),
+    (r) => (!tab || trangThai(r) === tab) && (!phong || r.yc.phong === phong) && khop(`${r.yc.giay_to} ${r.yc.nguoi} ${r.kq.ly_do}`, q),
   )
   const { sorted, sort, toggle } = useSort<DongYeuCau, "han" | "viec" | "nguoi" | "tt">(
     loc,
@@ -59,33 +66,25 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
     { key: "han", dir: "asc" },
   )
 
+  const nhom = gomNhom(
+    sorted,
+    (r) => (gom === "Hạn xong" ? mocHan(r.han) : gom === "Phòng" ? r.yc.phong : gom === "Trạng thái" ? trangThai(r) : ""),
+    gom === "Hạn xong" ? MOC_HAN : gom === "Trạng thái" ? TRANG_THAI : undefined,
+  )
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
-        <Tabs className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" value={tab} onValueChange={setTab}>
-          <TabsList className="w-max">
-            <TabsTrigger value="tat-ca">
-              Tất cả <span className="so text-muted-foreground">{rows.length}</span>
-            </TabsTrigger>
-            {TRANG_THAI.map((t) => (
-              <TabsTrigger key={t} value={t}>
-                {t} <span className="so text-muted-foreground">{dem(t)}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="2xl:shrink-0">
-          <FilterBar>
-            <SearchInput value={q} onChange={setQ} placeholder="Việc, người phụ trách" />
-            <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={dsPhong} />
-            <ExportCsvButton
-              filename="bidproof-viec.csv"
-              headers={["Mã", "Hạn", "Việc", "Lý do", "Phụ trách", "Phòng", "Kết luận", "Trạng thái"]}
-              rows={sorted.map((r) => [r.yc.ma, ngay(r.han), r.yc.giay_to, r.kq.ly_do, r.yc.nguoi, r.yc.phong, r.kq.ket_luan, trangThai(r)])}
-            />
-          </FilterBar>
-        </div>
-      </div>
+      <FilterBar>
+        <SearchInput value={q} onChange={setQ} placeholder="Việc, người phụ trách" />
+        <FilterSelect label="Trạng thái" value={tab} onChange={setTab} options={demLuaChon(rows, trangThai, TRANG_THAI)} />
+        <FilterSelect label="Phòng" value={phong} onChange={setPhong} options={demLuaChon(rows, (r) => r.yc.phong)} />
+        <FilterSelect label="Gom theo" value={gom} onChange={setGom} options={[...GOM]} tatCa={null} />
+        <ExportCsvButton
+          filename="bidproof-viec.csv"
+          headers={["Mã", "Hạn", "Việc", "Lý do", "Phụ trách", "Phòng", "Kết luận", "Trạng thái"]}
+          rows={sorted.map((r) => [r.yc.ma, ngay(r.han), r.yc.giay_to, r.kq.ly_do, r.yc.nguoi, r.yc.phong, r.kq.ket_luan, trangThai(r)])}
+        />
+      </FilterBar>
 
       {loc.length === 0 ? (
         <NoResults
@@ -93,7 +92,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
           onReset={() => {
             setQ("")
             setPhong("")
-            setTab("tat-ca")
+            setTab("")
           }}
         />
       ) : (
@@ -109,60 +108,66 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
               </TableRow>
             </TableHeader>
             <TableBody>
-              {sorted.map((r) => {
-                const con = conNgay(r.han)
-                return (
-                  <TableRow key={r.yc.ma}>
-                    <TableCell className="hidden pl-4 align-top sm:table-cell">
-                      <div className="so font-medium">{ngay(r.han)}</div>
-                      <ConLai con={con} />
-                    </TableCell>
-                    <TableCell className="pl-4 align-top whitespace-normal sm:pl-2">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="font-medium">{r.yc.giay_to}</span>
-                        <span className="xl:hidden">
-                          <StatusBadge value={r.kq.ket_luan} />
-                        </span>
-                      </div>
-                      <div className="mt-0.5 line-clamp-3 text-xs text-muted-foreground" title={r.kq.ly_do}>
-                        {r.kq.ly_do}
-                      </div>
-                      <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
-                        <span className="flex gap-1.5 sm:hidden">
-                          <span className="so font-medium text-foreground">{ngay(r.han)}</span>
-                          <ConLai con={con} />
-                        </span>
-                        <span>
-                          {r.yc.nguoi} · {r.yc.phong}
-                        </span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden align-top whitespace-normal md:table-cell">
-                      <div>{r.yc.nguoi}</div>
-                      <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
-                    </TableCell>
-                    <TableCell className="hidden align-top xl:table-cell">
-                      <StatusBadge value={r.kq.ket_luan} />
-                    </TableCell>
-                    <TableCell className="pr-4 align-top">
-                      <Select value={trangThai(r)} onValueChange={(v) => doi(r, v)}>
-                        <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {TRANG_THAI.map((t) => (
-                              <SelectItem key={t} value={t}>
-                                {t}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
+              {nhom.map((n) => (
+                <React.Fragment key={n.ten}>
+                  {n.ten && <GroupRow ten={n.ten} so={n.ds.length} dong={dong.has(n.ten)} onToggle={() => doiNhom(n.ten)} />}
+                  {!dong.has(n.ten) &&
+                    n.ds.map((r) => {
+                      const con = conNgay(r.han)
+                      return (
+                        <TableRow key={r.yc.ma}>
+                          <TableCell className="hidden pl-4 align-top sm:table-cell">
+                            <div className="so font-medium">{ngay(r.han)}</div>
+                            <ConLai con={con} />
+                          </TableCell>
+                          <TableCell className="pl-4 align-top whitespace-normal sm:pl-2">
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                              <span className="font-medium">{r.yc.giay_to}</span>
+                              <span className="xl:hidden">
+                                <StatusBadge value={r.kq.ket_luan} />
+                              </span>
+                            </div>
+                            <div className="mt-0.5 line-clamp-3 text-xs text-muted-foreground" title={r.kq.ly_do}>
+                              {r.kq.ly_do}
+                            </div>
+                            <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
+                              <span className="flex gap-1.5 sm:hidden">
+                                <span className="so font-medium text-foreground">{ngay(r.han)}</span>
+                                <ConLai con={con} />
+                              </span>
+                              <span>
+                                {r.yc.nguoi} · {r.yc.phong}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden align-top whitespace-normal md:table-cell">
+                            <div>{r.yc.nguoi}</div>
+                            <div className="text-xs text-muted-foreground">{r.yc.phong}</div>
+                          </TableCell>
+                          <TableCell className="hidden align-top xl:table-cell">
+                            <StatusBadge value={r.kq.ket_luan} />
+                          </TableCell>
+                          <TableCell className="pr-4 align-top">
+                            <Select value={trangThai(r)} onValueChange={(v) => doi(r, v)}>
+                              <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectGroup>
+                                  {TRANG_THAI.map((t) => (
+                                    <SelectItem key={t} value={t}>
+                                      {t}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                        </TableRow>
+                      )
+                    })}
+                </React.Fragment>
+              ))}
             </TableBody>
           </Table>
         </Card>

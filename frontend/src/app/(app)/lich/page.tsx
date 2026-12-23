@@ -28,7 +28,7 @@ export default async function LichPage() {
         description="Mọi mốc có ngày của gói thầu trên một trục: hạn việc, đóng thầu, hiệu lực báo giá, hạn giấy tờ và chứng chỉ."
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Stat
           icon={CalendarClockIcon}
           tone="primary"
