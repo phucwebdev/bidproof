@@ -21,12 +21,11 @@ export function ThemNguoiDung({ bang }: { bang: BangVaiTro }) {
         </Button>
       }
       title="Thêm tài khoản"
-      description="Gửi mật khẩu cho người dùng qua kênh riêng."
       nut="Thêm tài khoản"
       action={themNguoiDung}
     >
       <OChu label="Họ tên" name="ho_ten" required maxLength={100} />
-      <OChu label="Email" name="email" type="email" required maxLength={200} />
+      <OChu label="Tên đăng nhập" name="ten_dang_nhap" required minLength={3} maxLength={40} autoCapitalize="none" spellCheck={false} placeholder="nguyenvanan" />
       <OChon label="Phòng" name="phong" options={phongChon(bang)} />
       <OChon label="Vai trò" name="vai_tro" options={bang.vai_tro} />
       <OChu label="Mật khẩu (từ 10 ký tự)" name="mat_khau" type="password" autoComplete="new-password" required minLength={10} maxLength={200} />
@@ -59,14 +58,14 @@ export function BangNguoiDung({ ds, bang, sua, toiId }: { ds: NguoiDung[]; bang:
                   {n.ho_ten}
                   {n.id === toiId && " (bạn)"}
                 </div>
-                <div className="text-xs break-all text-muted-foreground">{n.email}</div>
+                <div className="text-xs break-all text-muted-foreground">{n.ten_dang_nhap}</div>
               </TableCell>
               <TableCell className="hidden align-top sm:table-cell">{n.phong}</TableCell>
               <TableCell className="align-top whitespace-normal">{n.ten_vai_tro}</TableCell>
-              <TableCell className="hidden pr-4 align-top md:table-cell">{n.khoa ? "Đã khóa" : n.la_mau ? "Vào không cần mật khẩu" : "Đang dùng"}</TableCell>
+              <TableCell className="hidden pr-4 align-top md:table-cell">{n.khoa ? "Đã khóa" : n.co_mat_khau ? "Đang dùng" : "Chưa có mật khẩu"}</TableCell>
               {sua && (
                 <TableCell className="pr-4 text-right align-top">
-                  {!n.la_mau && bang && (
+                  {bang && (
                     <FormDialog
                       trigger={
                         <Button variant="outline" size="sm" aria-label={`Sửa tài khoản ${n.ho_ten}`}>

@@ -27,6 +27,10 @@ services:
           property: connectionString
       - key: BIDPROOF_NAP_MAU
         value: "1"
+      # Mật khẩu lần đầu của từng nhân sự, dạng ten:mat-khau cách nhau bằng dấu phẩy.
+      # Nhập trong dashboard Render, không ghi vào repo. Thiếu biến này thì không ai đăng nhập được.
+      - key: BIDPROOF_TAI_KHOAN
+        sync: false
       - key: BIDPROOF_MIGRATE
         value: "1"
       - key: BIDPROOF_THU_THAP

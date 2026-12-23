@@ -21,7 +21,6 @@ export default async function YeuCauPage({ searchParams }: { searchParams: Promi
       <RequirementsTable
         key={`${kl ?? ""}|${ma ?? ""}`}
         rows={d.bang}
-        dem={d.dem}
         initialKl={kl ?? ""}
         initialMa={ma ?? ""}
       />

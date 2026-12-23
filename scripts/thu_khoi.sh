@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # Gọi thử BidProof đang chạy: backend sống, nối được DB, đọc trang, ghi rồi trả lại trạng thái;
 # có địa chỉ frontend thì mở thêm mọi trang Next.js (lấy số liệu từ backend).
-# Đăng nhập bằng tài khoản mẫu Trưởng phòng, nên máy chủ phải bật tài khoản mẫu (BIDPROOF_NAP_MAU=1).
+# Đăng nhập bằng trưởng phòng của gói mẫu; mật khẩu mặc định là của docker compose và cụm thử,
+# máy chủ khác thì đặt THU_TEN và THU_MAT_KHAU.
 #   ./scripts/thu_khoi.sh http://127.0.0.1:8000 [http://127.0.0.1:3000]
 set -euo pipefail
 B="${1:-http://127.0.0.1:8000}"
 FE="${2:-}"
+TEN="${THU_TEN:-nguyenhaiyen}"
+MAT_KHAU="${THU_MAT_KHAU:-may-minh-nguyenhaiyen}"
 
 doi() {
   for _ in $(seq 1 30); do
@@ -35,14 +38,11 @@ kiem 200 "readyz (Postgres)" "$B/readyz"
 kiem 303 "/ chuyển sang trang đầu" "$B/"
 kiem 401 "chưa đăng nhập thì không đọc được gói" "$B/api/goi"
 
-mau() { curl -fsS "$B/api/tai-khoan-mau" | tr '{' '\n' | grep "\"ten_vai_tro\":\"$1\"" | head -1 | grep -o '"id":[0-9]*' | cut -d: -f2; }
-phien() { curl -fsS -X POST -H 'content-type: application/json' --data "{\"id\":$1}" "$B/api/dang-nhap-mau" | grep -o '"ma_phien":"[^"]*"' | cut -d'"' -f4; }
-ID=$(mau "Trưởng phòng đấu thầu") || true
-[ -n "$ID" ] || { echo "SAI  không có tài khoản mẫu Trưởng phòng" >&2; exit 1; }
-PHIEN=$(phien "$ID")
-[ -n "$PHIEN" ] || { echo "SAI  không đăng nhập được bằng tài khoản mẫu" >&2; exit 1; }
+PHIEN=$(curl -fsS -X POST -H 'content-type: application/json' \
+  --data "{\"ten_dang_nhap\":\"$TEN\",\"mat_khau\":\"$MAT_KHAU\"}" "$B/api/dang-nhap" | grep -o '"ma_phien":"[^"]*"' | cut -d'"' -f4) || true
+[ -n "$PHIEN" ] || { echo "SAI  không đăng nhập được bằng $TEN" >&2; exit 1; }
 AI=(-H "authorization: Bearer $PHIEN")
-echo "ĐẠT  đăng nhập bằng tài khoản mẫu Trưởng phòng"
+echo "ĐẠT  đăng nhập bằng $TEN"
 
 for trang in thi-truong yeu-cau viec xac-minh kho; do
   kiem 200 "trang /$trang" "${AI[@]}" "$B/$trang"

@@ -9,7 +9,7 @@ use argon2::Argon2;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash};
 use axum::Json;
 use axum::extract::{FromRequestParts, Path, State};
-use axum::http::{StatusCode, header, request::Parts};
+use axum::http::{HeaderMap, StatusCode, header, request::Parts};
 use axum::response::IntoResponse;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -31,13 +31,11 @@ const MAT_KHAU_TOI_THIEU: usize = 10;
 #[derive(Debug, Clone, Serialize, sqlx::FromRow)]
 pub struct NguoiDung {
     pub id: i64,
-    pub email: String,
+    pub ten_dang_nhap: String,
     pub ho_ten: String,
     pub phong: String,
     pub vai_tro: String,
     pub ten_vai_tro: String,
-    /// Tài khoản mẫu, ai cũng vào được khi bật chế độ xem thử.
-    pub la_mau: bool,
     pub quyen: Vec<String>,
 }
 
@@ -46,12 +44,11 @@ impl NguoiDung {
     pub fn bo_nho() -> Self {
         Self {
             id: 0,
-            email: String::new(),
+            ten_dang_nhap: String::new(),
             ho_ten: "Người dùng thử".into(),
             phong: "Đấu thầu".into(),
             vai_tro: "truong_phong".into(),
             ten_vai_tro: "Trưởng phòng đấu thầu".into(),
-            la_mau: true,
             quyen: [
                 "xem_moi_goi",
                 "xem_ca_ho_so",
@@ -88,25 +85,22 @@ impl FromRequestParts<Arc<AppState>> for NguoiDung {
         let Some(pool) = st.kho.pool() else {
             return Ok(Self::bo_nho());
         };
-        let ma = ma_phien(p).ok_or(Loi::ChuaDangNhap)?;
+        let ma = ma_phien(&p.headers).ok_or(Loi::ChuaDangNhap)?;
         let nd: Option<Self> = sqlx::query_as(
-            "select n.id, n.email, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, n.la_mau, \
+            "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, \
              array(select q.quyen from vai_tro_quyen q where q.vai_tro = n.vai_tro order by q.quyen) as quyen \
              from phien p join nguoi_dung n on n.id = p.nguoi_dung_id join vai_tro v on v.ma = n.vai_tro \
-             where p.ma_bam = encode(sha256(convert_to($1, 'UTF8')), 'hex') and p.het_han > now() and not n.khoa \
-             and (not n.la_mau or $2)",
+             where p.ma_bam = encode(sha256(convert_to($1, 'UTF8')), 'hex') and p.het_han > now() and not n.khoa",
         )
         .bind(ma)
-        .bind(st.dang_nhap_mau)
         .fetch_optional(pool)
         .await?;
         nd.ok_or(Loi::ChuaDangNhap)
     }
 }
 
-fn ma_phien(p: &Parts) -> Option<&str> {
-    p.headers
-        .get(header::AUTHORIZATION)?
+fn ma_phien(h: &HeaderMap) -> Option<&str> {
+    h.get(header::AUTHORIZATION)?
         .to_str()
         .ok()?
         .strip_prefix("Bearer ")
@@ -153,7 +147,7 @@ async fn bam_nen(m: String) -> Result<String, Loi> {
         .context("băm mật khẩu")??)
 }
 
-/// Email không có trong hệ thống vẫn phải tốn thời gian băm như thường, để không dò được email.
+/// Tên không có trong hệ thống vẫn phải tốn thời gian băm như thường, để không dò được tên.
 static BAM_GIA: LazyLock<String> =
     LazyLock::new(|| bam("khong-ai-dung-mat-khau-nay").expect("băm được"));
 
@@ -190,7 +184,7 @@ async fn tao_phien(pool: &PgPool, id: i64) -> Result<Json<PhienMoi>, Loi> {
 
 #[derive(Deserialize)]
 pub struct DangNhap {
-    email: String,
+    ten_dang_nhap: String,
     mat_khau: String,
 }
 
@@ -199,14 +193,14 @@ pub async fn dang_nhap(
     Json(b): Json<DangNhap>,
 ) -> Result<impl IntoResponse, Loi> {
     let pool = can_pool(&st)?;
-    let sai = || Loi::SaiDuLieu("Email hoặc mật khẩu không đúng".into());
+    let sai = || Loi::SaiDuLieu("Tên đăng nhập hoặc mật khẩu không đúng".into());
     if b.mat_khau.chars().count() > 200 {
         return Err(sai());
     }
     let dong: Option<(i64, Option<String>, bool)> = sqlx::query_as(
-        "select id, mat_khau_bam, khoa or coalesce(tam_khoa_den > now(), false) from nguoi_dung where email = $1",
+        "select id, mat_khau_bam, khoa or coalesce(tam_khoa_den > now(), false) from nguoi_dung where ten_dang_nhap = $1",
     )
-    .bind(b.email.trim().to_lowercase())
+    .bind(b.ten_dang_nhap.trim().to_lowercase())
     .fetch_optional(pool)
     .await?;
     let (id, chuoi, chan) = match dong {
@@ -243,59 +237,8 @@ pub async fn dang_nhap(
     tao_phien(pool, id).await
 }
 
-#[derive(Serialize, sqlx::FromRow)]
-struct TaiKhoanMau {
-    id: i64,
-    ho_ten: String,
-    phong: String,
-    ten_vai_tro: String,
-    mo_ta: String,
-}
-
-/// Danh sách tài khoản mẫu ở trang đăng nhập; rỗng khi không bật chế độ xem thử.
-pub async fn ds_tai_khoan_mau(State(st): State<Arc<AppState>>) -> Result<impl IntoResponse, Loi> {
-    let ds: Vec<TaiKhoanMau> = match st.kho.pool() {
-        Some(pool) if st.dang_nhap_mau => {
-            sqlx::query_as(
-                "select n.id, n.ho_ten, n.phong, v.ten as ten_vai_tro, v.mo_ta from nguoi_dung n \
-                 join vai_tro v on v.ma = n.vai_tro where n.la_mau and not n.khoa order by v.thu_tu, n.id",
-            )
-            .fetch_all(pool)
-            .await?
-        }
-        _ => Vec::new(),
-    };
-    Ok(Json(ds))
-}
-
-#[derive(Deserialize)]
-pub struct ChonMau {
-    id: i64,
-}
-
-pub async fn dang_nhap_mau(
-    State(st): State<Arc<AppState>>,
-    Json(b): Json<ChonMau>,
-) -> Result<impl IntoResponse, Loi> {
-    let pool = can_pool(&st)?;
-    let co: bool = sqlx::query_scalar(
-        "select exists(select 1 from nguoi_dung where id = $1 and la_mau and not khoa)",
-    )
-    .bind(b.id)
-    .fetch_one(pool)
-    .await?;
-    if !st.dang_nhap_mau || !co {
-        return Err(Loi::KhongCo("Không có tài khoản mẫu này".into()));
-    }
-    tao_phien(pool, b.id).await
-}
-
-pub async fn dang_xuat(
-    State(st): State<Arc<AppState>>,
-    req: axum::extract::Request,
-) -> Result<StatusCode, Loi> {
-    let (p, _) = req.into_parts();
-    if let (Some(pool), Some(ma)) = (st.kho.pool(), ma_phien(&p)) {
+pub async fn dang_xuat(State(st): State<Arc<AppState>>, h: HeaderMap) -> Result<StatusCode, Loi> {
+    if let (Some(pool), Some(ma)) = (st.kho.pool(), ma_phien(&h)) {
         sqlx::query(
             "delete from phien where ma_bam = encode(sha256(convert_to($1, 'UTF8')), 'hex')",
         )
@@ -310,18 +253,68 @@ pub async fn toi(nd: NguoiDung) -> Json<NguoiDung> {
     Json(nd)
 }
 
+#[derive(Deserialize)]
+pub struct DoiMatKhau {
+    cu: String,
+    moi: String,
+}
+
+/// Tự đổi mật khẩu. Các máy khác đang đăng nhập bằng tài khoản này bị thoát, máy đang dùng thì giữ.
+pub async fn doi_mat_khau(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    h: HeaderMap,
+    Json(b): Json<DoiMatKhau>,
+) -> Result<StatusCode, Loi> {
+    let pool = can_pool(&st)?;
+    kiem_mat_khau(&b.moi)?;
+    if b.moi == b.cu {
+        return Err(Loi::SaiDuLieu("Mật khẩu mới phải khác mật khẩu cũ".into()));
+    }
+    let chuoi: Option<String> =
+        sqlx::query_scalar("select mat_khau_bam from nguoi_dung where id = $1")
+            .bind(nd.id)
+            .fetch_one(pool)
+            .await?;
+    let cu = b.cu;
+    let khop = cu.chars().count() <= 200
+        && tokio::task::spawn_blocking(move || chuoi.is_some_and(|c| dung(&cu, &c)))
+            .await
+            .context("kiểm tra mật khẩu")?;
+    if !khop {
+        return Err(Loi::SaiDuLieu("Mật khẩu đang dùng không đúng".into()));
+    }
+    let moi = bam_nen(b.moi).await?;
+    let mut tx = pool.begin().await?;
+    sqlx::query("update nguoi_dung set mat_khau_bam = $2 where id = $1")
+        .bind(nd.id)
+        .bind(moi)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query(
+        "delete from phien where nguoi_dung_id = $1 and ma_bam <> encode(sha256(convert_to($2, 'UTF8')), 'hex')",
+    )
+    .bind(nd.id)
+    .bind(ma_phien(&h).unwrap_or_default())
+    .execute(&mut *tx)
+    .await?;
+    tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 // ---------- Quản lý tài khoản ----------
 
 #[derive(Serialize, sqlx::FromRow)]
 struct DongNguoiDung {
     id: i64,
-    email: String,
+    ten_dang_nhap: String,
     ho_ten: String,
     phong: String,
     vai_tro: String,
     ten_vai_tro: String,
-    la_mau: bool,
     khoa: bool,
+    /// Chưa có mật khẩu thì người này chưa đăng nhập được.
+    co_mat_khau: bool,
 }
 
 pub async fn ds_nguoi_dung(
@@ -332,7 +325,8 @@ pub async fn ds_nguoi_dung(
         nd.can("quan_ly_nguoi_dung")?;
     }
     let ds: Vec<DongNguoiDung> = sqlx::query_as(
-        "select n.id, n.email, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, n.la_mau, n.khoa \
+        "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, n.khoa, \
+         n.mat_khau_bam is not null as co_mat_khau \
          from nguoi_dung n join vai_tro v on v.ma = n.vai_tro order by v.thu_tu, n.ho_ten, n.id",
     )
     .fetch_all(can_pool(&st)?)
@@ -374,14 +368,14 @@ pub async fn ds_vai_tro(
     ))
 }
 
-fn chan_mau(nd: &NguoiDung) -> Result<(), Loi> {
-    nd.can("quan_ly_nguoi_dung")?;
-    if nd.la_mau {
-        return Err(Loi::KhongCoQuyen(
-            "Tài khoản mẫu chỉ xem được danh sách, không sửa tài khoản".into(),
-        ));
-    }
-    Ok(())
+const TEN_SAI: &str = "Tên đăng nhập có 3 đến 40 ký tự: chữ thường không dấu, số, dấu chấm, gạch ngang hoặc gạch dưới";
+
+/// Cùng quy tắc với ràng buộc của cột `nguoi_dung.ten_dang_nhap`.
+fn ten_hop_le(t: &str) -> bool {
+    let chu = |c: char| c.is_ascii_lowercase() || c.is_ascii_digit();
+    (3..=40).contains(&t.len())
+        && t.starts_with(chu)
+        && t.chars().all(|c| chu(c) || matches!(c, '.' | '_' | '-'))
 }
 
 async fn kiem_vai_tro(pool: &PgPool, vai_tro: &str, phong: &str) -> Result<(), Loi> {
@@ -404,7 +398,7 @@ async fn kiem_vai_tro(pool: &PgPool, vai_tro: &str, phong: &str) -> Result<(), L
 
 #[derive(Deserialize)]
 pub struct NguoiDungMoi {
-    email: String,
+    ten_dang_nhap: String,
     ho_ten: String,
     phong: String,
     vai_tro: String,
@@ -416,30 +410,27 @@ pub async fn them_nguoi_dung(
     nd: NguoiDung,
     Json(b): Json<NguoiDungMoi>,
 ) -> Result<impl IntoResponse, Loi> {
-    chan_mau(&nd)?;
+    nd.can("quan_ly_nguoi_dung")?;
     let pool = can_pool(&st)?;
-    let email = o_chu("Email", &b.email, 200, true)?.to_lowercase();
-    if !email
-        .split_once('@')
-        .is_some_and(|(a, m)| !a.is_empty() && m.contains('.') && !email.contains(' '))
-    {
-        return Err(Loi::SaiDuLieu("Email không đúng dạng".into()));
+    let ten = o_chu("Tên đăng nhập", &b.ten_dang_nhap, 40, true)?.to_lowercase();
+    if !ten_hop_le(&ten) {
+        return Err(Loi::SaiDuLieu(TEN_SAI.into()));
     }
     let ho_ten = o_chu("Họ tên", &b.ho_ten, 100, true)?;
     kiem_vai_tro(pool, &b.vai_tro, &b.phong).await?;
     kiem_mat_khau(&b.mat_khau)?;
     let id: Option<i64> = sqlx::query_scalar(
-        "insert into nguoi_dung (email, ho_ten, phong, vai_tro, mat_khau_bam) values ($1, $2, $3, $4, $5) \
-         on conflict (email) do nothing returning id",
+        "insert into nguoi_dung (ten_dang_nhap, ho_ten, phong, vai_tro, mat_khau_bam) values ($1, $2, $3, $4, $5) \
+         on conflict (ten_dang_nhap) do nothing returning id",
     )
-    .bind(&email)
+    .bind(&ten)
     .bind(&ho_ten)
     .bind(&b.phong)
     .bind(&b.vai_tro)
     .bind(bam_nen(b.mat_khau).await?)
     .fetch_optional(pool)
     .await?;
-    let id = id.ok_or_else(|| Loi::XungDot("Email này đã có tài khoản".into()))?;
+    let id = id.ok_or_else(|| Loi::XungDot("Tên đăng nhập này đã có người dùng".into()))?;
     Ok((StatusCode::CREATED, Json(serde_json::json!({ "id": id }))))
 }
 
@@ -459,7 +450,7 @@ pub async fn sua_nguoi_dung(
     Path(id): Path<i64>,
     Json(b): Json<SuaNguoiDung>,
 ) -> Result<StatusCode, Loi> {
-    chan_mau(&nd)?;
+    nd.can("quan_ly_nguoi_dung")?;
     let pool = can_pool(&st)?;
     kiem_vai_tro(pool, &b.vai_tro, &b.phong).await?;
     if id == nd.id && (b.khoa || b.vai_tro != nd.vai_tro) {
@@ -476,10 +467,9 @@ pub async fn sua_nguoi_dung(
         }
         None => None,
     };
-    // Tài khoản mẫu không cần mật khẩu, đặt mật khẩu hay đổi vai trò cho nó dễ gây nhầm.
     let n = sqlx::query(
         "update nguoi_dung set phong = $2, vai_tro = $3, khoa = $4, mat_khau_bam = coalesce($5, mat_khau_bam), \
-         sai_lien_tiep = 0, tam_khoa_den = null where id = $1 and not la_mau",
+         sai_lien_tiep = 0, tam_khoa_den = null where id = $1",
     )
     .bind(id)
     .bind(&b.phong)
@@ -490,9 +480,7 @@ pub async fn sua_nguoi_dung(
     .await?
     .rows_affected();
     if n == 0 {
-        return Err(Loi::KhongCo(
-            "Không có tài khoản này, hoặc đây là tài khoản mẫu".into(),
-        ));
+        return Err(Loi::KhongCo("Không có tài khoản này".into()));
     }
     if b.khoa || doi_mat_khau {
         sqlx::query("delete from phien where nguoi_dung_id = $1")
@@ -505,17 +493,19 @@ pub async fn sua_nguoi_dung(
 
 // ---------- Tài khoản ban đầu ----------
 
-/// Tạo quản trị đầu tiên từ biến môi trường. Email đã có thì không đổi gì.
-pub async fn tao_quan_tri(pool: &PgPool, email: &str, mat_khau: &str) -> anyhow::Result<bool> {
+/// Tạo quản trị đầu tiên từ biến môi trường. Tên đã có thì không đổi gì.
+pub async fn tao_quan_tri(pool: &PgPool, ten: &str, mat_khau: &str) -> anyhow::Result<bool> {
     anyhow::ensure!(
         mat_khau.chars().count() >= MAT_KHAU_TOI_THIEU,
         "BIDPROOF_QUAN_TRI_MAT_KHAU phải có ít nhất {MAT_KHAU_TOI_THIEU} ký tự"
     );
+    let ten = ten.trim().to_lowercase();
+    anyhow::ensure!(ten_hop_le(&ten), "BIDPROOF_QUAN_TRI_TEN: {TEN_SAI}");
     let n = sqlx::query(
-        "insert into nguoi_dung (email, ho_ten, phong, vai_tro, mat_khau_bam) \
-         values ($1, 'Quản trị', 'Hành chính', 'quan_tri', $2) on conflict (email) do nothing",
+        "insert into nguoi_dung (ten_dang_nhap, ho_ten, phong, vai_tro, mat_khau_bam) \
+         values ($1, 'Quản trị', 'Hành chính', 'quan_tri', $2) on conflict (ten_dang_nhap) do nothing",
     )
-    .bind(email.trim().to_lowercase())
+    .bind(&ten)
     .bind(bam(mat_khau)?)
     .execute(pool)
     .await?
@@ -523,58 +513,19 @@ pub async fn tao_quan_tri(pool: &PgPool, email: &str, mat_khau: &str) -> anyhow:
     Ok(n > 0)
 }
 
-/// Tài khoản mẫu cho gói mẫu, trùng tên người phụ trách trong bảng yêu cầu. Không có mật khẩu.
+/// Nhân sự của gói mẫu, trùng tên người phụ trách trong bảng yêu cầu. Mật khẩu không nằm trong mã nguồn,
+/// lấy từ `BIDPROOF_TAI_KHOAN` lúc khởi động (xem `dat_mat_khau`).
 const NGUOI_MAU: [(&str, &str, &str, &str); 10] = [
-    (
-        "giamdoc@mau.bidproof",
-        "Trần Quốc Việt",
-        "Ban giám đốc",
-        "giam_doc",
-    ),
-    (
-        "truongphong@mau.bidproof",
-        "Nguyễn Hải Yến",
-        "Đấu thầu",
-        "truong_phong",
-    ),
-    (
-        "hoso1@mau.bidproof",
-        "Phan Minh Tú",
-        "Đấu thầu",
-        "nhan_vien",
-    ),
-    (
-        "hoso2@mau.bidproof",
-        "Lê Thanh Mai",
-        "Đấu thầu",
-        "nhan_vien",
-    ),
-    ("ketoan@mau.bidproof", "Đặng Thu Hà", "Kế toán", "lam_gia"),
-    (
-        "kythuat@mau.bidproof",
-        "Cao Văn Sơn",
-        "Kỹ thuật",
-        "phong_ban",
-    ),
-    ("nhansu@mau.bidproof", "Tạ Ngọc Ánh", "Nhân sự", "phong_ban"),
-    (
-        "kinhdoanh@mau.bidproof",
-        "Mai Đức Long",
-        "Kinh doanh",
-        "phong_ban",
-    ),
-    (
-        "hanhchinh@mau.bidproof",
-        "Lý Quốc Bảo",
-        "Hành chính",
-        "phong_ban",
-    ),
-    (
-        "quantri@mau.bidproof",
-        "Quản trị mẫu",
-        "Hành chính",
-        "quan_tri",
-    ),
+    ("tranquocviet", "Trần Quốc Việt", "Ban giám đốc", "giam_doc"),
+    ("nguyenhaiyen", "Nguyễn Hải Yến", "Đấu thầu", "truong_phong"),
+    ("phanminhtu", "Phan Minh Tú", "Đấu thầu", "nhan_vien"),
+    ("lethanhmai", "Lê Thanh Mai", "Đấu thầu", "nhan_vien"),
+    ("dangthuha", "Đặng Thu Hà", "Kế toán", "lam_gia"),
+    ("caovanson", "Cao Văn Sơn", "Kỹ thuật", "phong_ban"),
+    ("tangocanh", "Tạ Ngọc Ánh", "Nhân sự", "phong_ban"),
+    ("maiduclong", "Mai Đức Long", "Kinh doanh", "phong_ban"),
+    ("lyquocbao", "Lý Quốc Bảo", "Hành chính", "phong_ban"),
+    ("quantri", "Quản trị", "Hành chính", "quan_tri"),
 ];
 
 pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
@@ -583,12 +534,12 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
         .execute(&mut *tx)
         .await?;
     let mut moi = 0;
-    for (email, ho_ten, phong, vai_tro) in NGUOI_MAU {
+    for (ten, ho_ten, phong, vai_tro) in NGUOI_MAU {
         moi += sqlx::query(
-            "insert into nguoi_dung (email, ho_ten, phong, vai_tro, la_mau) values ($1, $2, $3, $4, true) \
-             on conflict (email) do nothing",
+            "insert into nguoi_dung (ten_dang_nhap, ho_ten, phong, vai_tro) values ($1, $2, $3, $4) \
+             on conflict (ten_dang_nhap) do nothing",
         )
-        .bind(email)
+        .bind(ten)
         .bind(ho_ten)
         .bind(phong)
         .bind(vai_tro)
@@ -599,23 +550,78 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
     // Chỉ gắn vào gói mẫu ở lần đầu, để lần khởi động sau không ghi đè việc đã giao lại.
     if moi > 0 {
         let ma = crate::kho::nap_ho_so_mau().goi.ma;
+        let ten_mau = NGUOI_MAU.map(|n| n.0).to_vec();
         sqlx::query(
             "insert into goi_thanh_vien (goi_id, nguoi_dung_id) select g.id, n.id from goi_thau g, nguoi_dung n \
-             where g.ma = $1 and n.la_mau and n.vai_tro <> 'quan_tri' on conflict do nothing",
+             where g.ma = $1 and n.ten_dang_nhap = any($2) and n.vai_tro <> 'quan_tri' on conflict do nothing",
         )
         .bind(&ma)
+        .bind(&ten_mau)
         .execute(&mut *tx)
         .await?;
         sqlx::query(
             "update yeu_cau y set nguoi_dung_id = n.id from goi_thau g, nguoi_dung n \
-             where y.goi_id = g.id and g.ma = $1 and n.la_mau and n.ho_ten = y.nguoi and y.nguoi_dung_id is null",
+             where y.goi_id = g.id and g.ma = $1 and n.ten_dang_nhap = any($2) and n.ho_ten = y.nguoi and y.nguoi_dung_id is null",
         )
         .bind(&ma)
+        .bind(&ten_mau)
         .execute(&mut *tx)
         .await?;
     }
     tx.commit().await?;
     Ok(())
+}
+
+pub async fn co_ai_vao_duoc(pool: &PgPool) -> anyhow::Result<bool> {
+    Ok(sqlx::query_scalar(
+        "select exists(select 1 from nguoi_dung where mat_khau_bam is not null and not khoa)",
+    )
+    .fetch_one(pool)
+    .await?)
+}
+
+/// Đặt mật khẩu lần đầu từ `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau`, cách nhau bằng dấu phẩy hoặc xuống dòng.
+/// Ai đã có mật khẩu thì giữ nguyên, nên người dùng đổi rồi thì khởi động lại không bị trả về mật khẩu cũ.
+/// Dòng sai chỉ cảnh báo, không làm máy chủ dừng, và không bao giờ ghi mật khẩu ra log.
+pub async fn dat_mat_khau(pool: &PgPool, danh_sach: &str) -> anyhow::Result<u64> {
+    let mut so = 0;
+    for dong in danh_sach.split([',', '\n']).map(str::trim) {
+        if dong.is_empty() {
+            continue;
+        }
+        let Some((ten, mk)) = dong.split_once(':') else {
+            tracing::warn!("BIDPROOF_TAI_KHOAN có dòng thiếu dấu hai chấm, bỏ qua");
+            continue;
+        };
+        let (ten, mk) = (ten.trim().to_lowercase(), mk.trim().to_string());
+        if kiem_mat_khau(&mk).is_err() {
+            tracing::warn!(
+                "BIDPROOF_TAI_KHOAN: mật khẩu của {ten} phải có từ {MAT_KHAU_TOI_THIEU} ký tự, bỏ qua"
+            );
+            continue;
+        }
+        let trong: Option<bool> = sqlx::query_scalar(
+            "select mat_khau_bam is null from nguoi_dung where ten_dang_nhap = $1",
+        )
+        .bind(&ten)
+        .fetch_optional(pool)
+        .await?;
+        match trong {
+            None => tracing::warn!("BIDPROOF_TAI_KHOAN: không có tài khoản {ten}, bỏ qua"),
+            Some(false) => {}
+            Some(true) => {
+                so += sqlx::query(
+                    "update nguoi_dung set mat_khau_bam = $2 where ten_dang_nhap = $1 and mat_khau_bam is null",
+                )
+                .bind(&ten)
+                .bind(tokio::task::spawn_blocking(move || bam(&mk)).await??)
+                .execute(pool)
+                .await?
+                .rows_affected();
+            }
+        }
+    }
+    Ok(so)
 }
 
 #[cfg(test)]
@@ -629,5 +635,24 @@ mod kiem_thu {
         assert!(dung("mat-khau-that-dai", &b));
         assert!(!dung("mat-khau-that-dai ", &b));
         assert!(!dung("x", "không phải chuỗi băm"));
+    }
+
+    #[test]
+    fn ten_dang_nhap() {
+        for t in ["nguyenhaiyen", "yen.nguyen", "ke-toan_2"] {
+            assert!(ten_hop_le(t), "{t}");
+        }
+        for t in [
+            "ab",
+            ".yen",
+            "Yen",
+            "yến",
+            "a b c",
+            "yen@cong-ty",
+            &"a".repeat(41),
+        ] {
+            assert!(!ten_hop_le(t), "{t}");
+        }
+        assert!(NGUOI_MAU.iter().all(|n| ten_hop_le(n.0)));
     }
 }

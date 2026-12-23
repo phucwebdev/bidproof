@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button"
 import { Calendar, CalendarDayButton } from "@/components/ui/calendar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { FilterBar, FilterSelect, demLuaChon } from "@/components/shared/filter-bar"
+import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ngay } from "@/lib/format"
@@ -44,7 +46,13 @@ const thangCua = (iso: string) => `Tháng ${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 
 function ConLai({ con, className }: { con: number; className?: string }) {
   return (
-    <span className={cn("so text-xs", con < 0 ? "font-medium text-destructive" : con <= 7 ? "font-medium text-warning" : "text-muted-foreground", className)}>
+    <span
+      className={cn(
+        "so text-xs",
+        con < 0 ? "font-medium text-destructive" : con <= 7 ? "font-medium text-warning" : "text-muted-foreground",
+        className,
+      )}
+    >
       {con < 0 ? `Quá hạn ${-con} ngày` : con === 0 ? "Hôm nay" : `còn ${con} ngày`}
     </span>
   )
@@ -65,7 +73,12 @@ function LoaiBadge({ m }: { m: Moc }) {
 function MocCard({ m, compact = false }: { m: Moc; compact?: boolean }) {
   const dong = m.loai === "Đóng thầu"
   return (
-    <div className={cn("flex items-center gap-2 rounded-lg border bg-card p-3 sm:gap-4", dong && "border-primary bg-primary/5 ring-1 ring-primary")}>
+    <div
+      className={cn(
+        "flex items-center gap-2 rounded-lg border bg-card p-3 sm:gap-4",
+        dong && "border-primary bg-primary/5 ring-1 ring-primary",
+      )}
+    >
       <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
         {!compact && (
           <div className="flex shrink-0 items-baseline gap-2 sm:w-24 sm:flex-col sm:gap-0.5">
@@ -99,52 +112,58 @@ function MocCard({ m, compact = false }: { m: Moc; compact?: boolean }) {
   )
 }
 
-function DongThoiGian({ moc, homNay }: { moc: Moc[]; homNay: string }) {
-  const nhom = React.useMemo(() => {
-    const out: { thang: string; ds: Moc[] }[] = []
-    for (const m of moc) {
-      const t = thangCua(m.ngay)
-      if (out.at(-1)?.thang !== t) out.push({ thang: t, ds: [] })
-      out.at(-1)!.ds.push(m)
-    }
-    return out
-  }, [moc])
-  // Vạch "Hôm nay" đặt trước mốc đầu tiên chưa qua.
-  const dauTien = moc.find((m) => m.con >= 0)?.id
-
+function DongThoiGian({ moc }: { moc: Moc[] }) {
+  const { dong, doi } = useNhomDong()
   return (
-    <div className="flex flex-col gap-8">
-      {nhom.map((g) => (
-        <section key={g.thang} className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold">{g.thang}</h2>
-          <ol className="relative flex flex-col gap-3 before:absolute before:inset-y-3 before:left-[7px] before:w-px before:bg-border">
-            {g.ds.map((m) => (
-              <React.Fragment key={m.id}>
-                {m.id === dauTien && (
-                  <li className="relative flex items-center gap-2 pl-7" aria-label="Hôm nay">
-                    <span className="absolute left-[3px] size-[9px] rounded-full bg-foreground" />
-                    <span className="text-xs font-medium">Hôm nay · {ngay(homNay)}</span>
-                    <span className="h-px flex-1 bg-foreground/20" />
-                  </li>
-                )}
-                <li className="relative pl-7">
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "absolute top-4 left-0 size-[15px] rounded-full border-[3px] border-background ring-1 ring-border",
-                      CHAM[m.loai],
-                      m.loai === "Đóng thầu" && "ring-2 ring-primary",
-                      m.con < 0 && "opacity-50",
-                    )}
-                  />
-                  <MocCard m={m} />
-                </li>
-              </React.Fragment>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+    <Card className="py-0">
+      <Table>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead className="w-28 pl-4">Ngày</TableHead>
+            <TableHead className="pr-4 sm:pr-2">Mốc</TableHead>
+            <TableHead className="hidden w-44 sm:table-cell">Loại</TableHead>
+            <TableHead className="hidden w-16 pr-4 sm:table-cell">
+              <span className="sr-only">Mở trang</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {gomNhom(moc, (m) => (m.con < 0 ? "Đã qua" : thangCua(m.ngay))).map((n) => (
+            <React.Fragment key={n.ten}>
+              <GroupRow ten={n.ten} so={n.ds.length} dong={dong.has(n.ten)} onToggle={() => doi(n.ten)} />
+              {!dong.has(n.ten) &&
+                n.ds.map((m) => (
+                  <TableRow key={m.id} className={cn(m.loai === "Đóng thầu" && "bg-primary/5 font-semibold")}>
+                    <TableCell className="pl-4 align-top">
+                      <div className="so">{ngay(m.ngay)}</div>
+                      <ConLai con={m.con} />
+                    </TableCell>
+                    <TableCell className="pr-4 align-top whitespace-normal sm:pr-2">
+                      <Link href={m.href} className="font-medium hover:underline">
+                        {m.tieuDe}
+                      </Link>
+                      <div className="text-xs font-normal text-muted-foreground">{m.phu}</div>
+                      <div className="mt-1 sm:hidden">
+                        <LoaiBadge m={m} />
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden align-top sm:table-cell">
+                      <LoaiBadge m={m} />
+                    </TableCell>
+                    <TableCell className="hidden pr-4 text-right align-top sm:table-cell">
+                      <Button variant="ghost" size="icon-sm" asChild>
+                        <Link href={m.href} aria-label={`Mở ${m.tieuDe}`}>
+                          <ArrowRightIcon />
+                        </Link>
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </React.Fragment>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
   )
 }
 
@@ -244,43 +263,50 @@ function LichThang({ moc, homNay }: { moc: Moc[]; homNay: string }) {
   )
 }
 
+const KHOANG = ["Trước đóng thầu", "30 ngày tới", "90 ngày tới"] as const
+
 export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }) {
-  const [loai, setLoai] = React.useState<string[]>([...LOAI_MOC])
-  const loc = moc.filter((m) => loai.includes(m.loai))
-  const dem = (l: LoaiMoc) => moc.filter((m) => m.loai === l).length
+  const [loai, setLoai] = React.useState("")
+  const [khoang, setKhoang] = React.useState<string>(KHOANG[0])
+  const conDong = moc.find((m) => m.loai === "Đóng thầu")?.con ?? 0
+  const gioiHan = khoang === KHOANG[0] ? conDong : khoang === KHOANG[1] ? 30 : khoang === KHOANG[2] ? 90 : Infinity
+  const trongKhoang = moc.filter((m) => m.con <= gioiHan)
+  const loc = trongKhoang.filter((m) => !loai || m.loai === loai)
 
   return (
-    <Tabs defaultValue="dong-thoi-gian" className="gap-4">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <TabsList>
-          <TabsTrigger value="dong-thoi-gian">Dòng thời gian</TabsTrigger>
+    <Tabs defaultValue="danh-sach" className="gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <FilterBar>
+          <FilterSelect label="Thời gian" value={khoang} onChange={setKhoang} options={[...KHOANG]} tatCa="Mọi mốc" />
+          <FilterSelect label="Loại mốc" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
+        </FilterBar>
+        <TabsList className="sm:ml-auto">
+          <TabsTrigger value="danh-sach">Danh sách</TabsTrigger>
           <TabsTrigger value="lich-thang">Lịch tháng</TabsTrigger>
         </TabsList>
-        <div className="-mx-4 min-w-0 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
-          <ToggleGroup type="multiple" variant="outline" size="sm" value={loai} onValueChange={setLoai} aria-label="Lọc loại mốc" className="w-max">
-            {LOAI_MOC.map((l) => (
-              <ToggleGroupItem key={l} value={l} aria-label={l}>
-                <span aria-hidden className={cn("size-2 rounded-full", CHAM[l])} />
-                {l}
-                <span className="so text-muted-foreground">{dem(l)}</span>
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
       </div>
 
       {loc.length === 0 ? (
-        <NoResults what="mốc" onReset={() => setLoai([...LOAI_MOC])} />
+        <NoResults
+          what="mốc"
+          onReset={() => {
+            setLoai("")
+            setKhoang("")
+          }}
+        />
       ) : (
         <>
-          <TabsContent value="dong-thoi-gian">
-            <DongThoiGian moc={loc} homNay={homNay} />
+          <TabsContent value="danh-sach">
+            <DongThoiGian moc={loc} />
           </TabsContent>
           <TabsContent value="lich-thang">
             <LichThang moc={loc} homNay={homNay} />
           </TabsContent>
         </>
       )}
+      <p className="text-xs text-muted-foreground">
+        Hiển thị {loc.length}/{moc.length} mốc.
+      </p>
     </Tabs>
   )
 }

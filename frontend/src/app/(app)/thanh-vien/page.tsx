@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { CheckIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/shared/page-header"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { BangNguoiDung, ThemNguoiDung } from "@/features/thanh-vien/nguoi-dung"
 import { layNguoiDung, layVaiTro } from "@/lib/api"
@@ -13,19 +13,18 @@ export const metadata: Metadata = { title: "Thành viên" }
 export default async function ThanhVienPage() {
   const t = await canMoTrang()
   const [ds, bang] = await Promise.all([layNguoiDung(), layVaiTro()])
-  const sua = t.quyen.includes("quan_ly_nguoi_dung") && !t.la_mau
+  const sua = t.quyen.includes("quan_ly_nguoi_dung")
 
   return (
     <>
-      <PageHeader title="Thành viên" description="Ai có tài khoản, giữ vai trò gì và vai trò đó làm được những việc nào.">
+      <PageHeader title="Thành viên">
         {sua && bang && <ThemNguoiDung bang={bang} />}
       </PageHeader>
       <BangNguoiDung ds={ds} bang={bang} sua={sua} toiId={t.id} />
       {bang && (
         <Card className="gap-0 pb-0">
           <CardHeader className="pb-4">
-            <CardTitle>Quyền của từng vai trò</CardTitle>
-            <CardDescription>Bảng này đọc thẳng từ cơ sở dữ liệu, cũng là bảng máy chủ dùng để cho phép hay từ chối.</CardDescription>
+            <CardTitle>Quyền theo vai trò</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto border-t px-0">
             <Table>

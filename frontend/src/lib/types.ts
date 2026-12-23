@@ -192,25 +192,18 @@ export type Quyen =
 
 export interface Toi {
   id: number
-  email: string
+  ten_dang_nhap: string
   ho_ten: string
   phong: string
   vai_tro: string
   ten_vai_tro: string
-  la_mau: boolean
   quyen: Quyen[]
 }
 
 export interface NguoiDung extends Omit<Toi, "quyen"> {
   khoa: boolean
-}
-
-export interface TaiKhoanMau {
-  id: number
-  ho_ten: string
-  phong: string
-  ten_vai_tro: string
-  mo_ta: string
+  /** Chưa có mật khẩu thì chưa đăng nhập được. */
+  co_mat_khau: boolean
 }
 
 export interface BangVaiTro {

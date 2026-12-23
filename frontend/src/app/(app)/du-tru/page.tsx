@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { PageHeader } from "@/components/shared/page-header"
 import { SourceLink } from "@/components/shared/source-link"
@@ -24,18 +25,27 @@ export default async function DuTruPage() {
         description={`Ước tính chi phí làm gói ${ty(q.gia_goi)} (${so(q.so_trang)} trang trong ${q.so_ngay} ngày) và so đơn giá mỗi trang với các gói khác.`}
       />
 
-      <BudgetCalculator
-        rows={d.du_tru.map((r) => ({
-          ten: r.hang_muc.ten,
-          don_vi: r.hang_muc.don_vi,
-          nguon: r.nguon,
-          khoi_luong: r.hang_muc.khoi_luong,
-          don_gia: r.don_gia,
-        }))}
-        duPhong={d.nc.du_phong_phan_tram}
-        giaGoi={q.gia_goi}
-        soTrang={q.so_trang}
-      />
+      {d.du_tru.length ? (
+        <BudgetCalculator
+          rows={d.du_tru.map((r) => ({
+            ten: r.hang_muc.ten,
+            don_vi: r.hang_muc.don_vi,
+            nguon: r.nguon,
+            khoi_luong: r.hang_muc.khoi_luong,
+            don_gia: r.don_gia,
+          }))}
+          duPhong={d.nc.du_phong_phan_tram}
+          giaGoi={q.gia_goi}
+          soTrang={q.so_trang}
+        />
+      ) : (
+        <Empty className="border py-10">
+          <EmptyHeader>
+            <EmptyTitle>Chưa có bảng dự trù để xem</EmptyTitle>
+            <EmptyDescription>Gói này chưa lập dự trù, hoặc tài khoản của bạn không được xem giá.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card>

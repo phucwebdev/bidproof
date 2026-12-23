@@ -13,12 +13,7 @@ export default async function GoiThauPage() {
   const [ds, bang] = await Promise.all([layDsGoi(), layVaiTro()])
   return (
     <>
-      <PageHeader
-        title="Gói thầu"
-        description={
-          t.quyen.includes("xem_moi_goi") ? "Mọi gói thầu của công ty và bước đang làm." : "Các gói bạn được thêm vào và bước đang làm."
-        }
-      >
+      <PageHeader title="Gói thầu">
         {t.quyen.includes("tao_goi") && bang && <TaoGoi linhVuc={bang.linh_vuc} />}
       </PageHeader>
       <DanhSachGoi ds={ds} />

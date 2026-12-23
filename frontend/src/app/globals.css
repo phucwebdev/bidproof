@@ -51,8 +51,8 @@
 }
 
 :root {
-  /* BidProof: mực ký và dấu đỏ. Nền giấy lạnh, xanh mực làm chủ, đỏ chỉ cho chỗ sai. */
-  --background: oklch(0.982 0.005 255);
+  /* BidProof: mực ký và dấu đỏ. Nền trắng, góc vuông; xanh mực làm chủ, đỏ chỉ cho chỗ sai. */
+  --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.035 262);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.035 262);
@@ -78,16 +78,15 @@
   --chart-3: oklch(0.55 0.2 27);
   --chart-4: oklch(0.55 0.12 158);
   --chart-5: oklch(0.62 0.14 62);
-  --radius: 0.75rem;
-  --sidebar: oklch(0.962 0.008 258);
+  --radius: 0;
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.28 0.03 262);
   --sidebar-primary: oklch(0.47 0.19 263);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent: oklch(0.955 0.014 260);
   --sidebar-accent-foreground: oklch(0.22 0.08 263);
   --sidebar-border: oklch(0.905 0.012 258);
   --sidebar-ring: oklch(0.55 0.17 263);
-  --glow: color-mix(in oklch, var(--primary) 30%, transparent);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -125,19 +124,9 @@
   }
 }
 
-@layer utilities {
-  /* Bề mặt thẻ: viền mảnh, ánh sáng phía trên ở chế độ tối. */
-  .be-mat {
-    background-image: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 2.5%, transparent), transparent 40%);
-  }
-  .vang-sang {
-    background-image:
-      radial-gradient(ellipse 90% 60% at 50% -20%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 60%);
-  }
-  .luoi-cham {
-    background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 0);
-    background-size: 22px 22px;
-  }
+/* Không bo góc ở bất kỳ đâu (yêu cầu của người dùng), kể cả rounded-full và rounded-[...]. */
+*, *::before, *::after {
+  border-radius: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

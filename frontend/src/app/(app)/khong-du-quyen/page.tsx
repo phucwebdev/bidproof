@@ -12,8 +12,8 @@ export default async function KhongDuQuyenPage() {
   const t = await toi()
   return (
     <PageHeader
-      title="Trang này ngoài quyền của bạn"
-      description={`Bạn đang vào với vai trò ${t.ten_vai_tro}. Cần xem trang này thì nhờ người quản trị đổi vai trò.`}
+      title="Bạn không xem được trang này"
+      description={`Vai trò: ${t.ten_vai_tro}`}
     >
       <Button asChild>
         <Link href={trangDau(t)}>Về trang của tôi</Link>

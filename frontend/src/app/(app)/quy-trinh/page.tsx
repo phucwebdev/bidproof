@@ -19,7 +19,7 @@ export default async function QuyTrinhPage() {
 
   return (
     <>
-      <PageHeader title="Quy trình" description={`${d.goi.ten}: đang ở bước ${q.ten_buoc}. Mỗi bước có người làm riêng và được ghi lại.`} />
+      <PageHeader title="Quy trình" />
       <CacBuoc q={q} />
       <BangGiaoViec
         ma={q.ma}

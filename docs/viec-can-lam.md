@@ -42,8 +42,8 @@ Nếu trễ thì bỏ theo thứ tự: tính liên danh và cảnh báo yêu c�
 - [x] Frontend lưu trạng thái việc qua `PUT /api/goi/{ma}/trang-thai` thay cho phiên trình duyệt
 - [x] Đăng nhập và phân quyền theo vai trò, quyền nằm trong bảng `vai_tro_quyen`
 - [ ] Hỏi người làm thầu xem sáu vai trò và ai được làm bước nào có đúng không
-- [ ] Đặt `BIDPROOF_TAI_KHOAN_MAU=0` và tạo tài khoản quản trị trước khi đưa hồ sơ thật vào
-- [ ] Người dùng tự đổi mật khẩu, quên mật khẩu qua email
+- [ ] Đặt `BIDPROOF_TAI_KHOAN` trên Render trước khi gộp phần đăng nhập, không thì không ai vào được
+- [x] Người dùng tự đổi mật khẩu
 - [ ] Nhập số nhân sự chủ chốt cần có cho gói mới
 - [ ] Ghi yêu cầu làm rõ của bên mời thầu sau khi nộp, kèm hạn trả lời
 - [ ] Trang nhập báo giá, gói tương tự và nhân sự thay cho dữ liệu mẫu trong cột `goi_thau.nghien_cuu`

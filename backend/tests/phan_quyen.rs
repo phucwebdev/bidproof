@@ -73,15 +73,14 @@ async fn dung() -> Option<(May, sqlx::PgPool)> {
     nguoi_dung::nap_nguoi_mau(&pool).await.unwrap();
     nguoi_dung::nap_nguoi_mau(&pool).await.unwrap();
     assert!(
-        nguoi_dung::tao_quan_tri(&pool, "Chu@Cong-ty.vn", "mat-khau-quan-tri")
+        nguoi_dung::tao_quan_tri(&pool, "Chu.Cong", "mat-khau-quan-tri")
             .await
             .unwrap()
     );
-    let mut st = AppState::moi(
+    let st = AppState::moi(
         Kho::postgres(pool.clone(), Duration::from_secs(30)),
         tao_dich_vu(None).unwrap(),
     );
-    st.dang_nhap_mau = true;
     Some((May(app(Arc::new(st))), pool))
 }
 
@@ -93,29 +92,54 @@ async fn phan_quyen_va_quy_trinh() {
     };
     chua_dang_nhap(&m).await;
 
-    // Mã phiên của từng tài khoản mẫu, theo họ tên.
-    let ds = m.xem("", "/api/tai-khoan-mau").await;
-    let ds = ds.as_array().unwrap().clone();
+    // Nhân sự mẫu chưa được cấp mật khẩu thì không vào được.
+    let vao = |ten: &str, mk: &str| json!({"ten_dang_nhap": ten, "mat_khau": mk});
+    let mk = "khong-ai-dung-mat-khau-nay";
+    m.lam("", "POST", "/api/dang-nhap", vao("tranquocviet", mk), 422)
+        .await;
+
+    // Cấp mỗi người một mật khẩu. Dòng sai bị bỏ qua, chạy lại không ghi đè.
+    let ds: Vec<(i64, String, String)> = sqlx::query_as(
+        "select id, ten_dang_nhap, ho_ten from nguoi_dung where mat_khau_bam is null",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
     assert_eq!(ds.len(), 10);
+    let mut cap: Vec<String> = ds
+        .iter()
+        .map(|d| format!("{0}:rieng-cua-{0}", d.1))
+        .collect();
+    cap.extend(["la-lam:mat-khau-du-dai", "thieu-dau", "phanminhtu:ngan"].map(String::from));
+    let cap = cap.join(",\n");
+    assert_eq!(nguoi_dung::dat_mat_khau(&pool, &cap).await.unwrap(), 10);
+    assert_eq!(
+        nguoi_dung::dat_mat_khau(&pool, "phanminhtu:mat-khau-khac-han")
+            .await
+            .unwrap(),
+        0
+    );
     let mut phien = std::collections::HashMap::new();
-    for t in &ds {
+    for (id, ten, ho_ten) in ds {
         let v = m
             .lam(
                 "",
                 "POST",
-                "/api/dang-nhap-mau",
-                json!({"id": t["id"]}),
+                "/api/dang-nhap",
+                vao(&ten, &format!("rieng-cua-{ten}")),
                 200,
             )
             .await;
-        phien.insert(
-            t["ho_ten"].as_str().unwrap().to_string(),
-            (
-                v["ma_phien"].as_str().unwrap().to_string(),
-                t["id"].as_i64().unwrap(),
-            ),
-        );
+        phien.insert(ho_ten, (v["ma_phien"].as_str().unwrap().to_string(), id));
     }
+    m.lam(
+        "",
+        "POST",
+        "/api/dang-nhap",
+        vao("phanminhtu", "rieng-cua-lethanhmai"),
+        422,
+    )
+    .await;
     let p = |ten: &str| phien[ten].0.as_str();
     let id = |ten: &str| phien[ten].1;
     let (gd, tp, hs1, hs2) = (
@@ -128,7 +152,7 @@ async fn phan_quyen_va_quy_trinh() {
         p("Đặng Thu Hà"),
         p("Cao Văn Sơn"),
         p("Tạ Ngọc Ánh"),
-        p("Quản trị mẫu"),
+        p("Quản trị"),
     );
 
     loc_du_lieu(&m, gd, hs1, kt, kth, ns, qt).await;
@@ -507,44 +531,27 @@ async fn het_quy_trinh(
 }
 
 async fn quan_ly_tai_khoan(m: &May, qt_mau: &str, tp: &str) {
-    let moi = json!({"email": "An@cong-ty.vn", "ho_ten": "An", "phong": "Đấu thầu", "vai_tro": "nhan_vien", "mat_khau": "mat-khau-cua-an"});
+    let moi = json!({"ten_dang_nhap": "An.Nguyen", "ho_ten": "An", "phong": "Đấu thầu", "vai_tro": "nhan_vien", "mat_khau": "mat-khau-cua-an"});
     m.lam(tp, "POST", "/api/nguoi-dung", moi.clone(), 403).await;
-    m.lam(qt_mau, "POST", "/api/nguoi-dung", moi.clone(), 403)
-        .await;
     m.xem(qt_mau, "/api/nguoi-dung").await;
 
-    let vao = |e: &str, k: &str| json!({"email": e, "mat_khau": k});
+    let vao = |e: &str, k: &str| json!({"ten_dang_nhap": e, "mat_khau": k});
     m.lam(
         "",
         "POST",
         "/api/dang-nhap",
-        vao("chu@cong-ty.vn", "sai-mat-khau"),
+        vao("chu.cong", "sai-mat-khau"),
         422,
     )
     .await;
-    m.lam(
-        "",
-        "POST",
-        "/api/dang-nhap",
-        vao("khong-co@cong-ty.vn", "x"),
-        422,
-    )
-    .await;
-    // Tài khoản mẫu không vào bằng mật khẩu được, kể cả mật khẩu giả dùng để băm.
-    m.lam(
-        "",
-        "POST",
-        "/api/dang-nhap",
-        vao("giamdoc@mau.bidproof", "khong-ai-dung-mat-khau-nay"),
-        422,
-    )
-    .await;
+    m.lam("", "POST", "/api/dang-nhap", vao("khong-co", "x"), 422)
+        .await;
     let v = m
         .lam(
             "",
             "POST",
             "/api/dang-nhap",
-            vao(" CHU@cong-ty.vn", "mat-khau-quan-tri"),
+            vao(" CHU.cong", "mat-khau-quan-tri"),
             200,
         )
         .await;
@@ -553,6 +560,9 @@ async fn quan_ly_tai_khoan(m: &May, qt_mau: &str, tp: &str) {
     let mut ngan = moi.clone();
     ngan["mat_khau"] = "ngan".into();
     m.lam(&qt, "POST", "/api/nguoi-dung", ngan, 422).await;
+    let mut ten = moi.clone();
+    ten["ten_dang_nhap"] = "yến".into();
+    m.lam(&qt, "POST", "/api/nguoi-dung", ten, 422).await;
     let mut la = moi.clone();
     la["vai_tro"] = "vua".into();
     m.lam(&qt, "POST", "/api/nguoi-dung", la, 422).await;
@@ -567,12 +577,56 @@ async fn quan_ly_tai_khoan(m: &May, qt_mau: &str, tp: &str) {
             "",
             "POST",
             "/api/dang-nhap",
-            vao("an@cong-ty.vn", "mat-khau-cua-an"),
+            vao("an.nguyen", "mat-khau-cua-an"),
             200,
         )
         .await;
     let pan = v["ma_phien"].as_str().unwrap().to_string();
     assert_eq!(m.xem(&pan, "/api/toi").await["vai_tro"], "nhan_vien");
+
+    // Tự đổi mật khẩu: máy khác bị thoát, máy đang dùng thì không.
+    let v = m
+        .lam(
+            "",
+            "POST",
+            "/api/dang-nhap",
+            vao("an.nguyen", "mat-khau-cua-an"),
+            200,
+        )
+        .await;
+    let may_khac = v["ma_phien"].as_str().unwrap().to_string();
+    let doi = |cu: &str, moi: &str| json!({"cu": cu, "moi": moi});
+    let u = "/api/toi/mat-khau";
+    m.lam(
+        "",
+        "PUT",
+        u,
+        doi("mat-khau-cua-an", "mat-khau-moi-cua-an"),
+        401,
+    )
+    .await;
+    m.lam(&pan, "PUT", u, doi("sai", "mat-khau-moi-cua-an"), 422)
+        .await;
+    m.lam(&pan, "PUT", u, doi("mat-khau-cua-an", "ngan"), 422)
+        .await;
+    m.lam(
+        &pan,
+        "PUT",
+        u,
+        doi("mat-khau-cua-an", "mat-khau-moi-cua-an"),
+        204,
+    )
+    .await;
+    m.xem(&pan, "/api/toi").await;
+    m.lam(&may_khac, "GET", "/api/toi", Value::Null, 401).await;
+    m.lam(
+        "",
+        "POST",
+        "/api/dang-nhap",
+        vao("an.nguyen", "mat-khau-cua-an"),
+        422,
+    )
+    .await;
 
     // Đổi vai trò có tác dụng ngay với phiên đang mở; khóa thì phiên hết ngay.
     let sua = |vt: &str, khoa: bool| json!({"phong": "Đấu thầu", "vai_tro": vt, "khoa": khoa});
@@ -590,12 +644,12 @@ async fn quan_ly_tai_khoan(m: &May, qt_mau: &str, tp: &str) {
         "",
         "POST",
         "/api/dang-nhap",
-        vao("an@cong-ty.vn", "mat-khau-cua-an"),
+        vao("an.nguyen", "mat-khau-moi-cua-an"),
         403,
     )
     .await;
 
-    // Không tự khóa mình; không sửa tài khoản mẫu.
+    // Không tự khóa mình.
     let toi = m.xem(&qt, "/api/toi").await["id"].clone();
     m.lam(
         &qt,
@@ -605,25 +659,25 @@ async fn quan_ly_tai_khoan(m: &May, qt_mau: &str, tp: &str) {
         409,
     )
     .await;
-    m.lam(&qt, "PUT", "/api/nguoi-dung/1", sua("quan_tri", false), 404)
-        .await;
+    m.lam(
+        &qt,
+        "PUT",
+        "/api/nguoi-dung/999999",
+        sua("quan_tri", false),
+        404,
+    )
+    .await;
 
     // Năm lần sai thì tạm khóa, mật khẩu đúng cũng phải chờ.
     for _ in 0..5 {
-        m.lam(
-            "",
-            "POST",
-            "/api/dang-nhap",
-            vao("chu@cong-ty.vn", "sai"),
-            422,
-        )
-        .await;
+        m.lam("", "POST", "/api/dang-nhap", vao("chu.cong", "sai"), 422)
+            .await;
     }
     m.lam(
         "",
         "POST",
         "/api/dang-nhap",
-        vao("chu@cong-ty.vn", "mat-khau-quan-tri"),
+        vao("chu.cong", "mat-khau-quan-tri"),
         403,
     )
     .await;

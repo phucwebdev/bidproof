@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { BangVaiTro, DuLieu, GiayTo, GoiTomTat, HoiDap, NguoiDung, QuyTrinh, TaiKhoanMau, Toi } from "@/lib/types"
+import type { BangVaiTro, DuLieu, GiayTo, GoiTomTat, HoiDap, NguoiDung, QuyTrinh, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
@@ -80,7 +80,6 @@ export const layQuyTrinh = (ma: string) => lay<QuyTrinh>(`/api/goi/${encodeURICo
 export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
 /** null khi backend chạy không có cơ sở dữ liệu. */
 export const layVaiTro = () => layHoac<BangVaiTro, null>("/api/vai-tro", 409, null)
-export const layTaiKhoanMau = () => lay<TaiKhoanMau[]>("/api/tai-khoan-mau")
 
 /** Kết quả ghi: `loi` là câu tiếng Việt backend trả về (trường `loi`), null khi ghi được. */
 export type KetQuaGhi<T = null> = { loi: string; du_lieu?: undefined } | { loi: null; du_lieu: T }

@@ -65,8 +65,10 @@ Các bước: đọc hồ sơ mời thầu, quyết định dự thầu, chuẩn
 
 Quyền của từng vai trò nằm trong bảng `vai_tro_quyen`, đổi ở đó là máy chủ theo ngay. Ngoài vai trò, người dùng phải có tên trong gói mới xem được gói đó, trừ giám đốc và trưởng phòng.
 
-- **Tài khoản mẫu:** `BIDPROOF_NAP_MAU=1` bật luôn mười tài khoản mẫu vào không cần mật khẩu. Ai mở được trang cũng vào được, nên máy chủ có hồ sơ thật phải đặt `BIDPROOF_TAI_KHOAN_MAU=0`.
-- **Tài khoản thật:** đặt `BIDPROOF_QUAN_TRI_EMAIL` và `BIDPROOF_QUAN_TRI_MAT_KHAU` để tạo quản trị đầu tiên, rồi thêm người ở trang Thành viên.
+- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập. Mật khẩu lần đầu đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì không ai vào được.
+- **Bắt đầu không có gói mẫu:** đặt `BIDPROOF_QUAN_TRI_TEN` và `BIDPROOF_QUAN_TRI_MAT_KHAU` để tạo quản trị đầu tiên, rồi thêm người ở trang Thành viên.
+- Trên Kubernetes, đặt các biến này trong secret `bidproof-tai-khoan` của namespace.
+- Mỗi người tự đổi mật khẩu ở cuối thanh bên. Quên thì quản trị đặt lại. Nhập sai năm lần thì khóa 5 phút.
 - Không đặt `DATABASE_URL` thì không có đăng nhập, ai cũng xem được dữ liệu mẫu.
 
 ## API
@@ -76,8 +78,9 @@ Trừ đăng nhập, dữ liệu mẫu, tin thầu và hai đường kiểm tra 
 | Phương thức | Đường dẫn | Việc |
 |---|---|---|
 | GET | `/api/du-lieu?sua_doi=true` | Toàn bộ số liệu cho frontend Next.js, đã tính sẵn |
-| POST | `/api/dang-nhap`, `/api/dang-xuat` | Đăng nhập bằng email và mật khẩu, trả `ma_phien`; đăng xuất |
+| POST | `/api/dang-nhap`, `/api/dang-xuat` | Đăng nhập bằng tên và mật khẩu, trả `ma_phien`; đăng xuất |
 | GET | `/api/toi`, `/api/vai-tro` | Người đang đăng nhập và quyền; bảng vai trò |
+| PUT | `/api/toi/mat-khau` | Tự đổi mật khẩu, thân `{"cu", "moi"}` |
 | GET, POST, PUT | `/api/nguoi-dung`, `/api/nguoi-dung/{id}` | Xem, thêm, sửa, khóa tài khoản |
 | POST | `/api/goi` | Tạo gói thầu |
 | GET | `/api/goi/{ma}/quy-trinh` | Bước hiện tại, bước được chuyển tiếp, người trong gói, nhật ký |

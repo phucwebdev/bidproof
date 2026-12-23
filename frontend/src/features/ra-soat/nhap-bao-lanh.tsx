@@ -11,7 +11,7 @@ export function NhapBaoLanh({ ma, thu }: { ma: string; thu: DuLieu["bao_lanh"] }
     <FormDialog
       trigger={<Button variant="outline">Nhập thư bảo lãnh</Button>}
       title="Nhập thư bảo lãnh"
-      description="Ghi đúng như trên thư. Chỗ nào không đọc được thì để trống."
+      description="Không đọc được thì để trống."
       nut="Lưu"
       action={luuBaoLanh.bind(null, ma)}
     >

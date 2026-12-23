@@ -5,7 +5,6 @@ import { CalendarClockIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { AmendmentSwitch } from "@/components/layout/amendment-switch"
@@ -35,9 +34,8 @@ export function SiteHeader({
   const trang = TEN_TRANG[pathname] ?? ""
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:rounded-t-xl md:px-6">
+    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 md:px-6">
       <SidebarTrigger className="-ml-1" />
-      <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
       <Breadcrumb className="hidden min-w-0 sm:block">
         <BreadcrumbList className="flex-nowrap">
           <BreadcrumbItem className="hidden max-w-64 truncate text-muted-foreground 2xl:inline-flex">{tenGoi}</BreadcrumbItem>
@@ -52,7 +50,7 @@ export function SiteHeader({
         <CommandMenu index={index} />
         <Tooltip>
           <TooltipTrigger asChild>
-            <Badge variant="outline" className={`h-7 gap-1.5 rounded-full bg-card px-2.5 text-[13px] ${conLai <= 14 ? "border-destructive/30 text-destructive" : ""}`} tabIndex={0}>
+            <Badge variant="outline" className={`h-8 gap-1.5 bg-card px-2.5 text-[13px] ${conLai <= 14 ? "border-destructive/30 text-destructive" : ""}`} tabIndex={0}>
               <CalendarClockIcon data-icon="inline-start" />
               <span className="so"><span className="hidden lg:inline">Đóng thầu </span>{ngayDong}</span>
               <span className="hidden text-xs text-muted-foreground xl:inline">· còn {conLai} ngày</span>
@@ -60,12 +58,7 @@ export function SiteHeader({
           </TooltipTrigger>
           <TooltipContent>{suaDoi ? `Theo văn bản sửa đổi số 1. Ngày cũ ${ngayGoc}.` : "Theo hồ sơ mời thầu ban đầu."}</TooltipContent>
         </Tooltip>
-        {coSuaDoi && (
-          <>
-            <Separator orientation="vertical" className="hidden data-[orientation=vertical]:h-4 lg:block" />
-            <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />
-          </>
-        )}
+        {coSuaDoi && <AmendmentSwitch checked={suaDoi} ngayMoi={ngayMoi} />}
       </div>
     </header>
   )

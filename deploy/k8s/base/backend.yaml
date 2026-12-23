@@ -68,6 +68,10 @@ spec:
           envFrom:
             - configMapRef:
                 name: backend-cau-hinh
+            # Khóa BIDPROOF_TAI_KHOAN hoặc BIDPROOF_QUAN_TRI_TEN và BIDPROOF_QUAN_TRI_MAT_KHAU, tạo tay một lần.
+            - secretRef:
+                name: bidproof-tai-khoan
+                optional: true
           env:
             - name: DATABASE_URL
               valueFrom:

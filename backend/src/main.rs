@@ -169,25 +169,25 @@ async fn main() -> anyhow::Result<()> {
             {
                 tracing::info!("đã nạp gói thầu mẫu vào Postgres");
             }
-            // Mặc định đi cùng gói mẫu. Nơi có hồ sơ thật thì đặt 0.
-            let dang_nhap_mau = kho.pool().is_some()
-                && match bien("BIDPROOF_TAI_KHOAN_MAU").as_deref() {
-                    Some(v) => v == "1",
-                    None => bien("BIDPROOF_NAP_MAU").as_deref() == Some("1"),
-                };
             if let Some(pool) = kho.pool() {
-                if dang_nhap_mau {
+                if bien("BIDPROOF_NAP_MAU").as_deref() == Some("1") {
                     nguoi_dung::nap_nguoi_mau(pool).await?;
-                    tracing::warn!(
-                        "tài khoản mẫu đang bật: ai mở được trang cũng đăng nhập được, đừng đưa hồ sơ thật vào"
-                    );
                 }
-                if let (Some(email), Some(mk)) = (
-                    bien("BIDPROOF_QUAN_TRI_EMAIL"),
+                if let (Some(ten), Some(mk)) = (
+                    bien("BIDPROOF_QUAN_TRI_TEN"),
                     bien("BIDPROOF_QUAN_TRI_MAT_KHAU"),
-                ) && nguoi_dung::tao_quan_tri(pool, &email, &mk).await?
+                ) && nguoi_dung::tao_quan_tri(pool, &ten, &mk).await?
                 {
                     tracing::info!("đã tạo tài khoản quản trị đầu tiên");
+                }
+                if let Some(ds) = bien("BIDPROOF_TAI_KHOAN") {
+                    let so = nguoi_dung::dat_mat_khau(pool, &ds).await?;
+                    tracing::info!("đã đặt mật khẩu lần đầu cho {so} tài khoản");
+                }
+                if !nguoi_dung::co_ai_vao_duoc(pool).await? {
+                    tracing::warn!(
+                        "chưa tài khoản nào có mật khẩu nên không ai đăng nhập được: đặt BIDPROOF_TAI_KHOAN hoặc BIDPROOF_QUAN_TRI_TEN và BIDPROOF_QUAN_TRI_MAT_KHAU"
+                    );
                 }
             }
             tracing::info!("dữ liệu: {}", kho.ten_nguon());
@@ -214,7 +214,6 @@ async fn main() -> anyhow::Result<()> {
             }
             let mut st = AppState::moi(kho, dich_vu);
             st.thu_thap = tt;
-            st.dang_nhap_mau = dang_nhap_mau;
             tracing::info!("BidProof chạy ở http://{dia_chi}");
             axum::serve(nghe, app(Arc::new(st)))
                 .with_graceful_shutdown(tat())

@@ -100,7 +100,7 @@ export async function themNguoiDung(_: TrangThaiForm, f: FormData): Promise<Tran
   return veForm(
     xong(
       ghi("/api/nguoi-dung", "POST", {
-        email: chu(f, "email"),
+        ten_dang_nhap: chu(f, "ten_dang_nhap"),
         ho_ten: chu(f, "ho_ten"),
         phong: chu(f, "phong"),
         vai_tro: chu(f, "vai_tro"),

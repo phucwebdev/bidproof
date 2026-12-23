@@ -9,6 +9,7 @@ import { AppSidebar } from "@/components/layout/app-sidebar";
 import { SiteHeader } from "@/components/layout/site-header";
 import { NguoiDungMenu } from "@/components/layout/nguoi-dung-menu";
 import { Separator } from "@/components/ui/separator";
+import { layDsGoi } from "@/lib/api";
 import { coSuaDoi, duLieuHoacTrong, toi } from "@/lib/data";
 import { conNgay, ngay } from "@/lib/format";
 
@@ -18,6 +19,7 @@ export default async function AppLayout({
   children: React.ReactNode;
 }) {
   const [d, t] = await Promise.all([duLieuHoacTrong(), toi()]);
+  const dsGoi = d ? await layDsGoi() : [];
   const sidebarMo = (await cookies()).get("sidebar_state")?.value !== "false";
 
   return (
@@ -28,6 +30,7 @@ export default async function AppLayout({
             ? { ten: d.goi.ten, ma: d.goi.ma }
             : { ten: "Chưa có gói thầu", ma: "chưa có" }
         }
+        dsGoi={dsGoi}
         dem={{
           viec: d?.bang.filter((r) => r.kq.ket_luan !== "Đạt").length ?? 0,
           ra_soat: d?.ra_soat.filter((k) => k.ket_luan !== "Đạt").length ?? 0,

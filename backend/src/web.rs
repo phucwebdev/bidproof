@@ -75,8 +75,6 @@ pub struct AppState {
     pub dich_vu: DichVu,
     /// Thu tin đấu thầu: kênh sự kiện SSE và trạng thái lượt thu.
     pub thu_thap: Arc<TrungTam>,
-    /// Cho đăng nhập bằng tài khoản mẫu, không cần mật khẩu. Chỉ bật ở nơi không có hồ sơ thật.
-    pub dang_nhap_mau: bool,
     mau: Environment<'static>,
 }
 
@@ -155,7 +153,6 @@ impl AppState {
             ck: nap_cong_khai(),
             dich_vu,
             thu_thap: Arc::new(TrungTam::default()),
-            dang_nhap_mau: false,
             mau: tao_moi_truong(),
         }
     }
@@ -663,10 +660,9 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/hoi-dap", get(api_hoi_dap))
         .route("/du-lieu-mau", get(api_du_lieu_mau))
         .route("/dang-nhap", post(nguoi_dung::dang_nhap))
-        .route("/dang-nhap-mau", post(nguoi_dung::dang_nhap_mau))
-        .route("/tai-khoan-mau", get(nguoi_dung::ds_tai_khoan_mau))
         .route("/dang-xuat", post(nguoi_dung::dang_xuat))
         .route("/toi", get(nguoi_dung::toi))
+        .route("/toi/mat-khau", put(nguoi_dung::doi_mat_khau))
         .route("/vai-tro", get(nguoi_dung::ds_vai_tro))
         .route(
             "/nguoi-dung",

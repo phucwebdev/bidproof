@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { revalidatePath } from "next/cache"
 
 import { trangDau } from "@/config/nav"
+import type { TrangThaiForm } from "@/lib/actions/quy-trinh"
 import { COOKIE_GOI, COOKIE_PHIEN, ghi, layToi } from "@/lib/api"
 
 type PhienMoi = { ma_phien: string; giay: number }
@@ -22,17 +23,18 @@ async function moPhien(p: PhienMoi): Promise<never> {
 
 export async function dangNhap(_: { loi: string } | null, f: FormData): Promise<{ loi: string }> {
   const kq = await ghi<PhienMoi>("/api/dang-nhap", "POST", {
-    email: String(f.get("email") ?? ""),
+    ten_dang_nhap: String(f.get("ten_dang_nhap") ?? ""),
     mat_khau: String(f.get("mat_khau") ?? ""),
   })
   if (kq.loi !== null) return { loi: kq.loi }
   return moPhien(kq.du_lieu)
 }
 
-export async function dangNhapMau(_: { loi: string } | null, id: number): Promise<{ loi: string }> {
-  const kq = await ghi<PhienMoi>("/api/dang-nhap-mau", "POST", { id: Number(id) })
-  if (kq.loi !== null) return { loi: kq.loi }
-  return moPhien(kq.du_lieu)
+export async function doiMatKhau(_: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  const moi = String(f.get("moi") ?? "")
+  if (moi !== String(f.get("nhap_lai") ?? "")) return { loi: "Hai lần nhập mật khẩu mới chưa giống nhau", luc: Date.now() }
+  const { loi } = await ghi("/api/toi/mat-khau", "PUT", { cu: String(f.get("cu") ?? ""), moi })
+  return { loi, luc: Date.now() }
 }
 
 export async function dangXuat() {

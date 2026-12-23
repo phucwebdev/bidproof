@@ -170,6 +170,9 @@ async fn postgres_luu_loc_thong_ke_va_bao() {
 
     for (q, so) in [
         ("loai=dau_gia", 1),
+        ("linh_vuc=giao_thong", 1),
+        ("linh_vuc=dau_gia_dat", 1),
+        ("linh_vuc=y_te", 0),
         ("tinh=T%C3%A2y%20Ninh", 1),
         ("q=LI%C3%8AN%20DANH", 1),
         ("q=100%25", 0),
@@ -198,6 +201,7 @@ async fn postgres_luu_loc_thong_ke_va_bao() {
     .unwrap();
     let (_, tk) = lay(&may, "/api/tin-thau/thong-ke").await;
     assert_eq!(tk["tong"], 2);
+    assert_eq!(tk["theo_linh_vuc"].as_array().unwrap().len(), 2);
     assert_eq!(tk["theo_ngay"].as_array().unwrap().len(), 14);
     assert_eq!(tk["lan_thu_cuoi"]["so_moi"], 2);
     let theo_tinh = tk["theo_tinh"].as_array().unwrap();
@@ -209,6 +213,13 @@ async fn postgres_luu_loc_thong_ke_va_bao() {
         Err(tokio::sync::broadcast::error::TryRecvError::Empty)
     ));
     assert_eq!(luu::tach_lai(&pool).await.unwrap(), 0);
+    sqlx::query("update tin_thau set phien_ban_tach = 1, linh_vuc = 'chua_ro'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(luu::tach_lai(&pool).await.unwrap(), 2, "tin của quy tắc cũ");
+    let (_, ds) = lay(&may, "/api/tin-thau?linh_vuc=giao_thong").await;
+    assert_eq!(ds["tong"], 1);
 
     let sai = sqlx::query(
         "insert into tin_thau (nguon, tieu_de, link, dang_luc, loai) values ('x', 'x', 'x', now(), 'dat')",

@@ -24,7 +24,6 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
   const viTri = q.cac_buoc.findIndex((b) => b.ma === q.buoc)
   // Trúng hay trượt thì đã đi hết các bước. Không dự thầu thì dừng giữa chừng, nhật ký ghi dừng ở đâu.
   const daQua = (i: number) => (ketThuc ? q.buoc !== "bo" : i < viTri)
-  const buoc = q.cac_buoc[viTri]
   const duoc = q.chuyen.filter((c) => c.duoc)
   const cho = q.chuyen.filter((c) => !c.duoc)
 
@@ -45,10 +44,11 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
     <Card>
       <CardHeader>
         <CardTitle>{ketThuc ? ketThuc.ten : `Bước ${viTri + 1}: ${q.ten_buoc}`}</CardTitle>
-        <CardDescription>
-          {ketThuc ? "Gói đã kết thúc. Diễn biến nằm trong nhật ký." : buoc?.mo_ta}
-          {!ketThuc && q.tong_yeu_cau > 0 && ` Còn ${q.chua_dat}/${q.tong_yeu_cau} yêu cầu chưa đạt.`}
-        </CardDescription>
+        {!ketThuc && q.chua_dat > 0 && (
+          <CardDescription>
+            {q.chua_dat}/{q.tong_yeu_cau} yêu cầu chưa đạt
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         <ol className="grid gap-px border bg-border sm:grid-cols-2 lg:grid-cols-7" aria-label="Các bước của gói thầu">
@@ -57,6 +57,7 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
             return (
               <li
                 key={b.ma}
+                title={b.mo_ta}
                 aria-current={hien ? "step" : undefined}
                 className={cn("flex items-center gap-2 bg-card px-3 py-2.5 text-sm", hien ? "bg-primary font-medium text-primary-foreground" : !daQua(i) && "text-muted-foreground")}
               >
@@ -88,7 +89,7 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
           <ul className="flex flex-col gap-1 text-sm text-muted-foreground">
             {cho.map((c) => (
               <li key={c.den}>
-                <span className="text-foreground">{c.ten}.</span> {c.vi_sao}.
+                <span className="text-foreground">{c.ten}</span> · {c.vi_sao}
               </li>
             ))}
           </ul>
@@ -99,7 +100,7 @@ export function CacBuoc({ q }: { q: QuyTrinh }) {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{chon?.ten}</DialogTitle>
-            <DialogDescription>Tên bạn, thời điểm và ghi chú được lưu vào nhật ký của gói.</DialogDescription>
+            <DialogDescription className="sr-only">{chon?.ten}</DialogDescription>
           </DialogHeader>
           <Field>
             <FieldLabel htmlFor="ghi-chu-buoc">{chon?.ghi_chu ?? "Ghi chú (không bắt buộc)"}</FieldLabel>

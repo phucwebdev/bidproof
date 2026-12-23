@@ -3,7 +3,8 @@
 import { SearchIcon, XIcon } from "lucide-react"
 
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { cn } from "@/lib/utils"
 
 export const TAT_CA = "__tat_ca__"
 
@@ -23,7 +24,13 @@ export function SearchInput({
       <InputGroupAddon>
         <SearchIcon />
       </InputGroupAddon>
-      <InputGroupInput type="search" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} />
+      <InputGroupInput
+        type="search"
+        aria-label={label}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
       {value && (
         <InputGroupAddon align="inline-end">
           <InputGroupButton size="icon-xs" aria-label="Xóa tìm kiếm" onClick={() => onChange("")}>
@@ -35,39 +42,87 @@ export function SearchInput({
   )
 }
 
+export interface LuaChon {
+  value: string
+  label: string
+  /** Số mục, hiện bên phải nhãn. */
+  so?: number
+}
+
+/** Dropdown lọc. `options` là danh sách phẳng, hoặc `nhom` là các nhóm có tiêu đề. Giá trị rỗng nghĩa là không lọc. */
 export function FilterSelect({
   label,
   value,
   onChange,
-  options,
+  options = [],
+  nhom,
+  tatCa = "Tất cả",
+  className,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
-  options: string[]
+  options?: (string | LuaChon)[]
+  nhom?: { ten: string; options: LuaChon[] }[]
+  /** Nhãn của mục không lọc; null thì bắt buộc chọn một mục. */
+  tatCa?: string | null
+  className?: string
 }) {
+  const ds = (nhom ?? [{ ten: "", options }]).map((n) => ({
+    ten: n.ten,
+    options: (n.options as (string | LuaChon)[]).map((o) => (typeof o === "string" ? { value: o, label: o } : o)),
+  }))
+  const nhanChon = ds.flatMap((n) => n.options).find((o) => o.value === value)?.label ?? (value || tatCa)
   return (
     <Select value={value || TAT_CA} onValueChange={(v) => onChange(v === TAT_CA ? "" : v)}>
-      <SelectTrigger aria-label={label} className="w-full sm:w-auto sm:min-w-40">
-        <span className="text-muted-foreground">{label}:</span>
-        <SelectValue />
+      <SelectTrigger
+        aria-label={label}
+        className={cn("w-full min-w-0 sm:w-auto sm:min-w-40", value && tatCa !== null && "border-primary", className)}
+      >
+        <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+          <span className="shrink-0 text-muted-foreground">{label}:</span>
+          <span className="truncate">
+            <SelectValue>{nhanChon}</SelectValue>
+          </span>
+        </span>
       </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          <SelectItem value={TAT_CA}>Tất cả</SelectItem>
-          {options.map((o) => (
-            <SelectItem key={o} value={o}>
-              {o}
-            </SelectItem>
-          ))}
-        </SelectGroup>
+      <SelectContent position="popper" align="start" className="max-h-96">
+        {tatCa !== null && (
+          <SelectGroup>
+            <SelectItem value={TAT_CA}>{tatCa}</SelectItem>
+          </SelectGroup>
+        )}
+        {ds.map((n) => (
+          <SelectGroup key={n.ten}>
+            {n.ten && <SelectLabel>{n.ten}</SelectLabel>}
+            {n.options.map((o: LuaChon) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+                {o.so != null && <span className="so text-muted-foreground">{o.so}</span>}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        ))}
       </SelectContent>
     </Select>
   )
 }
 
 export function FilterBar({ children }: { children: React.ReactNode }) {
-  return <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">{children}</div>
+  return (
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+      {children}
+    </div>
+  )
 }
 
 export const khop = (text: string, q: string) => text.toLowerCase().includes(q.trim().toLowerCase())
+
+/** Các giá trị khác nhau của một cột, kèm số dòng, cho FilterSelect. */
+export function demLuaChon<T>(rows: T[], lay: (r: T) => string, thuTu?: readonly string[]): LuaChon[] {
+  const m = new Map<string, number>()
+  for (const r of rows) m.set(lay(r), (m.get(lay(r)) ?? 0) + 1)
+  return [...m]
+    .map(([v, so]) => ({ value: v, label: v, so }))
+    .sort((a, b) => (thuTu ? thuTu.indexOf(a.value) - thuTu.indexOf(b.value) : a.label.localeCompare(b.label, "vi")))
+}

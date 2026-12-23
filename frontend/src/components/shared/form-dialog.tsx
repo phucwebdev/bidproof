@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -17,6 +18,7 @@ export function FormDialog({
   description,
   nut,
   action,
+  xong,
   children,
 }: {
   trigger: React.ReactNode
@@ -24,6 +26,8 @@ export function FormDialog({
   description?: string
   nut: string
   action: (s: TrangThaiForm, f: FormData) => Promise<TrangThaiForm>
+  /** Câu báo khi lưu xong, dùng khi trên trang không thấy gì đổi. */
+  xong?: string
   children: React.ReactNode
 }) {
   const [mo, setMo] = React.useState(false)
@@ -38,7 +42,10 @@ export function FormDialog({
     startTransition(async () => {
       const kq = await action(null, f)
       if (kq?.loi) setLoi(kq.loi)
-      else setMo(false)
+      else {
+        setMo(false)
+        if (xong) toast.success(xong)
+      }
     })
   }
 

@@ -6,7 +6,7 @@ import { toast } from "sonner"
 
 import { FormDialog, OChon, OChu } from "@/components/shared/form-dialog"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useLuu } from "@/hooks/use-luu"
@@ -44,10 +44,7 @@ export function BangGiaoViec({
   return (
     <Card className="gap-0 pb-0">
       <CardHeader className="pb-4">
-        <CardTitle>Yêu cầu và người phụ trách</CardTitle>
-        <CardDescription>
-          {suaDuoc ? "Nhập đủ yêu cầu trong hồ sơ mời thầu trước khi chốt. Chốt xong thì không thêm, xóa được." : "Bảng yêu cầu đã chốt hoặc bạn chỉ có quyền xem."}
-        </CardDescription>
+        <CardTitle>Yêu cầu</CardTitle>
         {suaDuoc && (
           <CardAction>
             <FormDialog
@@ -63,11 +60,11 @@ export function BangGiaoViec({
             >
               <OChu label="Nội dung yêu cầu" name="noi_dung" required maxLength={1000} />
               <OChon label="Cách kiểm" name="loai" options={LOAI} defaultValue="khac" />
-              <OChu label="Giấy tờ cần có" name="giay_to" required maxLength={80} placeholder="Ghi đúng tên trong kho giấy tờ" />
-              <OChu label="Trang trong hồ sơ mời thầu" name="trang" type="number" min={1} required className="so" />
+              <OChu label="Giấy tờ cần có" name="giay_to" required maxLength={80} placeholder="Đúng tên trong kho" />
+              <OChu label="Trang" name="trang" type="number" min={1} required className="so" />
               <OChon label="Phòng lo" name="phong" options={phong.map((p) => ({ ma: p, ten: p }))} />
               <OChu label="Nhóm" name="nhom" maxLength={60} placeholder="Tư cách, Tài chính, Kỹ thuật" />
-              <OChu label="Xong trước ngày đóng thầu (ngày)" name="truoc_dong_thau" type="number" min={0} max={180} defaultValue={7} required className="so" />
+              <OChu label="Xong trước đóng thầu (ngày)" name="truoc_dong_thau" type="number" min={0} max={180} defaultValue={7} required className="so" />
             </FormDialog>
           </CardAction>
         )}
@@ -94,8 +91,8 @@ export function BangGiaoViec({
                 <TableRow key={y.ma}>
                   <TableCell className="pl-4 align-top whitespace-normal">
                     <div className="font-medium">{y.giay_to || y.noi_dung}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {y.ma} · trang {y.trang} · {y.noi_dung}
+                    <div className="text-xs text-muted-foreground" title={y.noi_dung}>
+                      {y.ma} · tr. {y.trang}
                     </div>
                   </TableCell>
                   <TableCell className="hidden align-top md:table-cell">{y.phong}</TableCell>

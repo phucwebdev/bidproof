@@ -79,7 +79,7 @@ export default async function TongQuan() {
           <TriangleAlertIcon className="text-warning!" />
           <AlertTitle>Có văn bản sửa đổi số 1 chưa áp dụng</AlertTitle>
           <AlertDescription>
-            {d.van_ban_sua_doi.ngay_dong_thau && `Ngày đóng thầu dời sang ${ngay(d.van_ban_sua_doi.ngay_dong_thau)}. `}Bật công tắc ở thanh trên để tính lại hạn bảo lãnh và hạn từng việc.
+            {d.van_ban_sua_doi.ngay_dong_thau && `Ngày đóng thầu dời sang ${ngay(d.van_ban_sua_doi.ngay_dong_thau)}. `}Chọn “Sửa đổi số 1” ở thanh trên để tính lại hạn bảo lãnh và hạn từng việc.
           </AlertDescription>
         </Alert>
       )}

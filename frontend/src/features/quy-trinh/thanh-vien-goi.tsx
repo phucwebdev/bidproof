@@ -5,7 +5,7 @@ import { XIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useLuu } from "@/hooks/use-luu"
 import { boThanhVien, themThanhVien } from "@/lib/actions/quy-trinh"
@@ -25,7 +25,6 @@ export function ThanhVienGoi({ ma, ds, nguoi }: { ma: string; ds: QuyTrinh["than
     <Card>
       <CardHeader>
         <CardTitle>Người trong gói</CardTitle>
-        <CardDescription>Giám đốc và trưởng phòng xem được mọi gói. Người khác phải có tên ở đây.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {ds.length > 0 && (
@@ -50,7 +49,7 @@ export function ThanhVienGoi({ ma, ds, nguoi }: { ma: string; ds: QuyTrinh["than
         {conLai.length > 0 && (
           <Select value="" disabled={dangGui} onValueChange={(v) => lam(() => themThanhVien(ma, Number(v)))}>
             <SelectTrigger className="w-full" aria-label="Thêm người vào gói">
-              <SelectValue placeholder="Thêm người vào gói" />
+              <SelectValue placeholder="Thêm người" />
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>

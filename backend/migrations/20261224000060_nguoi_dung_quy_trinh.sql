@@ -65,13 +65,12 @@ insert into vai_tro_quyen (vai_tro, quyen) values
 
 create table nguoi_dung (
     id             bigint generated always as identity primary key,
-    email          text not null unique check (email = lower(email) and char_length(email) between 3 and 200),
+    ten_dang_nhap  text not null unique check (ten_dang_nhap ~ '^[a-z0-9][a-z0-9._-]{2,39}$'),
     ho_ten         text not null check (char_length(ho_ten) between 1 and 100),
     phong          text not null check (phong in ('Ban giám đốc', 'Đấu thầu', 'Kế toán', 'Kỹ thuật', 'Nhân sự', 'Kinh doanh', 'Hành chính')),
     vai_tro        text not null references vai_tro (ma),
-    -- Chuỗi băm argon2id. Để trống với tài khoản mẫu: không đăng nhập bằng mật khẩu được.
+    -- Chuỗi băm argon2id. Để trống thì chưa đăng nhập được, chờ quản trị đặt mật khẩu.
     mat_khau_bam   text,
-    la_mau         boolean not null default false,
     khoa           boolean not null default false,
     sai_lien_tiep  integer not null default 0,
     tam_khoa_den   timestamptz,
