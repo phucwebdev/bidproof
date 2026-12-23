@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Bước 1: cài thư viện. Chỉ chạy lại khi package.json hoặc pnpm-lock.yaml đổi.
-FROM node:22-bookworm-slim AS thu_vien
+FROM node:22-trixie-slim AS thu_vien
 WORKDIR /app
 RUN npm install -g pnpm@10 --no-fund --no-audit
 COPY package.json pnpm-lock.yaml ./
@@ -14,7 +14,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 NEXT_OUTPUT=standalone
 RUN pnpm build
 
 # Bước 3: chạy. Distroless Node, không shell, người dùng không phải root (uid 65532).
-FROM gcr.io/distroless/nodejs22-debian12:nonroot
+FROM gcr.io/distroless/nodejs22-debian13:nonroot
 WORKDIR /app
 ARG GIT_SHA=dev
 LABEL org.opencontainers.image.title="bidproof-frontend" \
