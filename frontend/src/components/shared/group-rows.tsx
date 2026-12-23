@@ -45,13 +45,13 @@ export function GroupRow({
   onToggle: () => void
 }) {
   return (
-    <TableRow className="bg-muted/60 hover:bg-muted/60">
+    <TableRow className="bg-muted/50 hover:bg-muted/50">
       <TableCell colSpan={99} className="p-0">
         <button
           type="button"
           onClick={onToggle}
           aria-expanded={!dong}
-          className="flex min-h-9 w-full items-center gap-2 px-4 py-1.5 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          className="flex min-h-8 w-full items-center gap-2 px-3 py-1 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
           <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform", dong && "-rotate-90")} />
           <span className="font-semibold">{ten}</span>

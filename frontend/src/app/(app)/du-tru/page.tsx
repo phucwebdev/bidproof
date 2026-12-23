@@ -79,12 +79,13 @@ export default async function DuTruPage() {
             </CardTitle>
           </CardHeader>
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="pl-4">Nguồn</TableHead>
+                <TableHead>Nguồn</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">Số trang</TableHead>
                 <TableHead className="hidden text-right sm:table-cell">Tổng tiền</TableHead>
                 <TableHead className="text-right">Đồng/trang</TableHead>
-                <TableHead className="pr-4">
+                <TableHead>
                   <span className="sr-only">Liên kết nguồn</span>
                 </TableHead>
               </TableRow>
@@ -92,16 +93,16 @@ export default async function DuTruPage() {
             <TableBody>
               {d.ck.don_gia_trang.map((r) => (
                 <TableRow key={r.nguon_so_lieu}>
-                  <TableCell className="pl-4 whitespace-normal">
+                  <TableCell className="whitespace-normal">
                     <div className="font-medium">{r.nguon_so_lieu}</div>
-                    <div className="so text-xs text-muted-foreground">
-                      {so(r.so_trang)} trang
-                      <span className="sm:hidden"> · {ty(r.tong_dong)}</span>
+                    <div className="so text-xs text-muted-foreground sm:hidden">
+                      {so(r.so_trang)} trang · {ty(r.tong_dong)}
                     </div>
                   </TableCell>
+                  <TableCell className="so hidden text-right sm:table-cell">{so(r.so_trang)}</TableCell>
                   <TableCell className="so hidden text-right sm:table-cell">{ty(r.tong_dong)}</TableCell>
                   <TableCell className="so text-right">{so(r.dong_moi_trang)}</TableCell>
-                  <TableCell className="pr-4 text-right">
+                  <TableCell className="text-right">
                     <SourceLink href={r.nguon} />
                   </TableCell>
                 </TableRow>

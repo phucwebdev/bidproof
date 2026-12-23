@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { FilterBar, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput } from "@/components/shared/filter-bar"
 import { InfoTip } from "@/components/shared/info-tip"
 import { NoResults } from "@/components/shared/no-results"
 import { so } from "@/lib/format"
@@ -174,7 +174,7 @@ export function NewsList({
   const conNua = muc.length < tong
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={oTim} onChange={setOTim} placeholder="Tìm tin" label="Tìm tin thầu" />
         <FilterSelect
@@ -217,7 +217,7 @@ export function NewsList({
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5">
         <p className="text-xs text-muted-foreground">
           {so(muc.length)}/{so(tong)}
         </p>

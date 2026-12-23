@@ -85,18 +85,18 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
         </CardAction>
       </CardHeader>
       <Table>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Hạng mục</TableHead>
+            <TableHead>Hạng mục</TableHead>
             <TableHead className="hidden text-right md:table-cell">Khối lượng</TableHead>
             <TableHead className="hidden text-right md:table-cell">Đơn giá (đồng)</TableHead>
-            <TableHead className="hidden pr-4 text-right md:table-cell">Thành tiền (đồng)</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Thành tiền (đồng)</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((r, i) => (
             <TableRow key={r.ten}>
-              <TableCell className="pl-4 whitespace-normal">
+              <TableCell className="whitespace-normal">
                 <span className="font-medium">{r.ten}</span>
                 <InfoTip label={r.ten} className="ml-1">
                   {r.nguon}
@@ -122,7 +122,7 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
             </TableRow>
           ))}
           <TableRow>
-            <TableCell className="pl-4">
+            <TableCell>
               <div className="font-medium">Dự phòng</div>
               <div className="mt-2 w-32 md:hidden">{o(dp, setDp, "Phần trăm dự phòng", "%")}</div>
             </TableCell>
@@ -133,16 +133,16 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={3} className="hidden pl-4 md:table-cell text-base font-semibold">
+            <TableCell colSpan={3} className="hidden md:table-cell text-base font-semibold">
               Tổng dự trù
             </TableCell>
-            <TableCell className="so pr-4 pl-4 text-right text-base font-semibold md:pl-2">
+            <TableCell className="so text-right text-base font-semibold">
               <span className="float-left md:hidden">Tổng</span>
               {thieu ? "Chưa đủ số liệu" : `${so(tong)} đồng`}
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
+            <TableCell colSpan={3} className="hidden md:table-cell">
               Còn lại
               <InfoTip label="Còn lại" className="ml-1">
                 Giá gói trừ tổng dự trù. Chưa trừ chi phí quản lý, thuế thu nhập và lãi vay, nên không phải là lãi.
@@ -159,10 +159,10 @@ export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row
             </TableCell>
           </TableRow>
           <TableRow>
-            <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
+            <TableCell colSpan={3} className="hidden md:table-cell">
               Mỗi trang
             </TableCell>
-            <TableCell className="so pr-4 pl-4 text-right md:pl-2">
+            <TableCell className="so text-right">
               <span className="float-left text-muted-foreground md:hidden">Mỗi trang</span>
               {thieu ? "Chưa tính được" : `${so(tong / soTrang)} đồng`}
             </TableCell>

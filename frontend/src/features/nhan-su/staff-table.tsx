@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -29,7 +29,7 @@ export function StaffTable({ rows, vaiTro, initialQ = "" }: { rows: Dong[]; vaiT
   })
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={q} onChange={setQ} placeholder="Tìm người" />
         <FilterSelect label="Vai trò" value={vt} onChange={setVt} options={demLuaChon(rows, (r) => r.xep_vao ?? CHUA_XEP, vaiTro)} />
@@ -56,13 +56,13 @@ export function StaffTable({ rows, vaiTro, initialQ = "" }: { rows: Dong[]; vaiT
       ) : (
         <Card className="py-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <SortableHead label="Họ tên" k="ten" sort={sort} onSort={toggle} className="pl-4" />
+                <SortableHead label="Họ tên" k="ten" sort={sort} onSort={toggle} />
                 <TableHead className="hidden sm:table-cell">Số định danh</TableHead>
                 <TableHead className="hidden lg:table-cell xl:hidden 2xl:table-cell">Làm được</TableHead>
                 <SortableHead label="Chứng chỉ" k="cc" sort={sort} onSort={toggle} className="hidden md:table-cell" />
-                <TableHead className="pr-4">Lý do chưa xếp</TableHead>
+                <TableHead>Lý do chưa xếp</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -72,7 +72,7 @@ export function StaffTable({ rows, vaiTro, initialQ = "" }: { rows: Dong[]; vaiT
                   {!dong.has(n.ten) &&
                     n.ds.map((r) => (
                       <TableRow key={`${r.nguoi.ho_ten}-${r.nguoi.so_dinh_danh ?? ""}`}>
-                        <TableCell className="pl-4 whitespace-normal">
+                        <TableCell className="whitespace-normal">
                           <div className="font-medium">{r.nguoi.ho_ten}</div>
                           <div className="so text-xs text-muted-foreground md:hidden">
                             <span className="sm:hidden">{r.nguoi.so_dinh_danh ?? "Chưa có số"} · </span>
@@ -90,7 +90,7 @@ export function StaffTable({ rows, vaiTro, initialQ = "" }: { rows: Dong[]; vaiT
                           </div>
                         </TableCell>
                         <TableCell className="so hidden md:table-cell">{ngay(r.nguoi.chung_chi_het_han) || "Chưa có"}</TableCell>
-                        <TableCell className="pr-4 whitespace-normal">
+                        <TableCell className="whitespace-normal">
                           {r.xep_vao ? null : r.tinh_trang === "Dự phòng" ? (
                             <Badge variant="outline">Dự phòng</Badge>
                           ) : (

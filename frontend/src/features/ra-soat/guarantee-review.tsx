@@ -69,23 +69,18 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Card className="py-0">
         <Table>
-          <TableHeader className="bg-muted/50">
+          <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Mục</TableHead>
-              <TableHead className="hidden md:table-cell">
-                <span className="inline-flex items-center gap-1.5">
-                  Trong thư
-                  <ArrowRightIcon className="size-3.5 text-muted-foreground" aria-hidden />
-                  Phải là
-                </span>
-              </TableHead>
-              <TableHead className="pr-4">Kết luận</TableHead>
+              <TableHead>Mục</TableHead>
+              <TableHead className="hidden md:table-cell">Trong thư</TableHead>
+              <TableHead className="hidden md:table-cell">Phải là</TableHead>
+              <TableHead>Kết luận</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {items.map((k, i) => (
               <TableRow key={k.muc} className="cursor-pointer" data-state={chon === i ? "selected" : undefined} onClick={() => setChon(i)}>
-                <TableCell className="pl-4 align-top whitespace-normal">
+                <TableCell className="align-top whitespace-normal">
                   <button
                     type="button"
                     className="-my-0.5 min-h-6 py-0.5 text-left font-medium focus-visible:underline focus-visible:outline-none"
@@ -93,15 +88,15 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
                   >
                     {k.muc}
                   </button>
-                  {k.ket_luan !== "Đạt" && <div className="text-xs text-muted-foreground">{k.ly_do}</div>}
                   <div className="mt-2 md:hidden">
                     <SoSanh k={k} />
                   </div>
                 </TableCell>
                 <TableCell className="hidden align-top whitespace-normal md:table-cell">
-                  <SoSanh k={k} />
+                  <span className={cn("inline-block px-1.5 py-0.5", NEN[k.ket_luan])}>{k.trong_ho_so}</span>
                 </TableCell>
-                <TableCell className="pr-4 align-top">
+                <TableCell className="hidden align-top font-medium whitespace-normal md:table-cell">{k.phai_la}</TableCell>
+                <TableCell className="align-top">
                   <StatusBadge value={k.ket_luan} />
                 </TableCell>
               </TableRow>
@@ -134,7 +129,7 @@ export function GuaranteeReview({ items, thu }: { items: KetQua[]; thu: { ben: s
             </p>
           </article>
           {dangChon && (
-            <div className="flex flex-col gap-1.5 text-sm xl:hidden" aria-live="polite">
+            <div className="flex flex-col gap-1.5 border-t pt-3 text-sm" aria-live="polite">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{dangChon.muc}</span>
                 <StatusBadge value={dangChon.ket_luan} />

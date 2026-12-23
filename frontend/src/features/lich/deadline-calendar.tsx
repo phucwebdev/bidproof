@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { FilterBar, FilterSelect, SoDong, demLuaChon } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SoDong, demLuaChon } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { StatusBadge } from "@/components/shared/status-badge"
@@ -44,7 +44,7 @@ const toDate = (iso: string) => {
 }
 const thangCua = (iso: string) => `Tháng ${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 
-function ConLai({ con, className }: { con: number; className?: string }) {
+function ConLai({ con, className, gon }: { con: number; className?: string; /** Trong cột "Còn": bỏ chữ "còn". */ gon?: boolean }) {
   return (
     <span
       className={cn(
@@ -53,7 +53,7 @@ function ConLai({ con, className }: { con: number; className?: string }) {
         className,
       )}
     >
-      {con < 0 ? `Quá hạn ${-con} ngày` : con === 0 ? "Hôm nay" : `còn ${con} ngày`}
+      {con < 0 ? `Quá hạn ${-con} ngày` : con === 0 ? "Hôm nay" : `${gon ? "" : "còn "}${con} ngày`}
     </span>
   )
 }
@@ -108,10 +108,11 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
   return (
     <Card className="py-0">
       <Table>
-        <TableHeader className="bg-muted/50">
+        <TableHeader>
           <TableRow>
-            <TableHead className="w-28 pl-4">Ngày</TableHead>
-            <TableHead className="pr-4 sm:pr-2">Mốc</TableHead>
+            <TableHead className="w-28">Ngày</TableHead>
+            <TableHead className="hidden w-32 sm:table-cell">Còn</TableHead>
+            <TableHead>Mốc</TableHead>
             <TableHead className="hidden w-44 sm:table-cell">Loại</TableHead>
           </TableRow>
         </TableHeader>
@@ -122,11 +123,14 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
               {!dong.has(n.ten) &&
                 n.ds.map((m) => (
                   <TableRow key={m.id} className={cn(m.loai === "Đóng thầu" && "bg-primary/5 font-semibold")}>
-                    <TableCell className="pl-4 align-top">
+                    <TableCell className="align-top sm:align-middle">
                       <div className="so">{ngay(m.ngay)}</div>
-                      <ConLai con={m.con} />
+                      <ConLai con={m.con} className="sm:hidden" />
                     </TableCell>
-                    <TableCell className="pr-4 align-top whitespace-normal sm:pr-2">
+                    <TableCell className="hidden sm:table-cell">
+                      <ConLai con={m.con} gon className="text-[13px]" />
+                    </TableCell>
+                    <TableCell className="whitespace-normal">
                       <Link href={m.href} className="font-medium hover:underline">
                         {m.tieuDe}
                       </Link>
@@ -134,7 +138,7 @@ function DongThoiGian({ moc }: { moc: Moc[] }) {
                         <LoaiBadge m={m} />
                       </div>
                     </TableCell>
-                    <TableCell className="hidden align-top sm:table-cell">
+                    <TableCell className="hidden sm:table-cell">
                       <LoaiBadge m={m} />
                     </TableCell>
                   </TableRow>
@@ -252,8 +256,8 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
   const loc = trongKhoang.filter((m) => !loai || m.loai === loai)
 
   return (
-    <Tabs defaultValue="danh-sach" className="gap-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+    <Tabs defaultValue="danh-sach" className={cn(KHUNG_BANG, "gap-0")}>
+      <div data-slot="filter-bar" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <FilterBar>
           <FilterSelect label="Thời gian" value={khoang} onChange={setKhoang} options={[...KHOANG]} tatCa="Mọi mốc" />
           <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(trongKhoang, (m) => m.loai, LOAI_MOC)} />
@@ -274,10 +278,10 @@ export function DeadlineCalendar({ moc, homNay }: { moc: Moc[]; homNay: string }
         />
       ) : (
         <>
-          <TabsContent value="danh-sach">
+          <TabsContent value="danh-sach" className="*:data-[slot=card]:border-0">
             <DongThoiGian moc={loc} />
           </TabsContent>
-          <TabsContent value="lich-thang">
+          <TabsContent value="lich-thang" className="p-3">
             <LichThang moc={loc} homNay={homNay} />
           </TabsContent>
         </>

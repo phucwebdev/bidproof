@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -29,9 +29,9 @@ const mocHan = (han: string) => {
 const TRANG_THAI = ["Chưa làm", "Đang chờ", "Đã gửi"] as const
 
 // Quá hạn tô đỏ, trong 7 ngày tô cam (cần người xem), còn lại chữ phụ.
-function ConLai({ con, className }: { con: number; className?: string }) {
+function ConLai({ con, className, gon }: { con: number; className?: string; /** Trong cột "Còn": bỏ chữ "còn". */ gon?: boolean }) {
   const mau = con < 0 ? "text-destructive" : con <= 7 ? "text-warning" : "text-muted-foreground"
-  return <span className={cn("so block text-xs", mau, className)}>{con < 0 ? "Quá hạn" : `còn ${con} ngày`}</span>
+  return <span className={cn("so block text-xs", mau, className)}>{con < 0 ? "Quá hạn" : `${gon ? "" : "còn "}${con} ngày`}</span>
 }
 
 export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }) {
@@ -75,7 +75,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
   )
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={q} onChange={setQ} placeholder="Tìm việc" />
         <FilterSelect label="Trạng thái" value={tab} onChange={setTab} options={demLuaChon(rows, trangThai, TRANG_THAI)} />
@@ -100,13 +100,15 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
       ) : (
         <Card className="py-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <SortableHead label="Hạn" k="han" sort={sort} onSort={toggle} className="hidden w-28 pl-4 sm:table-cell" />
-                <SortableHead label="Việc" k="viec" sort={sort} onSort={toggle} className="pl-4 sm:pl-2" />
+                <SortableHead label="Hạn" k="han" sort={sort} onSort={toggle} className="hidden w-28 sm:table-cell" />
+                <TableHead className="hidden w-24 sm:table-cell">Còn</TableHead>
+                <SortableHead label="Việc" k="viec" sort={sort} onSort={toggle} />
+                <TableHead className="hidden xl:table-cell">Vướng</TableHead>
                 <SortableHead label="Phụ trách" k="nguoi" sort={sort} onSort={toggle} className="hidden w-40 md:table-cell" />
                 <TableHead className="hidden w-40 xl:table-cell">Kết luận</TableHead>
-                <SortableHead label="Trạng thái" k="tt" sort={sort} onSort={toggle} className="w-32 pr-4 sm:w-36" />
+                <SortableHead label="Trạng thái" k="tt" sort={sort} onSort={toggle} className="w-32 sm:w-36" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -118,11 +120,11 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                       const con = conNgay(r.han)
                       return (
                         <TableRow key={r.yc.ma}>
-                          <TableCell className="hidden pl-4 align-top sm:table-cell">
-                            <div className="so font-medium">{ngay(r.han)}</div>
-                            <ConLai con={con} />
+                          <TableCell className="so hidden sm:table-cell">{ngay(r.han)}</TableCell>
+                          <TableCell className="hidden sm:table-cell">
+                            <ConLai con={con} gon className="text-[13px]" />
                           </TableCell>
-                          <TableCell className="pl-4 align-top whitespace-normal sm:pl-2">
+                          <TableCell className="whitespace-normal xl:min-w-52">
                             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                               <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="font-medium hover:underline">
                                 {r.yc.giay_to}
@@ -131,7 +133,7 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                                 <StatusBadge value={r.kq.ket_luan} />
                               </span>
                             </div>
-                            <div className="mt-0.5 line-clamp-1 text-xs text-muted-foreground" title={r.kq.ly_do}>
+                            <div className="mt-0.5 line-clamp-1 text-xs text-muted-foreground xl:hidden" title={r.kq.ly_do}>
                               {r.kq.ly_do}
                             </div>
                             <div className="mt-1 flex flex-col text-xs text-muted-foreground md:hidden">
@@ -142,13 +144,14 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
                               <span>{r.yc.nguoi}</span>
                             </div>
                           </TableCell>
-                          <TableCell className="hidden align-top whitespace-normal md:table-cell">
-                            {r.yc.nguoi}
+                          <TableCell className="hidden whitespace-normal xl:table-cell" title={r.kq.ly_do}>
+                            <span className="line-clamp-2">{r.kq.ly_do}</span>
                           </TableCell>
-                          <TableCell className="hidden align-top xl:table-cell">
+                          <TableCell className="hidden md:table-cell">{r.yc.nguoi}</TableCell>
+                          <TableCell className="hidden xl:table-cell">
                             <StatusBadge value={r.kq.ket_luan} />
                           </TableCell>
-                          <TableCell className="pr-4 align-top">
+                          <TableCell className="py-1 align-top sm:align-middle">
                             <Select value={trangThai(r)} onValueChange={(v) => doi(r, v)}>
                               <SelectTrigger size="sm" aria-label={`Trạng thái của ${r.yc.giay_to}`} className="w-full">
                                 <SelectValue />

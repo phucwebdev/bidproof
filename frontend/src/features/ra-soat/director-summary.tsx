@@ -69,17 +69,17 @@ export function DirectorSummary({
           )}
           <Separator />
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="pl-3">Còn vướng ({viec.length})</TableHead>
+                <TableHead>Còn vướng ({viec.length})</TableHead>
                 <TableHead className="hidden sm:table-cell">Phụ trách</TableHead>
-                <TableHead className="pr-3 text-right">Hạn</TableHead>
+                <TableHead className="text-right">Hạn</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {viec.map((v) => (
                 <TableRow key={v.giay_to}>
-                  <TableCell className="pl-3 whitespace-normal">
+                  <TableCell className="whitespace-normal">
                     <div className="flex flex-wrap items-center gap-2">
                       {v.giay_to}
                       <StatusBadge value={v.ket_luan} />
@@ -87,7 +87,7 @@ export function DirectorSummary({
                     <div className="mt-1 text-xs text-muted-foreground sm:hidden">{v.nguoi}</div>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{v.nguoi}</TableCell>
-                  <TableCell className="so pr-3 text-right align-top sm:align-middle">{v.han}</TableCell>
+                  <TableCell className="so text-right align-top sm:align-middle">{v.han}</TableCell>
                 </TableRow>
               ))}
             </TableBody>

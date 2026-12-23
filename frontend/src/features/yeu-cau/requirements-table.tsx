@@ -9,7 +9,7 @@ import { Sheet, SheetContent } from "@/components/ui/sheet"
 import { Table, TableBody, TableCell, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -59,7 +59,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
   const nhom = gomNhom(sorted, nhanNhom, gom === "Theo kết luận" ? KET_LUAN : undefined)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={KHUNG_BANG}>
       <FilterBar>
         <SearchInput value={q} onChange={setQ} placeholder="Tìm yêu cầu" />
         <FilterSelect label="Nhóm hồ sơ" value={nhomHs} onChange={setNhomHs} options={demLuaChon(rows, (r) => r.yc.nhom)} />
@@ -78,13 +78,13 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
       ) : (
         <Card className="py-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <SortableHead label="Mã" k="ma" sort={sort} onSort={toggle} className="hidden w-20 pl-4 sm:table-cell" />
-                <SortableHead label="Yêu cầu" k="yc" sort={sort} onSort={toggle} className="pl-4 sm:pl-2" />
+                <SortableHead label="Mã" k="ma" sort={sort} onSort={toggle} className="hidden w-20 sm:table-cell" />
+                <SortableHead label="Yêu cầu" k="yc" sort={sort} onSort={toggle} />
                 <SortableHead label="Phụ trách" k="nguoi" sort={sort} onSort={toggle} className="hidden w-32 md:table-cell" />
                 <SortableHead label="Trang" k="trang" sort={sort} onSort={toggle} align="right" className="hidden w-20 sm:table-cell" />
-                <SortableHead label="Kết luận" k="kl" sort={sort} onSort={toggle} className="pr-4 sm:w-40" />
+                <SortableHead label="Kết luận" k="kl" sort={sort} onSort={toggle} className="sm:w-40" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -101,8 +101,8 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
                         onClick={() => setChon(r)}
                         data-state={chon?.yc.ma === r.yc.ma ? "selected" : undefined}
                       >
-                        <TableCell className="so hidden pl-4 text-muted-foreground sm:table-cell">{r.yc.ma}</TableCell>
-                        <TableCell className="pl-4 whitespace-normal sm:pl-2">
+                        <TableCell className="so hidden text-muted-foreground sm:table-cell">{r.yc.ma}</TableCell>
+                        <TableCell className="whitespace-normal">
                           <button
                             type="button"
                             className="-my-0.5 min-h-6 py-0.5 text-left font-medium hover:underline focus-visible:underline focus-visible:outline-none"
@@ -132,7 +132,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
                           {r.yc.nguoi}
                         </TableCell>
                         <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
-                        <TableCell className="pr-4">
+                        <TableCell>
                           <StatusBadge value={r.kq.ket_luan} />
                         </TableCell>
                       </TableRow>

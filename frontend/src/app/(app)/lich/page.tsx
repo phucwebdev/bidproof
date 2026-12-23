@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { AlarmClockIcon, CalendarClockIcon, CalendarRangeIcon } from "lucide-react"
 
 import { PageHeader } from "@/components/shared/page-header"
-import { Stat } from "@/components/shared/stat"
+import { Stat, StatGrid } from "@/components/shared/stat"
 import { DeadlineCalendar } from "@/features/lich/deadline-calendar"
 import { gomMoc } from "@/features/lich/moc"
 import { duLieu } from "@/lib/data"
@@ -25,7 +25,7 @@ export default async function LichPage() {
     <>
       <PageHeader title="Lịch" />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatGrid cot={3}>
         <Stat
           icon={CalendarClockIcon}
           tone="primary"
@@ -40,7 +40,7 @@ export default async function LichPage() {
           info="Quá hạn hoặc trong 7 ngày tới."
         />
         <Stat icon={CalendarRangeIcon} tone="info" label="30 ngày tới" value={trong30} />
-      </div>
+      </StatGrid>
 
       <DeadlineCalendar moc={moc} homNay={isoHomNay} />
     </>

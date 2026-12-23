@@ -48,3 +48,17 @@ export function Stat({
     </Card>
   )
 }
+
+/** Dải số liệu: một khung viền chia ô, 3 hoặc 4 ô. Ô lẻ cuối tự kéo hết hàng ở màn hẹp. */
+export function StatGrid({ cot, children }: { cot: 3 | 4; children: React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-px border bg-border *:data-[slot=card]:border-0",
+        cot === 3 ? "max-sm:*:last:col-span-2 sm:grid-cols-3" : "lg:grid-cols-4",
+      )}
+    >
+      {children}
+    </div>
+  )
+}

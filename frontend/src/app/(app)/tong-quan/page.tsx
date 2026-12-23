@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { InfoTip } from "@/components/shared/info-tip"
-import { Stat } from "@/components/shared/stat"
+import { Stat, StatGrid } from "@/components/shared/stat"
 import { StatusBadge } from "@/components/shared/status-badge"
 import { ReadinessDonut } from "@/features/charts/readiness-donut"
 import { duLieu } from "@/lib/data"
@@ -56,7 +56,7 @@ export default async function TongQuan() {
         </Alert>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatGrid cot={4}>
         <Stat
           icon={ListChecksIcon}
           tone="success"
@@ -91,12 +91,12 @@ export default async function TongQuan() {
           label="Dự trù"
           value={d.tong ? ty(d.tong) : "Chưa đủ số"}
         />
-      </div>
+      </StatGrid>
 
       <div className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
         {/* Việc sắp đến hạn */}
         <Card className="gap-0 pb-0">
-          <CardHeader className="border-b">
+          <CardHeader>
             <CardTitle>Việc gần hạn</CardTitle>
             <CardAction>
               <Button variant="ghost" size="sm" asChild>

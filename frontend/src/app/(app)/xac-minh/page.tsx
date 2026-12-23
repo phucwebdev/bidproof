@@ -19,27 +19,27 @@ export default async function XacMinhPage() {
       />
       <VerifyList items={d.nghi_van} maGoi={d.goi.ma} daLuu={daLuu} />
       <Card className="gap-0 pb-0">
-        <CardHeader className="pb-4">
+        <CardHeader>
           <CardTitle>Câu hỏi chung</CardTitle>
         </CardHeader>
         <Table>
-          <TableHeader className="bg-muted/50">
+          <TableHeader>
             <TableRow>
-              <TableHead className="pl-4">Câu hỏi</TableHead>
-              <TableHead className="hidden pr-4 md:table-cell">Hỏi ai</TableHead>
+              <TableHead>Câu hỏi</TableHead>
+              <TableHead className="hidden md:table-cell">Hỏi ai</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {d.nc.cau_hoi_chung.map((c) => (
               <TableRow key={c.cau_hoi}>
-                <TableCell className="pl-4 align-top whitespace-normal md:pr-2">
+                <TableCell className="align-top whitespace-normal">
                   <span className="font-medium">{c.cau_hoi}</span>
                   <InfoTip label={c.cau_hoi} className="ml-1">
                     {c.vi_sao}
                     <span className="text-muted-foreground md:hidden">Hỏi: {c.hoi_ai}</span>
                   </InfoTip>
                 </TableCell>
-                <TableCell className="hidden pr-4 align-top whitespace-normal md:table-cell">{c.hoi_ai}</TableCell>
+                <TableCell className="hidden align-top whitespace-normal md:table-cell">{c.hoi_ai}</TableCell>
               </TableRow>
             ))}
           </TableBody>

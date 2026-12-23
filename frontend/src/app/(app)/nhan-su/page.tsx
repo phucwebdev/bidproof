@@ -4,7 +4,7 @@ import { UserMinusIcon, UserXIcon, UsersIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageHeader } from "@/components/shared/page-header"
-import { Stat } from "@/components/shared/stat"
+import { Stat, StatGrid } from "@/components/shared/stat"
 import { RoleSlots } from "@/features/nhan-su/role-slots"
 import { StaffTable } from "@/features/nhan-su/staff-table"
 import { duLieu } from "@/lib/data"
@@ -21,7 +21,7 @@ export default async function NhanSuPage({ searchParams }: { searchParams: Promi
         info="Mỗi người chỉ tính cho một vai trò; chứng chỉ phải còn hạn đến ngày đóng thầu."
       />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <StatGrid cot={3}>
         <Stat icon={UsersIcon} label="Cần" value={can} />
         <Stat
           icon={UserMinusIcon}
@@ -35,12 +35,12 @@ export default async function NhanSuPage({ searchParams }: { searchParams: Promi
           label="Chưa xếp"
           value={chuaXep}
         />
-      </div>
+      </StatGrid>
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <StaffTable key={q ?? ""} initialQ={q ?? ""} rows={d.xep.nguoi} vaiTro={[...Object.keys(d.goi.nhan_su_can), "Chưa xếp"]} />
         <Card className="gap-0 pb-0">
-          <CardHeader className="border-b">
+          <CardHeader>
             <CardTitle>Vai trò</CardTitle>
           </CardHeader>
           <CardContent className="px-0">

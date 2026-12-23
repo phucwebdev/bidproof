@@ -81,7 +81,7 @@ export function FilterSelect({
       <SelectTrigger
         aria-label={nhanChon ? `${label}: ${nhanChon}` : label}
         title={label}
-        className={cn("w-full min-w-0 sm:w-auto sm:min-w-32", value && tatCa !== null && "border-primary", className)}
+        className={cn("w-full min-w-0 text-[13px] sm:w-auto sm:min-w-32", value && tatCa !== null && "border-primary", className)}
       >
         <span className="flex min-w-0 items-center gap-1.5 overflow-hidden">
           {Icon && <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
@@ -112,9 +112,13 @@ export function FilterSelect({
   )
 }
 
+/** Một khung viền chung cho thanh lọc, bảng và dòng đếm bên dưới. */
+export const KHUNG_BANG =
+  "flex flex-col border bg-card *:data-[slot=filter-bar]:border-b *:data-[slot=filter-bar]:p-2.5 *:data-[slot=card]:border-0 *:data-[slot=empty]:border-0"
+
 export function FilterBar({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
+    <div data-slot="filter-bar" className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center *:data-[slot=input-group]:col-span-2">
       {children}
     </div>
   )
@@ -124,7 +128,7 @@ export function FilterBar({ children }: { children: React.ReactNode }) {
 export function SoDong({ hien, tong }: { hien: number; tong: number }) {
   if (hien === tong) return null
   return (
-    <p className="so text-xs text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
+    <p className="so border-t px-3 py-1.5 text-xs text-muted-foreground" aria-label={`Đang hiện ${hien} trên ${tong}`}>
       {hien}/{tong}
     </p>
   )

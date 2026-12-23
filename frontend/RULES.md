@@ -17,20 +17,23 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 
 ## 2. Số liệu (Stat)
 
-- Tối đa 4 ô, cùng một hàng (`grid-cols-2 lg:grid-cols-4`, 3 ô thì `sm:grid-cols-3`).
+- Tối đa 4 ô, bọc trong `<StatGrid cot={3|4}>`: một khung viền chia ô.
 - Mỗi ô chỉ có nhãn (≤ 3 từ) và số, không có dòng gợi ý. Nhãn không tự nói đủ nghĩa thì dùng `info`. `tone` theo ý nghĩa: `destructive` chỉ khi có lỗi/thiếu thật.
 - Không lặp lại số đã có trong tiêu đề hoặc bảng ngay dưới.
 
 ## 3. Thẻ (Card)
 
 - Mỗi thẻ có `CardTitle` ngắn, không dùng `CardDescription`. Lưu ý để trong `InfoTip` cạnh tiêu đề.
+- Cặp nhãn và giá trị (thông tin gói, chi tiết yêu cầu) trình bày thành bảng hai cột: cột nhãn nền nhạt, có đường kẻ giữa.
 - Không lồng thẻ trong thẻ. Danh sách bên trong thẻ dùng `divide-y`, không dùng thẻ con.
 - Liên kết sang trang khác đặt ở `CardAction` dạng `Button variant="ghost" size="sm"` + mũi tên.
 
 ## 4. Bảng
 
-- Dùng `Table` của shadcn trong `Card className="py-0"`. Đầu bảng `TableHeader className="bg-muted/50"`.
-- Cột đầu `pl-4`, cột cuối `pr-4`. Số căn phải và có `.so` (tabular).
+- Dùng `Table` của shadcn. `TableHeader` có sẵn nền, chữ đậm và đường kẻ dọc giữa các cột; không tự thêm nền hay lề cột (`pl-*`, `pr-*`).
+- Thanh lọc, bảng và dòng đếm nằm trong một khung: bọc bằng `className={KHUNG_BANG}` (`filter-bar.tsx`).
+- Mỗi loại thông tin một cột riêng, mỗi dòng một hàng chữ ở màn rộng. Chỉ dồn dòng phụ ở màn hẹp.
+- Số căn phải và có `.so` (tabular).
 - Màn hẹp: ẩn cột phụ bằng `hidden md:table-cell` / `lg:` / `xl:` và gộp thông tin vào dòng phụ dưới cột chính. Bảng không bao giờ làm tràn ngang trang.
 - Danh sách lựa chọn luôn là dropdown `FilterSelect` (có số đếm), không dùng hàng nút hay tab để lọc.
 - Bảng có thể dài trên 10 dòng thì gom nhóm bằng `GroupRow`, cho đóng mở từng nhóm.
@@ -46,7 +49,7 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 
 ## 6. Chữ
 
-- Tiêu đề trang 28px (`PageHeader`), tiêu đề thẻ 16px, nội dung 14px, chú thích 12–13px.
+- Tiêu đề trang 28px (`PageHeader`), tiêu đề thẻ 16px, nội dung 14px (trong bảng 13px), chú thích 12–13px.
 - **Ít chữ nhất có thể.** Số, biểu tượng, nhãn trạng thái nói được thì không viết câu. Không lặp thông tin đã có ở tiêu đề, đầu cột hoặc đầu nhóm.
 - Nút chính một, hai từ: “Thêm”, “Tóm tắt”. Nút phụ chỉ có biểu tượng, luôn kèm `aria-label`.
 - Không cắt: chữ trên `StatusBadge`, liên kết nguồn, loại giá trúng/dự thầu. Lưu ý “chỉ để tham khảo” chuyển vào `InfoTip`, không xóa.

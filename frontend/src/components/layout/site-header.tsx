@@ -35,7 +35,7 @@ export function SiteHeader({
             <Button
               variant="outline"
               aria-label={`Đóng thầu ${ngayDong}, ${conLai < 0 ? con : `còn ${con}`}`}
-              className={cn("so px-2.5 text-[13px]", conLai <= 14 && "border-destructive/30 text-destructive")}
+              className={cn("so gap-1 px-2.5 text-[13px]", conLai <= 14 && "border-destructive/30 text-destructive")}
             >
               <CalendarClockIcon data-icon="inline-start" />
               {ngayDong.slice(0, 5)}

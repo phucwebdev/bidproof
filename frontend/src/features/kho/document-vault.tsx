@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { ExportCsvButton } from "@/components/shared/export-csv"
-import { FilterBar, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
+import { FilterBar, KHUNG_BANG, FilterSelect, SearchInput, SoDong, demLuaChon, khop } from "@/components/shared/filter-bar"
 import { GroupRow, gomNhom, useNhomDong } from "@/components/shared/group-rows"
 import { NoResults } from "@/components/shared/no-results"
 import { SortableHead, useSort } from "@/components/shared/sortable"
@@ -86,7 +86,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
 
   return (
     <>
-      <div className="flex flex-col gap-3">
+      <div className={KHUNG_BANG}>
         <FilterBar>
           <SearchInput value={q} onChange={setQ} placeholder="Tìm giấy tờ" />
           <FilterSelect label="Loại" value={loai} onChange={setLoai} options={demLuaChon(rows, (g) => g.loai)} />
@@ -125,12 +125,12 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
         ) : (
           <Card className="py-0">
             <Table>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow>
-                  <SortableHead label="Giấy tờ" k="ten" sort={sort} onSort={toggle} className="pl-4" />
+                  <SortableHead label="Giấy tờ" k="ten" sort={sort} onSort={toggle} />
                   <TableHead className="hidden md:table-cell">Của ai</TableHead>
-                  <SortableHead label="Hết hạn" k="han" sort={sort} onSort={toggle} className="w-28 pr-4 sm:pr-2" />
-                  <TableHead className="hidden pr-4 sm:table-cell">Ghi chú</TableHead>
+                  <SortableHead label="Hết hạn" k="han" sort={sort} onSort={toggle} className="w-28" />
+                  <TableHead className="hidden sm:table-cell">Ghi chú</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -140,7 +140,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
                     {!dong.has(n.ten) &&
                       n.ds.map(({ g, them: nhapTay, id }) => (
                         <TableRow key={id}>
-                          <TableCell className="pl-4 align-top whitespace-normal">
+                          <TableCell className="align-top whitespace-normal">
                             <div className="font-medium">{g.ten}</div>
                             <div className="mt-1 text-xs text-muted-foreground md:hidden">{g.cua_ai}</div>
                             <div className="mt-1.5 sm:hidden">
@@ -148,8 +148,8 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
                             </div>
                           </TableCell>
                           <TableCell className="hidden align-top whitespace-normal md:table-cell">{g.cua_ai}</TableCell>
-                          <TableCell className="so pr-4 align-top sm:pr-2">{g.het_han ? ngay(g.het_han) : "Không ghi"}</TableCell>
-                          <TableCell className="hidden pr-4 align-top whitespace-normal sm:table-cell">
+                          <TableCell className="so align-top">{g.het_han ? ngay(g.het_han) : "Không ghi"}</TableCell>
+                          <TableCell className="hidden align-top whitespace-normal sm:table-cell">
                             <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />
                           </TableCell>
                         </TableRow>
