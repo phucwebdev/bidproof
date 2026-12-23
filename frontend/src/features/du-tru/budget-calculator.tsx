@@ -1,0 +1,165 @@
+"use client"
+
+import * as React from "react"
+import { RotateCcwIcon } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group"
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { so } from "@/lib/format"
+import { cn } from "@/lib/utils"
+
+interface Row {
+  ten: string
+  don_vi: string
+  nguon: string
+  khoi_luong: number
+  don_gia: number | null
+}
+
+const soHoac = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) || Number(s) < 0 ? NaN : Number(s))
+
+/** Tính lại tổng ngay khi sửa. Ô trống thì không ra tổng. Không lưu: các trang khác vẫn dùng dự trù ban đầu. */
+export function BudgetCalculator({ rows, duPhong, giaGoi, soTrang }: { rows: Row[]; duPhong: number; giaGoi: number; soTrang: number }) {
+  const goc = React.useMemo(
+    () => ({
+      kl: rows.map((r) => String(r.khoi_luong)),
+      dg: rows.map((r) => (r.don_gia == null ? "" : String(r.don_gia))),
+      dp: String(duPhong),
+    }),
+    [rows, duPhong],
+  )
+  const [kl, setKl] = React.useState(goc.kl)
+  const [dg, setDg] = React.useState(goc.dg)
+  const [dp, setDp] = React.useState(goc.dp)
+  const daSua = kl.join() !== goc.kl.join() || dg.join() !== goc.dg.join() || dp !== goc.dp
+
+  const thanhTien = rows.map((_, i) => soHoac(kl[i]) * soHoac(dg[i]))
+  const du = thanhTien.every((t) => !Number.isNaN(t))
+  const pDp = soHoac(dp)
+  const tong = du && !Number.isNaN(pDp) && pDp <= 100 ? thanhTien.reduce((a, b) => a + b, 0) * (1 + pDp / 100) : NaN
+  const thieu = Number.isNaN(tong)
+  const con = giaGoi - tong
+
+  const o = (value: string, set: (v: string) => void, label: string, don?: string) => (
+    <InputGroup className="ml-auto h-8 w-full min-w-28 sm:w-36">
+      <InputGroupInput
+        inputMode="decimal"
+        value={value}
+        onChange={(e) => set(e.target.value)}
+        aria-label={label}
+        aria-invalid={Number.isNaN(soHoac(value)) || undefined}
+        className="so text-right"
+      />
+      {don && (
+        <InputGroupAddon align="inline-end">
+          <InputGroupText>{don}</InputGroupText>
+        </InputGroupAddon>
+      )}
+    </InputGroup>
+  )
+
+  return (
+    <Card className="pb-0">
+      <CardHeader>
+        <CardTitle>Bảng dự trù</CardTitle>
+        <CardDescription>Sửa khối lượng hoặc đơn giá để xem tổng thay đổi ngay; thay đổi không được lưu.</CardDescription>
+        <CardAction>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!daSua}
+            onClick={() => {
+              setKl(goc.kl)
+              setDg(goc.dg)
+              setDp(goc.dp)
+            }}
+          >
+            <RotateCcwIcon data-icon="inline-start" />
+            Khôi phục
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <Table>
+        <TableHeader className="bg-muted/50">
+          <TableRow>
+            <TableHead className="pl-4">Hạng mục</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Khối lượng</TableHead>
+            <TableHead className="hidden text-right md:table-cell">Đơn giá (đồng)</TableHead>
+            <TableHead className="hidden pr-4 text-right md:table-cell">Thành tiền (đồng)</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((r, i) => (
+            <TableRow key={r.ten}>
+              <TableCell className="pl-4 whitespace-normal">
+                <div className="font-medium">{r.ten}</div>
+                <div className="text-xs text-muted-foreground">{r.nguon}</div>
+                <div className="mt-2 grid grid-cols-2 gap-2 md:hidden">
+                  {o(kl[i], (v) => setKl((p) => p.map((x, j) => (j === i ? v : x))), `Khối lượng ${r.ten}`, r.don_vi)}
+                  {o(dg[i], (v) => setDg((p) => p.map((x, j) => (j === i ? v : x))), `Đơn giá ${r.ten}`, "đ")}
+                  <div className="so col-span-2 text-right text-sm">
+                    <span className="text-muted-foreground">Thành tiền </span>
+                    {Number.isNaN(thanhTien[i]) ? "Chưa có" : so(thanhTien[i])}
+                  </div>
+                </div>
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                {o(kl[i], (v) => setKl((p) => p.map((x, j) => (j === i ? v : x))), `Khối lượng ${r.ten}`, r.don_vi)}
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                {o(dg[i], (v) => setDg((p) => p.map((x, j) => (j === i ? v : x))), `Đơn giá ${r.ten}`)}
+              </TableCell>
+              <TableCell className={cn("so hidden pr-4 text-right md:table-cell", Number.isNaN(thanhTien[i]) && "text-muted-foreground")}>
+                {Number.isNaN(thanhTien[i]) ? "Chưa có" : so(thanhTien[i])}
+              </TableCell>
+            </TableRow>
+          ))}
+          <TableRow>
+            <TableCell className="pl-4">
+              <div className="font-medium">Dự phòng</div>
+              <div className="text-xs text-muted-foreground">Phần trăm trên tổng các hạng mục</div>
+              <div className="mt-2 w-32 md:hidden">{o(dp, setDp, "Phần trăm dự phòng", "%")}</div>
+            </TableCell>
+            <TableCell className="hidden md:table-cell">{o(dp, setDp, "Phần trăm dự phòng", "%")}</TableCell>
+            <TableCell className="hidden md:table-cell" />
+            <TableCell className="hidden md:table-cell" />
+          </TableRow>
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell colSpan={3} className="hidden pl-4 md:table-cell text-base font-semibold">
+              Tổng dự trù
+            </TableCell>
+            <TableCell className="so pr-4 pl-4 text-right text-base font-semibold md:pl-2">
+              <span className="float-left md:hidden">Tổng</span>
+              {thieu ? "Chưa đủ số liệu" : `${so(tong)} đồng`}
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
+              Còn lại so với giá gói
+            </TableCell>
+            <TableCell className={cn("so pr-4 pl-4 text-right whitespace-normal md:pl-2", !thieu && con < 0 && "text-destructive")}>
+              <span className="block text-left text-muted-foreground md:hidden">Còn lại so với giá gói</span>
+              {thieu ? "Chưa tính được" : `${so(con)} đồng (${((100 * con) / giaGoi).toFixed(1).replace(".", ",")}%)`}
+            </TableCell>
+          </TableRow>
+          <TableRow>
+            <TableCell colSpan={3} className="hidden pl-4 md:table-cell">
+              Dự trù trên mỗi trang
+            </TableCell>
+            <TableCell className="so pr-4 pl-4 text-right md:pl-2">
+              <span className="float-left text-muted-foreground md:hidden">Mỗi trang</span>
+              {thieu ? "Chưa tính được" : `${so(tong / soTrang)} đồng`}
+            </TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
+      <CardFooter className="border-t py-3 text-xs text-muted-foreground">
+        Phần còn lại chưa trừ chi phí quản lý công ty, thuế thu nhập và lãi vay, nên không phải là lãi.
+      </CardFooter>
+    </Card>
+  )
+}

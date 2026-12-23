@@ -1,0 +1,146 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body), "Segoe UI", Arial, sans-serif;
+  --font-heading: var(--font-display), var(--font-body), "Segoe UI", sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* BidProof: mực ký và dấu đỏ. Nền giấy lạnh, xanh mực làm chủ, đỏ chỉ cho chỗ sai. */
+  --background: oklch(0.982 0.005 255);
+  --foreground: oklch(0.2 0.035 262);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.035 262);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.035 262);
+  --primary: oklch(0.47 0.19 263);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.955 0.014 260);
+  --secondary-foreground: oklch(0.3 0.1 263);
+  --muted: oklch(0.962 0.008 258);
+  --muted-foreground: oklch(0.5 0.03 260);
+  --accent: oklch(0.948 0.022 262);
+  --accent-foreground: oklch(0.32 0.13 263);
+  --destructive: oklch(0.55 0.2 27);
+  --success: oklch(0.52 0.12 158);
+  --warning: oklch(0.55 0.13 62);
+  --info: oklch(0.55 0.11 225);
+  --border: oklch(0.905 0.012 258);
+  --input: oklch(0.88 0.014 258);
+  --ring: oklch(0.55 0.17 263);
+  --chart-1: oklch(0.5 0.19 263);
+  --chart-2: oklch(0.72 0.1 255);
+  --chart-3: oklch(0.55 0.2 27);
+  --chart-4: oklch(0.55 0.12 158);
+  --chart-5: oklch(0.62 0.14 62);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.962 0.008 258);
+  --sidebar-foreground: oklch(0.28 0.03 262);
+  --sidebar-primary: oklch(0.47 0.19 263);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.22 0.08 263);
+  --sidebar-border: oklch(0.905 0.012 258);
+  --sidebar-ring: oklch(0.55 0.17 263);
+  --glow: color-mix(in oklch, var(--primary) 30%, transparent);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overflow-x: clip;
+  }
+  h1, h2, h3, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.022em;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 28%, transparent);
+    color: var(--foreground);
+  }
+  .so {
+    font-variant-numeric: tabular-nums;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--foreground) 18%, transparent) transparent;
+  }
+}
+
+@layer utilities {
+  /* Bề mặt thẻ: viền mảnh, ánh sáng phía trên ở chế độ tối. */
+  .be-mat {
+    background-image: linear-gradient(180deg, color-mix(in oklch, var(--foreground) 2.5%, transparent), transparent 40%);
+  }
+  .vang-sang {
+    background-image:
+      radial-gradient(ellipse 90% 60% at 50% -20%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 60%);
+  }
+  .luoi-cham {
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in oklch, var(--foreground) 9%, transparent) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

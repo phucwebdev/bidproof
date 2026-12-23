@@ -18,46 +18,41 @@ Công cụ cho nhân viên phòng đấu thầu ở công ty số hóa tài li�
 
 Việc tiếp theo nằm ở [docs/viec-can-lam.md](docs/viec-can-lam.md).
 
-## Chạy thử
+## Chạy
 
-Cần Python 3.11 trở lên.
+Cần Python 3.11+, Node 20+ và pnpm.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+# Backend: FastAPI ở cổng 8000
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt
-uvicorn bidproof.main:app --reload
+uvicorn bidproof.main:app --port 8000
+
+# Frontend: Next.js ở cổng 3000
+cd frontend
+pnpm install && pnpm dev
 ```
 
-Mở http://127.0.0.1:8000, bấm "Áp dụng văn bản sửa đổi" để thấy hạn bảo lãnh đổi theo ngày đóng thầu mới. Chạy kiểm thử bằng `pytest`.
-
-Muốn gửi bản xem thử cho người không cài Python thì gộp mọi trang thành một tệp:
-
-```bash
-python -m scripts.xuat_demo demo.html
-```
+Bật "Áp dụng văn bản sửa đổi số 1" ở thanh trên để thấy hạn bảo lãnh đổi theo ngày đóng thầu mới.
+Kiểm thử: `cd backend && pytest`, `cd frontend && pnpm exec tsc --noEmit && pnpm lint`.
 
 ## Mã nguồn
 
 ```
-bidproof/
-  main.py         các trang
-  mo_hinh.py      kiểu dữ liệu dùng chung
-  quy_tac/        tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
-  vnpt/           SmartReader, SmartBot, eKYC: khung chung và bản mẫu
-  templates/, static/   giao diện và logo
-du_lieu_mau/      gói thầu giả
-du_lieu_cong_khai/ số liệu thật từ báo và trang bán hàng, có nguồn
-scripts/          xuất bản demo một tệp
-tests/
+backend/    FastAPI + quy tắc Python, dữ liệu, kiểm thử (xem backend/README.md)
+frontend/   Next.js + shadcn/ui, quy ước trang trong frontend/RULES.md (xem frontend/README.md)
+docs/       tài liệu, bộ công cụ thiết kế
+DESIGN.md   hệ thống thiết kế
+PRODUCT.md  người dùng, mục đích, nguyên tắc sản phẩm
 ```
 
 ## Quy ước
 
 - Không đủ dữ liệu thì kết luận là "Chưa kiểm được", không ghi "Đạt".
-- Ngày, số tiền và xếp người tính bằng quy tắc trong `quy_tac/`, không để mô hình ngôn ngữ đoán.
-- Điểm nghi vấn chỉ nêu số liệu và người cần hỏi, không kết luận ai sai. Ngưỡng nằm đầu tệp `quy_tac/nghien_cuu.py`.
+- Ngày, số tiền và xếp người tính bằng quy tắc trong `backend/bidproof/quy_tac/`, không để mô hình ngôn ngữ đoán.
+- Điểm nghi vấn chỉ nêu số liệu và người cần hỏi, không kết luận ai sai. Ngưỡng nằm đầu tệp `backend/bidproof/quy_tac/nghien_cuu.py`.
 - Số liệu thật phải có liên kết nguồn, và phân biệt giá trúng với giá dự thầu.
-- Mã khác chỉ gọi dịch vụ VNPT qua `vnpt/giao_dien.py`, để lúc nào cũng quay về bản mẫu được.
-- Giao diện nền trắng, góc vuông, không đổ bóng hay chuyển màu. Màu lấy từ logo: xanh mực ký `#17408b`, đỏ dấu `#c6281c`; đỏ chỉ dùng cho chỗ thiếu hoặc sai.
+- Mã khác chỉ gọi dịch vụ VNPT qua `backend/bidproof/vnpt/giao_dien.py`, để lúc nào cũng quay về bản mẫu được.
+- Giao diện dùng component shadcn/ui, chỉ chế độ sáng, một màu chủ xanh mực; đỏ chỉ dùng cho chỗ thiếu hoặc sai. Chi tiết ở `DESIGN.md` và `frontend/RULES.md`.
 - Không đưa lên repo: khóa API, tài khoản cuộc thi, giấy tờ thật của công ty, ảnh căn cước. `.gitignore` đã chặn các loại tệp thường gặp nhưng vẫn phải tự kiểm tra trước khi commit.
