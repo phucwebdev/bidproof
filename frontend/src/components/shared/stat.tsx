@@ -46,7 +46,7 @@ export function Stat({
             {label}
             {info && <InfoTip label={label}>{info}</InfoTip>}
           </span>
-          <span className={cn("so text-lg leading-tight font-semibold", tone === "destructive" && "text-destructive")}>{value}</span>
+          <span className={cn("so text-xl leading-tight font-semibold tracking-tight", tone === "destructive" && "text-destructive")}>{value}</span>
         </div>
       </CardContent>
     </Card>

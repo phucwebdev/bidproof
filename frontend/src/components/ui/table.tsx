@@ -12,7 +12,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
       <table
         data-slot="table"
         className={cn(
-          "w-full caption-bottom text-[13px] leading-5",
+          "w-full caption-bottom text-sm",
           className
         )}
         {...props}
@@ -85,7 +85,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-3 py-2.5 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "h-11 px-3 py-2 align-middle whitespace-nowrap text-foreground/85 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

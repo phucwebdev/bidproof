@@ -139,11 +139,11 @@ export function TaskBoard({ rows, maGoi }: { rows: DongYeuCau[]; maGoi: string }
               <TableRow key={r.yc.ma}>
                 <TableCell className="so hidden sm:table-cell">{ngay(r.han)}</TableCell>
                 <TableCell className="hidden sm:table-cell">
-                  <ConLai con={con} gon className="text-[13px]" />
+                  <ConLai con={con} gon className="text-sm" />
                 </TableCell>
                 <TableCell className="whitespace-normal xl:min-w-52">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="font-medium hover:underline">
+                    <Link href={`/yeu-cau?ma=${r.yc.ma}`} className="font-medium text-foreground hover:underline">
                       {r.yc.giay_to}
                     </Link>
                     <span className="xl:hidden">

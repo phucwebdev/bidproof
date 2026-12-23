@@ -166,7 +166,7 @@ thật có nguồn. Không tự thêm lời chứng thực, kết quả kinh doa
 Mực ký trên giấy lạnh. Một màu chủ là xanh mực, đỏ dấu chỉ xuất hiện ở chỗ sai hoặc thiếu.
 Tham chiếu mức hoàn thiện: bản Nexora Flow của nhóm (VAIC).
 
-- Chữ: Familjen Grotesk cho tiêu đề và số lớn, Be Vietnam Pro cho nội dung (cả hai có dấu tiếng Việt).
+- Chữ: Inter cho toàn bộ giao diện (24/12/2026, theo ảnh mẫu). Tên chính trong bảng đậm vừa và đen, thông tin còn lại xám đậm.
 - Khung ứng dụng: sidebar xám nhạt, nội dung là khung trắng trên nền xám rất nhạt. Mục đang mở nền trắng có viền
   và vạch xanh ở mép trái; từng nhóm mục đóng mở được.
 - Thẻ: viền mảnh, gần như không bóng; số lớn màu chữ thường, sắc thái nằm ở biểu tượng trong vòng tròn xám.

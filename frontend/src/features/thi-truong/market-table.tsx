@@ -80,7 +80,7 @@ export function MarketTable({ rows }: { rows: Goi[] }) {
               {sorted.map((g) => (
                 <TableRow key={g.goi + g.nguon}>
                   <TableCell className="whitespace-normal">
-                    <div>{g.goi}</div>
+                    <div className="font-medium text-foreground">{g.goi}</div>
                     <div className="text-xs text-muted-foreground xl:hidden">{g.nha_thau}</div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground sm:hidden">
                       <span className="so">Gói {tyStr(g.gia_goi_ty)}</span>

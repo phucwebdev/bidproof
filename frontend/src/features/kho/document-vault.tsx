@@ -142,7 +142,7 @@ export function DocumentVault({ rows, ngayDongThau, initialQ = "" }: { rows: Gia
             dong={({ g, them: nhapTay, id }) => (
               <TableRow key={id}>
                 <TableCell className="align-top whitespace-normal">
-                  <div className="font-medium">{g.ten}</div>
+                  <div className="font-medium text-foreground">{g.ten}</div>
                   <div className="mt-1 text-xs text-muted-foreground md:hidden">{g.cua_ai}</div>
                   <div className="mt-1.5 sm:hidden">
                     <GhiChu g={g} nhapTay={nhapTay} ngayDongThau={ngayDongThau} />

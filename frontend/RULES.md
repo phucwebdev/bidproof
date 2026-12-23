@@ -51,7 +51,7 @@ Mọi trang trong `src/app/(app)` theo đúng khung này. Trang nào lệch là 
 
 ## 6. Chữ
 
-- Tiêu đề trang 28px (`PageHeader`), tiêu đề thẻ 16px, nội dung 14px (trong bảng 13px), chú thích 12–13px.
+- Phông Inter. Tiêu đề trang 26px (`PageHeader`), tiêu đề thẻ 15px, nội dung và bảng 14px, đầu cột 13px, chú thích 12px.
 - **Ít chữ nhất có thể.** Số, biểu tượng, nhãn trạng thái nói được thì không viết câu. Không lặp thông tin đã có ở tiêu đề, đầu cột hoặc đầu nhóm.
 - Nút chính một, hai từ: “Thêm”, “Tóm tắt”. Nút phụ chỉ có biểu tượng, luôn kèm `aria-label`.
 - Không cắt: chữ trên `StatusBadge`, liên kết nguồn, loại giá trúng/dự thầu. Lưu ý “chỉ để tham khảo” chuyển vào `InfoTip`, không xóa.
