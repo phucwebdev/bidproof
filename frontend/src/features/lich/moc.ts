@@ -25,7 +25,7 @@ export function gomMoc(d: DuLieu, homNay = new Date()): Moc[] {
     ngay: d.goi.ngay_dong_thau,
     loai: "Đóng thầu",
     tieuDe: "Nộp hồ sơ",
-    href: "/tong-quan",
+    href: "/soi-ho-so",
   })
 
   for (const r of d.bang) {
@@ -48,7 +48,7 @@ export function gomMoc(d: DuLieu, homNay = new Date()): Moc[] {
         ngay: bao_gia.hieu_luc_den,
         loai: "Báo giá",
         tieuDe: `${hangMuc}, ${bao_gia.doi_tac}`,
-        href: "/bao-gia",
+        href: "/tim-hieu/bao-gia",
       })
     })
   }

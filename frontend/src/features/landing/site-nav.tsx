@@ -47,7 +47,7 @@ export function SiteNav() {
         </nav>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
           <Button asChild className="hidden rounded-xl sm:inline-flex">
-            <Link href="/tong-quan">
+            <Link href="/soi-ho-so">
               Mở ứng dụng
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
@@ -71,7 +71,7 @@ export function SiteNav() {
                   </SheetClose>
                 ))}
                 <Button asChild className="mt-3">
-                  <Link href="/tong-quan">Mở ứng dụng</Link>
+                  <Link href="/soi-ho-so">Mở ứng dụng</Link>
                 </Button>
               </nav>
             </SheetContent>

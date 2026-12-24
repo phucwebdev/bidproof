@@ -1,35 +1,34 @@
 import type { Quyen } from "@/lib/types"
 import {
   BriefcaseBusinessIcon,
-  BuildingIcon,
-  CalculatorIcon,
-  CalendarDaysIcon,
   ChartColumnIcon,
   FolderArchiveIcon,
-  LayoutDashboardIcon,
+  LifeBuoyIcon,
   ListChecksIcon,
   ListTodoIcon,
   RadioTowerIcon,
-  ReceiptTextIcon,
-  ShieldCheckIcon,
-  TriangleAlertIcon,
+  ScanSearchIcon,
+  ShuffleIcon,
   UserCogIcon,
   UsersIcon,
   WorkflowIcon,
   type LucideIcon,
 } from "lucide-react"
 
-export type DemKey = "viec" | "ra_soat" | "nghi_van"
+export type DemKey = "viec" | "do"
 
-export interface NavItem {
+export interface TrangCon {
   href: string
   title: string
-  icon: LucideIcon
-  dem?: DemKey
   /** Có một trong các quyền này thì mở được trang. */
   quyen: Quyen[]
   /** Phòng này luôn mở được, dù không có quyền ở trên. */
   phong?: string
+}
+
+export interface NavItem extends TrangCon {
+  icon: LucideIcon
+  dem?: DemKey
 }
 
 // Người làm trong gói thầu: xem cả hồ sơ, hoặc chỉ việc phòng mình.
@@ -38,30 +37,26 @@ const TRONG_GOI: Quyen[] = ["xem_ca_ho_so", "viec_phong_minh"]
 export const NAV: { label?: string; items: NavItem[] }[] = [
   {
     items: [
-      { href: "/tong-quan", title: "Tổng quan", icon: LayoutDashboardIcon, quyen: ["xem_ca_ho_so"] },
-      { href: "/goi-thau", title: "Gói thầu", icon: BriefcaseBusinessIcon, quyen: TRONG_GOI },
-      { href: "/quy-trinh", title: "Quy trình", icon: WorkflowIcon, quyen: TRONG_GOI },
+      { href: "/soi-ho-so", title: "Soi hồ sơ", icon: ScanSearchIcon, dem: "do", quyen: ["xem_ca_ho_so"] },
+      { href: "/viec", title: "Việc", icon: ListTodoIcon, dem: "viec", quyen: TRONG_GOI },
+      { href: "/thay-doi", title: "Thay đổi", icon: ShuffleIcon, quyen: ["xem_ca_ho_so"] },
+      { href: "/thu-vien", title: "Thư viện đề phòng", icon: LifeBuoyIcon, quyen: TRONG_GOI },
     ],
   },
   {
     label: "Hồ sơ",
     items: [
+      { href: "/goi-thau", title: "Gói thầu", icon: BriefcaseBusinessIcon, quyen: TRONG_GOI },
+      { href: "/quy-trinh", title: "Quy trình", icon: WorkflowIcon, quyen: TRONG_GOI },
       { href: "/yeu-cau", title: "Yêu cầu", icon: ListChecksIcon, quyen: TRONG_GOI },
-      { href: "/viec", title: "Việc", icon: ListTodoIcon, dem: "viec", quyen: TRONG_GOI },
-      { href: "/lich", title: "Lịch", icon: CalendarDaysIcon, quyen: TRONG_GOI },
       { href: "/nhan-su", title: "Nhân sự", icon: UsersIcon, quyen: ["xem_ca_ho_so"], phong: "Nhân sự" },
-      { href: "/ra-soat", title: "Bảo lãnh", icon: ShieldCheckIcon, dem: "ra_soat", quyen: ["xem_ca_ho_so", "sua_bao_lanh"] },
     ],
   },
   {
-    label: "Tìm hiểu",
+    label: "Tra cứu",
     items: [
-      { href: "/thi-truong", title: "Thị trường", icon: ChartColumnIcon, quyen: TRONG_GOI },
+      { href: "/tim-hieu", title: "Tìm hiểu", icon: ChartColumnIcon, quyen: TRONG_GOI },
       { href: "/tin-thau", title: "Tin thầu", icon: RadioTowerIcon, quyen: TRONG_GOI },
-      { href: "/ben-moi-thau", title: "Bên mời thầu", icon: BuildingIcon, quyen: TRONG_GOI },
-      { href: "/du-tru", title: "Dự trù", icon: CalculatorIcon, quyen: ["xem_gia"] },
-      { href: "/bao-gia", title: "Báo giá", icon: ReceiptTextIcon, quyen: ["xem_gia"] },
-      { href: "/xac-minh", title: "Xác minh", icon: TriangleAlertIcon, dem: "nghi_van", quyen: ["xem_ca_ho_so", "xem_gia"] },
     ],
   },
   {
@@ -73,22 +68,31 @@ export const NAV: { label?: string; items: NavItem[] }[] = [
   },
 ]
 
-export const TEN_TRANG: Record<string, string> = Object.fromEntries(
-  NAV.flatMap((g) => g.items).map((i) => [i.href, i.title]),
-)
+/** Bốn tab của trang Tìm hiểu. */
+export const TIM_HIEU: TrangCon[] = [
+  { href: "/tim-hieu/thi-truong", title: "Thị trường", quyen: TRONG_GOI },
+  { href: "/tim-hieu/ben-moi-thau", title: "Bên mời thầu", quyen: TRONG_GOI },
+  { href: "/tim-hieu/du-tru", title: "Dự trù", quyen: ["xem_gia"] },
+  { href: "/tim-hieu/bao-gia", title: "Báo giá", quyen: ["xem_gia"] },
+]
+
+/** Trang mở từ trang khác, không có trong thanh bên nhưng vẫn kiểm quyền. */
+const TRANG_CON: TrangCon[] = [{ href: "/ra-soat", title: "Bảo lãnh", quyen: ["xem_ca_ho_so", "sua_bao_lanh"] }, ...TIM_HIEU]
 
 type NguoiXem = { quyen: Quyen[]; phong: string }
 
-const moDuoc = (i: NavItem, t: NguoiXem) => i.quyen.some((q) => t.quyen.includes(q)) || i.phong === t.phong
+export const moDuoc = (i: TrangCon, t: NguoiXem) => i.quyen.some((q) => t.quyen.includes(q)) || i.phong === t.phong
 
 /** Thanh bên chỉ hiện trang người này mở được. */
 export const navCua = (t: NguoiXem) => NAV.map((g) => ({ ...g, items: g.items.filter((i) => moDuoc(i, t)) })).filter((g) => g.items.length > 0)
 
-/** Đường dẫn không có trong thanh bên thì không chặn ở đây. */
+/** Đường dẫn không khai báo ở trên thì không chặn ở đây. Trang con xét trước trang cha. */
 export function duocMo(duong: string, t: NguoiXem) {
-  const i = NAV.flatMap((g) => g.items).find((x) => duong === x.href || duong.startsWith(`${x.href}/`))
+  const i = [...TRANG_CON, ...NAV.flatMap((g) => g.items)].find((x) => duong === x.href || duong.startsWith(`${x.href}/`))
   return !i || moDuoc(i, t)
 }
 
-/** Trang mở ra sau khi đăng nhập. */
-export const trangDau = (t: NguoiXem) => (duocMo("/tong-quan", t) ? "/tong-quan" : duocMo("/viec", t) ? "/viec" : "/thanh-vien")
+/** Trang mở ra sau khi đăng nhập: người xem cả hồ sơ thấy chỗ bị khoanh, người làm giấy tờ thấy việc của mình. */
+export const trangDau = (t: NguoiXem) => ["/soi-ho-so", "/viec"].find((h) => duocMo(h, t)) ?? "/thanh-vien"
+
+export const TEN_TIM_HIEU: Record<string, string> = Object.fromEntries(TIM_HIEU.map((x) => [x.href, x.title]))

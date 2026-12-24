@@ -10,15 +10,21 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { NguoiDungMenu } from "@/components/layout/nguoi-dung-menu";
 import { Separator } from "@/components/ui/separator";
 import { layDsGoi } from "@/lib/api";
-import { coSuaDoi, duLieuHoacTrong, toi } from "@/lib/data";
+import { coSuaDoi, duLieuHoacTrong, nopGoi, soiGoi, toi } from "@/lib/data";
 import { conNgay, ngay } from "@/lib/format";
+import { choToi } from "@/features/viec/trang-thai";
 
 export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [d, t] = await Promise.all([duLieuHoacTrong(), toi()]);
+  const [d, t, soi, nop] = await Promise.all([
+    duLieuHoacTrong(),
+    toi(),
+    soiGoi(),
+    nopGoi(),
+  ]);
   const dsGoi = d ? await layDsGoi() : [];
   const sidebarMo = (await cookies()).get("sidebar_state")?.value !== "false";
 
@@ -32,9 +38,8 @@ export default async function AppLayout({
         }
         dsGoi={dsGoi}
         dem={{
-          viec: d?.bang.filter((r) => r.kq.ket_luan !== "Đạt").length ?? 0,
-          ra_soat: d?.ra_soat.filter((k) => k.ket_luan !== "Đạt").length ?? 0,
-          nghi_van: d?.nghi_van.length ?? 0,
+          viec: nop?.giay_to.filter(choToi).length ?? 0,
+          do: soi?.diem.filter((x) => x.mau === "do").length ?? 0,
         }}
         toi={{ quyen: t.quyen, phong: t.phong }}
         cuoi={
@@ -51,7 +56,7 @@ export default async function AppLayout({
             ngayDong={ngay(d.goi.ngay_dong_thau)}
             ngayGoc={ngay(d.ngay_dong_thau_goc)}
             conLai={conNgay(d.goi.ngay_dong_thau)}
-            suaDoi={d.sua_doi}
+            suaDoi={d.sua_doi && coSuaDoi(d)}
             coSuaDoi={coSuaDoi(d)}
             ngayMoi={ngay(
               d.van_ban_sua_doi.ngay_dong_thau ?? d.goi.ngay_dong_thau,

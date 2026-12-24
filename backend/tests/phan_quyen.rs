@@ -282,6 +282,15 @@ async fn loc_du_lieu(m: &May, gd: &str, hs1: &str, kt: &str, kth: &str, ns: &str
         );
     }
 
+    // Soi cả gói cần quyền xem cả hồ sơ; điểm về giá chỉ hiện cho người được xem giá.
+    let soi = format!("/api/goi/{MA}/soi");
+    assert!(m.xem(gd, &soi).await.to_string().contains("Đối tác Mẫu"));
+    assert!(!m.xem(hs1, &soi).await.to_string().contains("Đối tác Mẫu"));
+    m.lam(kth, "GET", &soi, json!(null), 403).await;
+    let thu = format!("/api/goi/{MA}/thu-doi");
+    m.lam(kth, "POST", &thu, json!({"bao_lanh_so_ngay": 150}), 403)
+        .await;
+
     // Kỹ thuật chỉ thấy việc phòng mình, không thấy số định danh hay thư bảo lãnh.
     let d = m.xem(kth, "/api/du-lieu").await;
     let bang = d["bang"].as_array().unwrap();

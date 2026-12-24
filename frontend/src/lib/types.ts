@@ -105,7 +105,7 @@ export interface DuLieu {
   sua_doi: boolean
   goi: GoiThau
   ngay_dong_thau_goc: string
-  van_ban_sua_doi: { ngay_dong_thau: string | null; bao_lanh_so_ngay: number | null; bao_lanh_so_tien: number | null; nhan_su_can: Record<string, number> | null }
+  van_ban_sua_doi: SuaDoi
   giay_to: GiayTo[]
   bao_lanh: {
     ben_thu_huong: string | null
@@ -173,6 +173,162 @@ export interface DuLieu {
   trang_thai: Record<string, string>
 }
 
+/** Soi cả gói (backend/src/quy_tac/thu_doi.rs). */
+export type MauDiem = "do" | "vang" | "xam"
+
+export interface Diem {
+  khoa: string
+  /** Rỗng với điểm rút từ phần tìm hiểu. */
+  ma_yc: string
+  loai: string
+  ten: string
+  trang: number
+  phong: string
+  nguoi: string
+  ket_luan: KetLuan
+  ly_do: string
+  mau: MauDiem
+  /** Ngày đóng thầu lùi thêm được ngần này ngày mà vẫn đạt. */
+  chiu_them: number | null
+  hong_khi: string[]
+  phuong_an: string | null
+  hoi_ai: string | null
+  cau_hoi: string | null
+  trang_tim_hieu: string | null
+}
+
+export interface DongDoi {
+  khoa: string
+  ma_yc: string
+  ten: string
+  phong: string
+  nguoi: string
+  truoc: KetLuan
+  ly_do_truoc: string
+  sau: KetLuan
+  ly_do_sau: string
+  xau_di: boolean
+}
+
+export interface SuaDoi {
+  ngay_dong_thau: string | null
+  bao_lanh_so_ngay: number | null
+  bao_lanh_so_tien: number | null
+  nhan_su_can: Record<string, number> | null
+}
+
+export interface KichBan {
+  ma: string
+  ten: string
+  can_cu: "da_xay_ra" | "thu_cho_chac"
+  sua_doi: SuaDoi
+  doi: DongDoi[]
+}
+
+export interface KetQuaSoi {
+  ngay_dong_thau: string
+  han_hoi: string
+  diem: Diem[]
+  kich_ban: KichBan[]
+  chuan_bi: { khoa: string; ten: string; phong: string; giup: string[] }[]
+  yen_sau_chuan_bi: number
+}
+
+// Nộp, soi và duyệt từng đầu giấy tờ (backend/src/nop.rs).
+
+export type TrangThaiNop = "chua_nop" | "dang_doc" | "con_nghi_van" | "cho_duyet" | "da_duyet"
+
+export interface NghiVanTep {
+  id: number
+  ma: string
+  muc: MauDiem | "dat"
+  can_cu: "da_xay_ra" | "suy_tu_cau_chu" | "thu_cho_chac" | null
+  tieu_de: string
+  noi_dung: string
+  trang: number | null
+  /** Đoạn chữ trong tệp, rỗng khi không có. */
+  doan: string
+  tra_loi: string
+  nguoi_tra_loi: string | null
+  can_tra_loi: boolean
+}
+
+export interface GiayToNop {
+  ma: string
+  loai: string
+  noi_dung: string
+  trang: number
+  giay_to: string
+  phong: string
+  nguoi: string
+  nguoi_dung_id: number | null
+  han: string
+  trang_thai: TrangThaiNop
+  cua_toi: boolean
+  duyet_duoc: boolean
+  tep: {
+    id: number
+    lan_nop: number
+    ten: string
+    trang_thai: string
+    so_trang: number | null
+    da_kiem_so: boolean
+    ten_nguoi_nop: string
+    nop_luc: string
+    ten_nguoi_duyet: string | null
+    duyet_luc: string | null
+  } | null
+  /** Chỉ có ở thư bảo lãnh và giấy có hạn. */
+  so_lieu: {
+    het_han: string | null
+    khong_thoi_han: boolean
+    bao_lanh: DuLieu["bao_lanh"] | null
+    nguon: Record<string, { doan: string; trang: number }>
+  } | null
+  nghi_van: NghiVanTep[]
+  lan_truoc: { id: number; lan_nop: number; ten: string; ten_nguoi_nop: string; nop_luc: string }[]
+  /** Bản trong thư viện đề phòng thay được cho giấy tờ này. */
+  du_phong: (Pick<BanDuPhong, "id" | "loai" | "trang_thai" | "dung_khi" | "ten_tep" | "het_han" | "nguoi" | "han"> & { dung_duoc: boolean })[]
+}
+
+// Thư viện đề phòng (backend/src/thu_vien.rs).
+
+export type LoaiBan = "ban_that" | "ban_soan" | "can_xin"
+export type TrangThaiBan = "san_sang" | "cho_duyet" | "bi_tra_lai" | "can_xin" | "chua_co_tep" | "het_han"
+
+export interface BanDuPhong {
+  id: number
+  loai: LoaiBan
+  giay_to: string
+  /** null khi dùng được cho mọi gói. */
+  goi: string | null
+  dung_khi: string
+  het_han: string | null
+  nguoi: string
+  han: string | null
+  phong: string
+  ten_nguoi_them: string
+  ten_tep: string | null
+  ma_bam: string | null
+  ten_nguoi_duyet: string | null
+  /** Lý do trả lại, rỗng khi không bị trả. */
+  tra_lai: string
+  trang_thai: TrangThaiBan
+  sap_het_han: boolean
+  cua_toi: boolean
+  duyet_duoc: boolean
+}
+
+export interface ThuVien {
+  quyen: { them: boolean; giao: boolean }
+  ban: BanDuPhong[]
+}
+
+export interface BangNop {
+  quyen: { giao: boolean; duyet: boolean; tai_ho_so_moi_thau: boolean }
+  giay_to: GiayToNop[]
+}
+
 export interface HoiDap {
   cau_hoi: string
   noi_dung: string
@@ -199,6 +355,7 @@ export type Quyen =
   | "ra_soat"
   | "duyet_ho_so"
   | "ghi_nhan_nop"
+  | "duyet_giay_to"
   | "quan_ly_nguoi_dung"
 
 export interface Toi {

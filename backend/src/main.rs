@@ -1,4 +1,5 @@
 //! Chạy máy chủ: `bidproof`. Nạp gói mẫu vào Postgres: `bidproof nap-mau`.
+//! Thêm tệp nộp và thư viện mẫu để xem trọn luồng: `bidproof nap-luong-mau`.
 //! Xuất bản demo một tệp: `bidproof xuat-demo demo.html`.
 //! Thu tin đấu thầu một lượt rồi thoát: `bidproof thu-thap`.
 use std::sync::Arc;
@@ -6,7 +7,9 @@ use std::time::Duration;
 
 use anyhow::Context;
 use bidproof::kho::{self, Kho};
+use bidproof::luong_mau;
 use bidproof::nguoi_dung;
+use bidproof::nop;
 use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
@@ -114,6 +117,24 @@ async fn main() -> anyhow::Result<()> {
                 }
             );
         }
+        Some("nap-luong-mau") => {
+            let kho = tao_kho(true).await?;
+            let pool = kho
+                .pool()
+                .context("nap-luong-mau cần DATABASE_URL")?
+                .clone();
+            kho::nap_mau(&pool).await?;
+            nguoi_dung::nap_nguoi_mau(&pool).await?;
+            let moi = luong_mau::nap(Arc::new(AppState::moi(kho, dich_vu)), &pool).await?;
+            println!(
+                "{}",
+                if moi {
+                    "Đã nạp tệp nộp và thư viện mẫu"
+                } else {
+                    "Gói mẫu đã có tệp hoặc thư viện, bỏ qua"
+                }
+            );
+        }
         Some("migrate") => {
             let kho = tao_kho(true).await?;
             kho.pool().context("migrate cần DATABASE_URL")?;
@@ -158,7 +179,7 @@ async fn main() -> anyhow::Result<()> {
         }
         Some(khac) => {
             anyhow::bail!(
-                "không biết lệnh {khac}; dùng: nap-mau, migrate, xuat-demo <tệp>, kiem-tra-song, thu-thap, tach-lai"
+                "không biết lệnh {khac}; dùng: nap-mau, nap-luong-mau, migrate, xuat-demo <tệp>, kiem-tra-song, thu-thap, tach-lai"
             )
         }
         None => {
@@ -202,6 +223,7 @@ async fn main() -> anyhow::Result<()> {
             let tt = Arc::new(TrungTam::moi(chu_ky_thu()?));
             match kho.pool() {
                 Some(pool) => {
+                    nop::chay_nen(pool.clone());
                     thu_thap::nghe_postgres(pool.clone(), tt.clone());
                     if bien("BIDPROOF_THU_THAP").as_deref() != Some("0") {
                         thu_thap::chay_nen(pool.clone(), tt.clone())?;

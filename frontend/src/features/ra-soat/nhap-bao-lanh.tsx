@@ -12,16 +12,10 @@ const CO_KHONG = [
 ]
 const maCua = (v: boolean | null) => (v == null ? "chua_ro" : v ? "co" : "khong")
 
-/** Nhập đúng như chữ trên thư. Ô nào không đọc được thì để trống, máy sẽ ghi là chưa kiểm được. */
-export function NhapBaoLanh({ ma, thu }: { ma: string; thu: DuLieu["bao_lanh"] }) {
+/** Các ô của thư bảo lãnh, dùng khi nhập tay và khi kiểm số máy đọc từ tệp. */
+export function OThuBaoLanh({ thu }: { thu: DuLieu["bao_lanh"] }) {
   return (
-    <FormDialog
-      trigger={<Button variant="outline">Nhập thư bảo lãnh</Button>}
-      title="Nhập thư bảo lãnh"
-      description="Không đọc được thì để trống."
-      nut="Lưu"
-      action={luuBaoLanh.bind(null, ma)}
-    >
+    <>
       <OChu label="Tên bên thụ hưởng" name="ben_thu_huong" maxLength={200} defaultValue={thu.ben_thu_huong ?? ""} />
       <OChu label="Số tiền (đồng)" name="so_tien" inputMode="numeric" className="so" defaultValue={thu.so_tien ?? ""} />
       <OChu label="Số tiền bằng chữ" name="so_tien_chu" maxLength={300} defaultValue={thu.so_tien_chu ?? ""} />
@@ -32,6 +26,21 @@ export function NhapBaoLanh({ ma, thu }: { ma: string; thu: DuLieu["bao_lanh"] }
       <OChon label="Đủ cam kết theo mẫu" name="du_cam_ket" options={CO_KHONG} defaultValue={maCua(thu.du_cam_ket)} />
       <OChon label="Người ký có ủy quyền" name="nguoi_ky_co_uy_quyen" options={CO_KHONG} defaultValue={maCua(thu.nguoi_ky_co_uy_quyen)} />
       <OChon label="Phải nộp gấp 3 vì vi phạm trước đó" name="nop_gap_ba" options={CO_KHONG} defaultValue={maCua(thu.nop_gap_ba)} />
+    </>
+  )
+}
+
+/** Nhập đúng như chữ trên thư. Ô nào không đọc được thì để trống, máy sẽ ghi là chưa kiểm được. */
+export function NhapBaoLanh({ ma, thu }: { ma: string; thu: DuLieu["bao_lanh"] }) {
+  return (
+    <FormDialog
+      trigger={<Button variant="outline">Nhập thư bảo lãnh</Button>}
+      title="Nhập thư bảo lãnh"
+      description="Không đọc được thì để trống."
+      nut="Lưu"
+      action={luuBaoLanh.bind(null, ma)}
+    >
+      <OThuBaoLanh thu={thu} />
     </FormDialog>
   )
 }

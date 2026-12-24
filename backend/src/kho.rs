@@ -314,7 +314,8 @@ coalesce((select json_object_agg(s.khoa, s.gia_tri) from trang_thai s where s.go
 from goi_thau g where g.ma = $1
 "#;
 
-async fn nap_pg(pool: &PgPool, ma: &str) -> anyhow::Result<Option<DuLieuGoi>> {
+/// Đọc thẳng từ Postgres, không qua bộ đệm.
+pub async fn nap_pg(pool: &PgPool, ma: &str) -> anyhow::Result<Option<DuLieuGoi>> {
     let Some((ho_so, nghien_cuu, trang_thai)) =
         sqlx::query_as::<_, (String, String, String)>(NAP_GOI)
             .bind(ma)

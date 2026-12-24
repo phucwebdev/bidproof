@@ -26,6 +26,8 @@ pub const PHONG: [&str; 7] = [
     "Kinh doanh",
     "Hành chính",
 ];
+/// Quyền chủ dự án có thêm, chỉ trong gói của mình.
+const QUYEN_CHU_DU_AN: [&str; 3] = ["xem_ca_ho_so", "phan_cong", "duyet_giay_to"];
 const MAT_KHAU_TOI_THIEU: usize = 10;
 
 #[derive(Debug, Clone, Serialize, sqlx::FromRow)]
@@ -66,6 +68,26 @@ impl NguoiDung {
         self.quyen.iter().any(|q| q == quyen)
     }
 
+    /// Thêm quyền của chủ dự án nếu người này là chủ dự án của gói `ma`.
+    pub async fn trong_goi(mut self, pool: &PgPool, ma: &str) -> Result<Self, Loi> {
+        let chu: bool = sqlx::query_scalar(
+            "select exists(select 1 from goi_thanh_vien t join goi_thau g on g.id = t.goi_id \
+             where g.ma = $1 and t.nguoi_dung_id = $2 and t.chu_du_an)",
+        )
+        .bind(ma)
+        .bind(self.id)
+        .fetch_one(pool)
+        .await?;
+        if chu {
+            for q in QUYEN_CHU_DU_AN {
+                if !self.co(q) {
+                    self.quyen.push(q.into());
+                }
+            }
+        }
+        Ok(self)
+    }
+
     pub fn can(&self, quyen: &str) -> Result<(), Loi> {
         if self.co(quyen) {
             Ok(())
@@ -104,6 +126,19 @@ fn ma_phien(h: &HeaderMap) -> Option<&str> {
         .to_str()
         .ok()?
         .strip_prefix("Bearer ")
+}
+
+/// Đọc một tài khoản theo tên đăng nhập, dùng cho lệnh chạy tay, không dùng cho yêu cầu từ mạng.
+pub(crate) async fn theo_ten(pool: &PgPool, ten: &str) -> anyhow::Result<NguoiDung> {
+    sqlx::query_as(
+        "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, \
+         array(select q.quyen from vai_tro_quyen q where q.vai_tro = n.vai_tro order by q.quyen) as quyen \
+         from nguoi_dung n join vai_tro v on v.ma = n.vai_tro where n.ten_dang_nhap = $1",
+    )
+    .bind(ten)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| anyhow::anyhow!("chưa có tài khoản {ten}, chạy máy chủ với BIDPROOF_NAP_MAU=1 trước"))
 }
 
 /// Mọi API ghi của phần này cần Postgres.
@@ -321,15 +356,25 @@ pub async fn ds_nguoi_dung(
     State(st): State<Arc<AppState>>,
     nd: NguoiDung,
 ) -> Result<impl IntoResponse, Loi> {
+    let pool = can_pool(&st)?;
     if !nd.co("phan_cong") {
-        nd.can("quan_ly_nguoi_dung")?;
+        // Chủ dự án cần danh sách này để chọn người giao việc.
+        let chu: bool = sqlx::query_scalar(
+            "select exists(select 1 from goi_thanh_vien where nguoi_dung_id = $1 and chu_du_an)",
+        )
+        .bind(nd.id)
+        .fetch_one(pool)
+        .await?;
+        if !chu {
+            nd.can("quan_ly_nguoi_dung")?;
+        }
     }
     let ds: Vec<DongNguoiDung> = sqlx::query_as(
         "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, n.khoa, \
          n.mat_khau_bam is not null as co_mat_khau \
          from nguoi_dung n join vai_tro v on v.ma = n.vai_tro order by v.thu_tu, n.ho_ten, n.id",
     )
-    .fetch_all(can_pool(&st)?)
+    .fetch_all(pool)
     .await?;
     Ok(Json(ds))
 }

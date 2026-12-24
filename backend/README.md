@@ -32,11 +32,15 @@ Kiểm thử Postgres xóa sạch các bảng của database trong `TEST_DATABAS
 
 ```
 src/
-  main.rs        chạy máy chủ, lệnh nap-mau, migrate, xuat-demo, kiem-tra-song
+  main.rs        chạy máy chủ, lệnh nap-mau, nap-luong-mau, migrate, xuat-demo, kiem-tra-song
   web.rs         API cho frontend (/api/du-lieu, /api/hoi-dap), API ghi, giao diện Jinja cũ, tệp tĩnh
   kho.rs         Postgres hoặc dữ liệu mẫu trong bộ nhớ, bộ đệm
   tinh_toan.rs   gom kết quả các quy tắc cho một trang hoặc một lần gọi API
   mo_hinh.rs     kiểu dữ liệu dùng chung
+  doc_tep.rs     lấy chữ từng trang từ PDF và DOCX
+  nop.rs         nộp tệp, đọc nền, soi, trả lời nghi vấn, duyệt
+  luong_mau.rs   tệp nộp và thư viện mẫu cho lệnh nap-luong-mau
+  thu_vien.rs    thư viện đề phòng: cất bản thay thế, lấy ra nộp
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
   xuat_demo.rs   gộp mọi trang Jinja thành một tệp
@@ -49,6 +53,58 @@ tests/
 ```
 
 JSON của `/api/du-lieu` giữ đúng dạng của bản FastAPI trước đây, kiểu nằm ở `frontend/src/lib/types.ts`. Đổi tên hay bỏ trường nào thì sửa cả hai nơi.
+
+## Nộp, soi và duyệt giấy tờ
+
+Mỗi dòng trong bảng yêu cầu là một đầu giấy tờ. Trưởng phòng hoặc chủ dự án giao cho một người, người đó nộp tệp, máy đọc nền rồi ghi nghi vấn, xử lý xong thì người khác duyệt. Mã nằm ở `src/nop.rs`, quy tắc soi ở `src/quy_tac/soi.rs`, đọc số từ chữ ở `src/quy_tac/doc_so_lieu.rs`.
+
+- Trạng thái tính từ lần nộp mới nhất: `chua_nop`, `dang_doc`, `con_nghi_van`, `cho_duyet`, `da_duyet`.
+- Mức nghi vấn: `do` đang trượt, `vang` đạt nhưng đổi là hỏng, `xam` chưa rõ, `dat`. Đỏ chỉ hết khi nộp bản khác hoặc sửa số máy đọc sai. Dòng có `can_tra_loi` phải được người nộp trả lời.
+- Số đọc từ thư bảo lãnh và chứng nhận phải được người nộp kiểm lại (`da_kiem_so`) trước khi chờ duyệt.
+- Không ai duyệt giấy tờ mình nộp hoặc được giao. Chủ dự án có quyền giao và duyệt chỉ trong gói của mình.
+- Duyệt xong thì thư bảo lãnh thay thư đang có của gói, giấy khác vào kho, nên bảng yêu cầu đổi ngay.
+- Soi theo gói đã áp văn bản sửa đổi. Trước khi duyệt máy soi lại một lần.
+- Trang không có chữ được ghi là bản quét và để người xem; chưa có phần đọc bản quét.
+
+| API | Việc | Ai làm được |
+|---|---|---|
+| `GET /api/goi/{ma}/nop` | Các đầu giấy tờ, tệp mới nhất, số liệu, nghi vấn | Người trong gói, phòng khác chỉ thấy phần mình |
+| `POST /api/goi/{ma}/yeu-cau/{yc}/tep?ten=` | Nộp tệp, thân yêu cầu là chính tệp, PDF hoặc DOCX tối đa 20 MB | Người được giao |
+| `POST /api/goi/{ma}/tep?ten=` | Tải hồ sơ mời thầu | `sua_yeu_cau` |
+| `GET /api/tep/{id}` | Mở tệp gốc | Người thấy đầu giấy tờ đó |
+| `PUT /api/tep/{id}/so-lieu` | Xác nhận hoặc sửa số: `{"bao_lanh": {...}}` hoặc `{"het_han", "khong_thoi_han"}` | Người được giao |
+| `PUT /api/nghi-van/{id}` | `{"tra_loi"}` | Người được giao |
+| `PUT /api/goi/{ma}/yeu-cau/{yc}/duyet` | `{"tep_id", "dat", "ghi_chu"}`, trả lại thì phải ghi lý do | `duyet_giay_to` |
+| `PUT /api/goi/{ma}/yeu-cau/{yc}/phu-trach` | `{"nguoi_dung_id", "han_nop"}` | `phan_cong` |
+| `PUT /api/goi/{ma}/thanh-vien/{id}/chu-du-an` | `{"co"}` | Trưởng phòng |
+
+## Thư viện đề phòng
+
+Bản thay thế cất sẵn, mã ở `src/thu_vien.rs`. Một bản thay được cho mọi yêu cầu cần giấy tờ cùng tên, hoặc chỉ cho một gói nếu có `goi`.
+
+| Loại | Là gì | Lấy ra được khi |
+|---|---|---|
+| `ban_that` | Giấy thật, ví dụ chứng nhận còn hạn khác | Có tệp, còn hạn đến ngày đóng thầu |
+| `ban_soan` | Văn bản công ty tự viết | Thêm điều kiện: người khác đã duyệt |
+| `can_xin` | Phải xin ngân hàng hoặc nơi cấp | Có tệp, lúc đó thành `ban_that` |
+
+Trạng thái: `can_xin`, `chua_co_tep`, `cho_duyet`, `bi_tra_lai`, `het_han`, `san_sang`. Lấy ra dùng thì thành một lần nộp mới, máy soi lại và phải duyệt lại. Máy chưa tự soạn bản nào.
+
+| API | Việc | Ai làm được |
+|---|---|---|
+| `GET /api/thu-vien?goi=` | Các bản người này được xem, bỏ `goi` để xem hết | Mọi người, theo phần việc |
+| `POST /api/thu-vien` | `{"loai", "giay_to", "goi", "dung_khi", "het_han", "nguoi_dung_id", "han"}` | `them_giay_to`, giao cho người khác cần `phan_cong` |
+| `POST /api/thu-vien/{id}/tep?ten=` | Tải hoặc thay tệp, thân yêu cầu là chính tệp | Người thêm hoặc người được giao |
+| `GET /api/thu-vien/{id}/tep` | Mở tệp | Người thấy bản đó |
+| `PUT /api/thu-vien/{id}/duyet` | `{"ma_bam", "dat", "ghi_chu"}` | `duyet_giay_to`, không phải người thêm |
+| `DELETE /api/thu-vien/{id}` | Xóa khỏi thư viện, lần đã nộp vẫn giữ tệp | Người thêm hoặc người duyệt |
+| `POST /api/goi/{ma}/yeu-cau/{yc}/thay` | `{"thu_vien_id"}` | Người được giao yêu cầu |
+
+`GET /api/goi/{ma}/nop` trả thêm `du_phong` cho từng đầu giấy tờ: các bản hợp tên, `dung_duoc` là lấy ra được ngay.
+
+## Xem thử trọn luồng
+
+`bidproof nap-luong-mau` nạp tệp nộp và bản dự phòng mẫu vào gói mẫu, dưới tên từng nhân viên mẫu: có giấy chưa nộp, còn nghi vấn, chờ duyệt, bị trả lại, đã duyệt. Tệp nào cũng ghi rõ là giấy tờ mẫu. Lệnh chỉ chạy tay và bỏ qua nếu gói mẫu đã có tệp. Đặt mật khẩu bằng `BIDPROOF_TAI_KHOAN` rồi đăng nhập từng người để xem đúng phần của họ.
 
 ## Thu thập tin thầu
 

@@ -21,7 +21,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { GoiSwitcher, type GoiTomTat } from "@/components/layout/goi-switcher"
-import { navCua, type DemKey } from "@/config/nav"
+import { navCua, trangDau, type DemKey } from "@/config/nav"
 import type { Toi } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +49,7 @@ export function AppSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild tooltip="BidProof">
-              <Link href="/tong-quan" onClick={() => setOpenMobile(false)}>
+              <Link href={trangDau(toi)} onClick={() => setOpenMobile(false)}>
                 <span className="flex size-8 shrink-0 items-center justify-center">
                   <Image src="/logo.svg" alt="" width={20} height={20} />
                 </span>
@@ -77,7 +77,7 @@ export function AppSidebar({
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {nhom.items.map((it) => {
-                      const active = pathname.startsWith(it.href)
+                      const active = pathname === it.href || pathname.startsWith(`${it.href}/`)
                       const so = it.dem ? dem[it.dem] : 0
                       return (
                         <SidebarMenuItem

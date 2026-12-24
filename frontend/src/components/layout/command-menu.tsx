@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
+  ChartColumnIcon,
   FileTextIcon,
   FolderIcon,
   ListChecksIcon,
@@ -23,7 +24,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
-import { NAV } from "@/config/nav";
+import { NAV, TIM_HIEU } from "@/config/nav";
 
 export interface SearchIndex {
   yeuCau: { ma: string; noi_dung: string; ket_luan: string }[];
@@ -88,7 +89,10 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
           <CommandList>
             <CommandEmpty>Không tìm thấy</CommandEmpty>
             <CommandGroup heading="Trang">
-              {NAV.flatMap((g) => g.items).map((it) => (
+              {[
+                ...NAV.flatMap((g) => g.items).filter((it) => it.href !== "/tim-hieu"),
+                ...TIM_HIEU.map((it) => ({ ...it, icon: ChartColumnIcon })),
+              ].map((it) => (
                 <CommandItem
                   key={it.href}
                   value={`trang ${it.title}`}
@@ -156,7 +160,7 @@ export function CommandMenu({ index }: { index: SearchIndex }) {
             <CommandGroup heading="Thao tác">
               <CommandItem
                 value="tom tat giam doc"
-                onSelect={() => chay(() => router.push("/ra-soat?tom-tat=1"))}
+                onSelect={() => chay(() => router.push("/soi-ho-so?tom-tat=1"))}
               >
                 <FileTextIcon />
                 Tóm tắt

@@ -14,7 +14,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
-use crate::mo_hinh::{KetLuan, SuaDoi, ThuBaoLanh};
+use crate::mo_hinh::{KetLuan, SuaDoi, ThuBaoLanh, ap_dung_sua_doi};
 use crate::nguoi_dung::{NguoiDung, PHONG, can_pool};
 use crate::tinh_toan::tinh;
 use crate::web::{AppState, Loi, kiem_xem, nap_goi, o_chu};
@@ -296,6 +296,7 @@ struct ThanhVien {
     phong: String,
     vai_tro: String,
     ten_vai_tro: String,
+    chu_du_an: bool,
 }
 
 #[derive(sqlx::FromRow)]
@@ -373,6 +374,7 @@ pub async fn xem(
         return Ok(Json(kq));
     };
     let g = goi_pg(pool, &nd, &ma).await?;
+    let nd = nd.trong_goi(pool, &ma).await?;
     let ai: Vec<(String, String)> = sqlx::query_as(
         "select q.quyen, string_agg(v.ten, ', ' order by v.thu_tu) from vai_tro_quyen q \
          join vai_tro v on v.ma = q.vai_tro group by q.quyen",
@@ -424,7 +426,7 @@ pub async fn xem(
         Vec::new()
     };
     let thanh_vien: Vec<ThanhVien> = sqlx::query_as(
-        "select n.id, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro from goi_thanh_vien t \
+        "select n.id, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, t.chu_du_an from goi_thanh_vien t \
          join nguoi_dung n on n.id = t.nguoi_dung_id join vai_tro v on v.ma = n.vai_tro \
          where t.goi_id = $1 and not n.khoa order by v.thu_tu, n.ho_ten",
     )
@@ -542,7 +544,7 @@ pub fn doc_ngay(ten: &str, s: &str) -> Result<NaiveDate, Loi> {
     }
 }
 
-fn trong(ten: &str, v: i64, tu: i64, den: i64) -> Result<i64, Loi> {
+pub fn trong(ten: &str, v: i64, tu: i64, den: i64) -> Result<i64, Loi> {
     if (tu..=den).contains(&v) {
         Ok(v)
     } else {
@@ -565,7 +567,7 @@ pub const LINH_VUC: [&str; 11] = [
     "Tư vấn và dịch vụ",
 ];
 
-const TIEN_TOI_DA: i64 = 1_000_000_000_000_000;
+pub const TIEN_TOI_DA: i64 = 1_000_000_000_000_000;
 
 #[derive(Deserialize)]
 pub struct GoiMoi {
@@ -667,7 +669,7 @@ pub async fn tao_goi(
 
 // ---------- Yêu cầu, giao việc, thành viên ----------
 
-async fn khoa_goi(
+pub async fn khoa_goi(
     tx: &mut sqlx::PgConnection,
     ma: &str,
     buoc_duoc: &[&str],
@@ -783,6 +785,18 @@ pub async fn xoa_yeu_cau(
     kiem_xem(pool, &nd, &ma).await?;
     let mut tx = pool.begin().await?;
     let id = khoa_goi(&mut tx, &ma, &["doc_yeu_cau"], DA_CHOT).await?;
+    let co_tep: bool = sqlx::query_scalar(
+        "select exists(select 1 from tep where goi_id = $1 and yeu_cau_ma = $2)",
+    )
+    .bind(id)
+    .bind(&yc)
+    .fetch_one(&mut *tx)
+    .await?;
+    if co_tep {
+        return Err(Loi::XungDot(
+            "Yêu cầu này đã có giấy tờ nộp nên không xóa được".into(),
+        ));
+    }
     let noi_dung: Option<String> =
         sqlx::query_scalar("delete from yeu_cau where goi_id = $1 and ma = $2 returning noi_dung")
             .bind(id)
@@ -838,25 +852,47 @@ async fn them_vao_goi(tx: &mut sqlx::PgConnection, goi: i64, id: i64) -> Result<
     Ok(ten)
 }
 
+#[derive(Deserialize)]
+pub struct GiaoViec {
+    nguoi_dung_id: i64,
+    /// Để trống thì giữ hạn đang có.
+    #[serde(default)]
+    han_nop: Option<String>,
+}
+
 pub async fn giao_viec(
     State(st): State<Arc<AppState>>,
     nd: NguoiDung,
     Path((ma, yc)): Path<(String, String)>,
-    Json(b): Json<ChonNguoi>,
+    Json(b): Json<GiaoViec>,
 ) -> Result<StatusCode, Loi> {
-    nd.can("phan_cong")?;
     let pool = can_pool(&st)?;
     kiem_xem(pool, &nd, &ma).await?;
+    let nd = nd.trong_goi(pool, &ma).await?;
+    nd.can("phan_cong")?;
+    let han = b
+        .han_nop
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| doc_ngay("Hạn nộp", &s))
+        .transpose()?;
+    if let Some(h) = han {
+        let g = nap_goi(&st, &nd, Some(&ma)).await?;
+        let dong = ap_dung_sua_doi(&g.ho_so.goi, &g.ho_so.sua_doi).ngay_dong_thau;
+        if h > dong {
+            return Err(Loi::SaiDuLieu("Hạn nộp phải trước ngày đóng thầu".into()));
+        }
+    }
     let mut tx = pool.begin().await?;
     let id = khoa_goi(&mut tx, &ma, &DANG_LAM, DA_XONG).await?;
     let ten = them_vao_goi(&mut tx, id, b.nguoi_dung_id).await?;
     let n = sqlx::query(
-        "update yeu_cau set nguoi_dung_id = $3, nguoi = $4 where goi_id = $1 and ma = $2",
+        "update yeu_cau set nguoi_dung_id = $3, nguoi = $4, han_nop = coalesce($5, han_nop) where goi_id = $1 and ma = $2",
     )
     .bind(id)
     .bind(&yc)
     .bind(b.nguoi_dung_id)
     .bind(&ten)
+    .bind(han)
     .execute(&mut *tx)
     .await?
     .rows_affected();
@@ -887,9 +923,10 @@ pub async fn them_thanh_vien(
     Path(ma): Path<String>,
     Json(b): Json<ChonNguoi>,
 ) -> Result<StatusCode, Loi> {
-    nd.can("phan_cong")?;
     let pool = can_pool(&st)?;
     let g = goi_pg(pool, &nd, &ma).await?;
+    let nd = nd.trong_goi(pool, &ma).await?;
+    nd.can("phan_cong")?;
     let mut tx = pool.begin().await?;
     let ten = them_vao_goi(&mut tx, g.id, b.nguoi_dung_id).await?;
     ghi_nhat_ky(
@@ -913,9 +950,10 @@ pub async fn bo_thanh_vien(
     nd: NguoiDung,
     Path((ma, id)): Path<(String, i64)>,
 ) -> Result<StatusCode, Loi> {
-    nd.can("phan_cong")?;
     let pool = can_pool(&st)?;
     let g = goi_pg(pool, &nd, &ma).await?;
+    let nd = nd.trong_goi(pool, &ma).await?;
+    nd.can("phan_cong")?;
     let mut tx = pool.begin().await?;
     let ten: Option<String> = sqlx::query_scalar(
         "delete from goi_thanh_vien t using nguoi_dung n where t.goi_id = $1 and t.nguoi_dung_id = $2 \
@@ -949,6 +987,52 @@ pub async fn bo_thanh_vien(
     Ok(StatusCode::NO_CONTENT)
 }
 
+#[derive(Deserialize)]
+pub struct ChuDuAn {
+    co: bool,
+}
+
+/// Chọn hoặc bỏ chủ dự án của gói. Chỉ trưởng phòng làm được; chủ dự án không tự thêm chủ dự án khác.
+pub async fn dat_chu_du_an(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path((ma, id)): Path<(String, i64)>,
+    Json(b): Json<ChuDuAn>,
+) -> Result<StatusCode, Loi> {
+    nd.can("phan_cong")?;
+    let pool = can_pool(&st)?;
+    let g = goi_pg(pool, &nd, &ma).await?;
+    let mut tx = pool.begin().await?;
+    let ten: Option<String> = sqlx::query_scalar(
+        "update goi_thanh_vien t set chu_du_an = $3 from nguoi_dung n where t.goi_id = $1 and t.nguoi_dung_id = $2 \
+         and n.id = t.nguoi_dung_id returning n.ho_ten",
+    )
+    .bind(g.id)
+    .bind(id)
+    .bind(b.co)
+    .fetch_optional(&mut *tx)
+    .await?;
+    let ten = ten.ok_or_else(|| Loi::KhongCo("Người này không ở trong gói".into()))?;
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: Some(g.id),
+            viec: if b.co {
+                "Chọn chủ dự án"
+            } else {
+                "Bỏ chủ dự án"
+            },
+            tu: None,
+            den: None,
+            ghi_chu: &ten,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
 // ---------- Thư bảo lãnh và giấy tờ ----------
 
 #[derive(Deserialize)]
@@ -975,6 +1059,33 @@ pub struct BaoLanhMoi {
     nop_gap_ba: Option<bool>,
 }
 
+impl BaoLanhMoi {
+    pub fn doc(self) -> Result<ThuBaoLanh, Loi> {
+        let ngay = |ten: &str, s: Option<String>| {
+            s.filter(|s| !s.trim().is_empty())
+                .map(|s| doc_ngay(ten, &s))
+                .transpose()
+        };
+        Ok(ThuBaoLanh {
+            ben_thu_huong: Some(o_chu("Bên thụ hưởng", &self.ben_thu_huong, 200, false)?)
+                .filter(|s| !s.is_empty()),
+            so_tien: self
+                .so_tien
+                .map(|t| trong("Số tiền", t, 0, TIEN_TOI_DA))
+                .transpose()?,
+            ngay_hieu_luc: ngay("Ngày hiệu lực", self.ngay_hieu_luc)?,
+            ngay_het_han: ngay("Ngày hết hạn", self.ngay_het_han)?,
+            so_tien_chu: Some(o_chu("Số tiền bằng chữ", &self.so_tien_chu, 300, false)?)
+                .filter(|s| !s.is_empty()),
+            ngay_ky: ngay("Ngày ký", self.ngay_ky)?,
+            ngay_phat_hanh: ngay("Ngày phát hành hồ sơ mời thầu", self.ngay_phat_hanh)?,
+            du_cam_ket: self.du_cam_ket,
+            nguoi_ky_co_uy_quyen: self.nguoi_ky_co_uy_quyen,
+            nop_gap_ba: self.nop_gap_ba,
+        })
+    }
+}
+
 pub async fn sua_bao_lanh(
     State(st): State<Arc<AppState>>,
     nd: NguoiDung,
@@ -984,28 +1095,7 @@ pub async fn sua_bao_lanh(
     nd.can("sua_bao_lanh")?;
     let pool = can_pool(&st)?;
     kiem_xem(pool, &nd, &ma).await?;
-    let ngay = |ten: &str, s: Option<String>| {
-        s.filter(|s| !s.trim().is_empty())
-            .map(|s| doc_ngay(ten, &s))
-            .transpose()
-    };
-    let thu = ThuBaoLanh {
-        ben_thu_huong: Some(o_chu("Bên thụ hưởng", &b.ben_thu_huong, 200, false)?)
-            .filter(|s| !s.is_empty()),
-        so_tien: b
-            .so_tien
-            .map(|t| trong("Số tiền", t, 0, TIEN_TOI_DA))
-            .transpose()?,
-        ngay_hieu_luc: ngay("Ngày hiệu lực", b.ngay_hieu_luc)?,
-        ngay_het_han: ngay("Ngày hết hạn", b.ngay_het_han)?,
-        so_tien_chu: Some(o_chu("Số tiền bằng chữ", &b.so_tien_chu, 300, false)?)
-            .filter(|s| !s.is_empty()),
-        ngay_ky: ngay("Ngày ký", b.ngay_ky)?,
-        ngay_phat_hanh: ngay("Ngày phát hành hồ sơ mời thầu", b.ngay_phat_hanh)?,
-        du_cam_ket: b.du_cam_ket,
-        nguoi_ky_co_uy_quyen: b.nguoi_ky_co_uy_quyen,
-        nop_gap_ba: b.nop_gap_ba,
-    };
+    let thu = b.doc()?;
     let mut tx = pool.begin().await?;
     let id = khoa_goi(
         &mut tx,

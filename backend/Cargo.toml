@@ -13,6 +13,7 @@ dotenvy = "0.15.7"
 indexmap = { version = "2.15.0", features = ["serde"] }
 minijinja = { version = "3.1.0", features = ["preserve_order", "json", "loop_controls", "serde", "urlencode"] }
 minijinja-contrib = { version = "3.1.0", features = ["pycompat"] }
+pdf-extract = "0.12.1"
 quick-xml = "0.43.0"
 regex = "1.13.2"
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "gzip", "http2", "charset"] }
@@ -27,6 +28,7 @@ tower-http = { version = "0.7.1", features = ["compression-gzip", "compression-b
 tracing = "0.1.45"
 tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
 unicode-normalization = "0.1.26"
+zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [dev-dependencies]
 http-body-util = "0.1.5"

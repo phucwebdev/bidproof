@@ -19,11 +19,14 @@ use tower_http::trace::TraceLayer;
 
 use crate::dinh_dang::{self, khoa_ten};
 use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, TomTatGoi, nap_cong_khai};
-use crate::mo_hinh::{GiayTo, HoSo, KetLuan};
+use crate::mo_hinh::{GiayTo, GoiThau, HoSo, KetLuan, SuaDoi, ap_dung_sua_doi};
 use crate::nguoi_dung::{self, NguoiDung};
+use crate::nop;
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
-use crate::quy_trinh::{self, GhiNhatKy, doc_ngay, ghi_nhat_ky};
+use crate::quy_tac::thu_doi::{self, Diem};
+use crate::quy_trinh::{self, GhiNhatKy, TIEN_TOI_DA, doc_ngay, ghi_nhat_ky, trong};
 use crate::thu_thap::{self, TrungTam};
+use crate::thu_vien;
 use crate::tinh_toan::{TinhToan, tinh};
 use crate::vnpt::{DichVu, TraLoi};
 
@@ -247,6 +250,19 @@ impl From<sqlx::Error> for Loi {
     }
 }
 
+impl Loi {
+    /// Đổi ra lỗi thường, dùng khi gọi các hàm này từ dòng lệnh.
+    pub(crate) fn thuong(self) -> anyhow::Error {
+        match self {
+            Self::ChuaDangNhap => anyhow::anyhow!("Cần đăng nhập"),
+            Self::KhongCoQuyen(c) | Self::XungDot(c) | Self::KhongCo(c) | Self::SaiDuLieu(c) => {
+                anyhow::Error::msg(c)
+            }
+            Self::MayChu(e) => e,
+        }
+    }
+}
+
 impl IntoResponse for Loi {
     fn into_response(self) -> Response {
         let (ma, chu) = match self {
@@ -438,6 +454,14 @@ fn loc_theo_quyen(mut v: serde_json::Value, nd: &NguoiDung) -> serde_json::Value
     v
 }
 
+/// Quyền của người này trong gói, gồm cả phần thêm của chủ dự án.
+async fn quyen_goi(st: &AppState, nd: NguoiDung, dl: &DuLieuGoi) -> Result<NguoiDung, Loi> {
+    match st.kho.pool() {
+        Some(pool) => nd.trong_goi(pool, &dl.ho_so.goi.ma).await,
+        None => Ok(nd),
+    }
+}
+
 async fn api_goi(
     State(st): State<Arc<AppState>>,
     nd: NguoiDung,
@@ -445,8 +469,103 @@ async fn api_goi(
     Query(q): Query<TuyChon>,
 ) -> Result<impl IntoResponse, Loi> {
     let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let nd = quyen_goi(&st, nd, &dl).await?;
     let v = serde_json::to_value(tinh(&dl, &st.ck, q.sua_doi())).map_err(anyhow::Error::from)?;
     Ok(Json(loc_theo_quyen(v, &nd)))
+}
+
+fn goi_dang_xet(dl: &DuLieuGoi, sua_doi: bool) -> GoiThau {
+    if sua_doi {
+        ap_dung_sua_doi(&dl.ho_so.goi, &dl.ho_so.sua_doi)
+    } else {
+        dl.ho_so.goi.clone()
+    }
+}
+
+/// Soi cả gói: chỗ đang trượt, chỗ đổi là hỏng, chỗ chưa rõ.
+async fn api_soi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Query(q): Query<TuyChon>,
+) -> Result<impl IntoResponse, Loi> {
+    // Chủ dự án xem được cả hồ sơ trong gói của mình.
+    let nd = match st.kho.pool() {
+        Some(pool) => nd.trong_goi(pool, &ma).await?,
+        None => nd,
+    };
+    nd.can("xem_ca_ho_so")?;
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let mut kq = thu_doi::soi(&dl.ho_so, &goi_dang_xet(&dl, q.sua_doi()));
+    let xem_gia = nd.co("xem_gia");
+    kq.diem.extend(
+        tinh(&dl, &st.ck, q.sua_doi())
+            .nghi_van
+            .iter()
+            .filter(|n| xem_gia || !matches!(n.trang.as_str(), "du-tru" | "bao-gia"))
+            .map(Diem::from),
+    );
+    Ok(Json(kq))
+}
+
+#[derive(Deserialize)]
+pub struct ThuDoi {
+    #[serde(default)]
+    ngay_dong_thau: Option<String>,
+    #[serde(default)]
+    bao_lanh_so_ngay: Option<i64>,
+    #[serde(default)]
+    bao_lanh_so_tien: Option<i64>,
+    #[serde(default)]
+    nhan_su_can: Option<indexmap::IndexMap<String, i64>>,
+}
+
+/// Thử một thay đổi, trả những chỗ khác đi. Không lưu.
+async fn api_thu_doi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Query(q): Query<TuyChon>,
+    Json(b): Json<ThuDoi>,
+) -> Result<impl IntoResponse, Loi> {
+    // Chủ dự án xem được cả hồ sơ trong gói của mình.
+    let nd = match st.kho.pool() {
+        Some(pool) => nd.trong_goi(pool, &ma).await?,
+        None => nd,
+    };
+    nd.can("xem_ca_ho_so")?;
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let goi = goi_dang_xet(&dl, q.sua_doi());
+    let can_moi = b.nhan_su_can.map(|moi| {
+        // Vai trò không nêu thì giữ số cũ.
+        let mut can = goi.nhan_su_can.clone();
+        can.extend(moi);
+        can
+    });
+    if can_moi.as_ref().is_some_and(|c| c.len() > 30) {
+        return Err(Loi::SaiDuLieu("Tối đa 30 vai trò nhân sự".into()));
+    }
+    for (vai, n) in can_moi.iter().flatten() {
+        o_chu("Vai trò nhân sự", vai, 100, true)?;
+        trong(vai, *n, 0, 1000)?;
+    }
+    let sd = SuaDoi {
+        ngay_dong_thau: b
+            .ngay_dong_thau
+            .as_deref()
+            .map(|s| doc_ngay("Ngày đóng thầu", s))
+            .transpose()?,
+        bao_lanh_so_ngay: b
+            .bao_lanh_so_ngay
+            .map(|n| trong("Số ngày bảo lãnh", n, 0, 1000))
+            .transpose()?,
+        bao_lanh_so_tien: b
+            .bao_lanh_so_tien
+            .map(|n| trong("Số tiền bảo lãnh", n, 0, TIEN_TOI_DA))
+            .transpose()?,
+        nhan_su_can: can_moi,
+    };
+    Ok(Json(thu_doi::so_sanh(&dl.ho_so, &goi, &sd)))
 }
 
 /// Dữ liệu cho giao diện Next.js (`frontend/`): cùng dạng JSON với `/api/du-lieu` của bản FastAPI
@@ -484,6 +603,7 @@ async fn api_du_lieu(
     Query(q): Query<TuyChon>,
 ) -> Result<impl IntoResponse, Loi> {
     let dl = nap_goi(&st, &nd, q.goi.as_deref()).await?;
+    let nd = quyen_goi(&st, nd, &dl).await?;
     let v = du_lieu_frontend(&dl, &st.ck, q.sua_doi());
     Ok(Json(loc_theo_quyen(v, &nd)))
 }
@@ -711,15 +831,37 @@ pub fn app(st: Arc<AppState>) -> Router {
             "/goi/{ma}/thanh-vien/{id}",
             delete(quy_trinh::bo_thanh_vien),
         )
+        .route(
+            "/goi/{ma}/thanh-vien/{id}/chu-du-an",
+            put(quy_trinh::dat_chu_du_an),
+        )
+        .route("/goi/{ma}/nop", get(nop::xem))
+        .route("/goi/{ma}/yeu-cau/{yc}/duyet", put(nop::duyet))
+        .route("/goi/{ma}/yeu-cau/{yc}/thay", post(thu_vien::thay))
+        .route("/tep/{id}", get(nop::mo_tep))
+        .route("/thu-vien", get(thu_vien::xem).post(thu_vien::them))
+        .route("/thu-vien/{id}", delete(thu_vien::xoa))
+        .route("/thu-vien/{id}/duyet", put(thu_vien::duyet))
+        .route("/tep/{id}/so-lieu", put(nop::sua_so_lieu))
+        .route("/nghi-van/{id}", put(nop::tra_loi))
         .route("/goi/{ma}/bao-lanh", put(quy_trinh::sua_bao_lanh))
         .route("/giay-to/{id}/xac-nhan", put(quy_trinh::xac_nhan_giay_to))
         .route("/goi/{ma}", get(api_goi))
+        .route("/goi/{ma}/soi", get(api_soi))
+        .route("/goi/{ma}/thu-doi", post(api_thu_doi))
         .route("/goi/{ma}/trang-thai", put(api_trang_thai))
         .route("/giay-to", get(api_ds_giay_to).post(api_them_giay_to))
         .route("/tin-thau", get(thu_thap::api::ds_tin))
         .route("/tin-thau/thong-ke", get(thu_thap::api::thong_ke))
         .route("/tin-thau/su-kien", get(thu_thap::api::su_kien))
-        .layer(RequestBodyLimitLayer::new(16 * 1024));
+        .layer(RequestBodyLimitLayer::new(16 * 1024))
+        // Các đường tải tệp tự giới hạn 20 MB sau khi kiểm quyền.
+        .route("/goi/{ma}/tep", post(nop::tai_ho_so_moi_thau))
+        .route("/goi/{ma}/yeu-cau/{yc}/tep", post(nop::nop))
+        .route(
+            "/thu-vien/{id}/tep",
+            get(thu_vien::mo_tep).post(thu_vien::tai_tep),
+        );
     Router::new()
         .route("/", get(|| async { Redirect::to("/thi-truong") }))
         .route("/healthz", get(song))

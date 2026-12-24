@@ -8,10 +8,10 @@ import { FormDialog, OChon, OChu } from "@/components/shared/form-dialog"
 import { Person } from "@/components/shared/person"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { GiaoCho } from "@/features/quy-trinh/giao-cho"
 import { useLuu } from "@/hooks/use-luu"
-import { giaoViec, themYeuCau, xoaYeuCau } from "@/lib/actions/quy-trinh"
+import { themYeuCau, xoaYeuCau } from "@/lib/actions/quy-trinh"
 import type { NguoiDung, YeuCau } from "@/lib/types"
 
 const LOAI = [
@@ -99,27 +99,7 @@ export function BangGiaoViec({
                   <TableCell className="hidden align-top md:table-cell">{y.phong}</TableCell>
                   <TableCell className="align-top whitespace-normal">
                     {nguoi.length > 0 ? (
-                      <Select
-                        value={y.nguoi_dung_id ? String(y.nguoi_dung_id) : ""}
-                        disabled={dangGui}
-                        onValueChange={(v) => lam(() => giaoViec(ma, y.ma, Number(v)))}
-                      >
-                        <SelectTrigger size="sm" className="w-full" aria-label={`Người phụ trách ${y.ma}`}>
-                          <SelectValue placeholder={y.nguoi || "Chưa giao"} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectGroup>
-                            {/* Người của phòng lo việc này đứng trước. */}
-                            {[...nguoi]
-                              .sort((a, b) => Number(b.phong === y.phong) - Number(a.phong === y.phong))
-                              .map((n) => (
-                                <SelectItem key={n.id} value={String(n.id)}>
-                                  {n.ho_ten}, {n.phong}
-                                </SelectItem>
-                              ))}
-                          </SelectGroup>
-                        </SelectContent>
-                      </Select>
+                      <GiaoCho ma={ma} yc={y} nguoi={nguoi} />
                     ) : (
                       <Person name={y.nguoi || "Chưa giao"} />
                     )}
