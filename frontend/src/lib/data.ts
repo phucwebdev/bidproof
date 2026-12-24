@@ -8,7 +8,8 @@ import { duocMo } from "@/config/nav"
 import { COOKIE_GOI, layDuLieu, layNop, laySoi, layToi } from "@/lib/api"
 import type { DuLieu } from "@/lib/types"
 
-export const dangSuaDoi = async () => (await cookies()).get("sua_doi")?.value === "1"
+/** Văn bản sửa đổi đã nhận là bản có hiệu lực nên mặc định áp dụng, giống phần nộp và chuyển bước ở backend. */
+export const dangSuaDoi = async () => (await cookies()).get("sua_doi")?.value !== "0"
 
 /** Người đang đăng nhập. Chưa đăng nhập thì chuyển sang trang đăng nhập. */
 export const toi = cache(layToi)

@@ -56,7 +56,7 @@ export default async function AppLayout({
             ngayDong={ngay(d.goi.ngay_dong_thau)}
             ngayGoc={ngay(d.ngay_dong_thau_goc)}
             conLai={conNgay(d.goi.ngay_dong_thau)}
-            suaDoi={d.sua_doi}
+            suaDoi={d.sua_doi && coSuaDoi(d)}
             coSuaDoi={coSuaDoi(d)}
             ngayMoi={ngay(
               d.van_ban_sua_doi.ngay_dong_thau ?? d.goi.ngay_dong_thau,
