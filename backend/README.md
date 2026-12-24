@@ -39,6 +39,7 @@ src/
   mo_hinh.rs     kiểu dữ liệu dùng chung
   doc_tep.rs     lấy chữ từng trang từ PDF và DOCX
   nop.rs         nộp tệp, đọc nền, soi, trả lời nghi vấn, duyệt
+  thu_vien.rs    thư viện đề phòng: cất bản thay thế, lấy ra nộp
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
   xuat_demo.rs   gộp mọi trang Jinja thành một tệp
@@ -75,6 +76,30 @@ Mỗi dòng trong bảng yêu cầu là một đầu giấy tờ. Trưởng phò
 | `PUT /api/goi/{ma}/yeu-cau/{yc}/duyet` | `{"tep_id", "dat", "ghi_chu"}`, trả lại thì phải ghi lý do | `duyet_giay_to` |
 | `PUT /api/goi/{ma}/yeu-cau/{yc}/phu-trach` | `{"nguoi_dung_id", "han_nop"}` | `phan_cong` |
 | `PUT /api/goi/{ma}/thanh-vien/{id}/chu-du-an` | `{"co"}` | Trưởng phòng |
+
+## Thư viện đề phòng
+
+Bản thay thế cất sẵn, mã ở `src/thu_vien.rs`. Một bản thay được cho mọi yêu cầu cần giấy tờ cùng tên, hoặc chỉ cho một gói nếu có `goi`.
+
+| Loại | Là gì | Lấy ra được khi |
+|---|---|---|
+| `ban_that` | Giấy thật, ví dụ chứng nhận còn hạn khác | Có tệp, còn hạn đến ngày đóng thầu |
+| `ban_soan` | Văn bản công ty tự viết | Thêm điều kiện: người khác đã duyệt |
+| `can_xin` | Phải xin ngân hàng hoặc nơi cấp | Có tệp, lúc đó thành `ban_that` |
+
+Trạng thái: `can_xin`, `chua_co_tep`, `cho_duyet`, `bi_tra_lai`, `het_han`, `san_sang`. Lấy ra dùng thì thành một lần nộp mới, máy soi lại và phải duyệt lại. Máy chưa tự soạn bản nào.
+
+| API | Việc | Ai làm được |
+|---|---|---|
+| `GET /api/thu-vien?goi=` | Các bản người này được xem, bỏ `goi` để xem hết | Mọi người, theo phần việc |
+| `POST /api/thu-vien` | `{"loai", "giay_to", "goi", "dung_khi", "het_han", "nguoi_dung_id", "han"}` | `them_giay_to`, giao cho người khác cần `phan_cong` |
+| `POST /api/thu-vien/{id}/tep?ten=` | Tải hoặc thay tệp, thân yêu cầu là chính tệp | Người thêm hoặc người được giao |
+| `GET /api/thu-vien/{id}/tep` | Mở tệp | Người thấy bản đó |
+| `PUT /api/thu-vien/{id}/duyet` | `{"ma_bam", "dat", "ghi_chu"}` | `duyet_giay_to`, không phải người thêm |
+| `DELETE /api/thu-vien/{id}` | Xóa khỏi thư viện, lần đã nộp vẫn giữ tệp | Người thêm hoặc người duyệt |
+| `POST /api/goi/{ma}/yeu-cau/{yc}/thay` | `{"thu_vien_id"}` | Người được giao yêu cầu |
+
+`GET /api/goi/{ma}/nop` trả thêm `du_phong` cho từng đầu giấy tờ: các bản hợp tên, `dung_duoc` là lấy ra được ngay.
 
 ## Thu thập tin thầu
 

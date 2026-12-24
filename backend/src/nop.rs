@@ -25,6 +25,7 @@ use crate::nguoi_dung::{NguoiDung, can_pool};
 use crate::quy_tac::doc_so_lieu::{SoLieu, doc_bao_lanh, doc_han};
 use crate::quy_tac::soi::{GiayNop, LoaiGiay, Muc, can_tra_loi, co_so_lieu, loai_giay, soi};
 use crate::quy_trinh::{BaoLanhMoi, GhiNhatKy, doc_ngay, ghi_nhat_ky, khoa_goi};
+use crate::thu_vien;
 use crate::web::{AppState, Loi, kiem_xem, o_chu};
 
 const TEP_TOI_DA: usize = 20 * 1024 * 1024;
@@ -33,8 +34,9 @@ const DOC_TOI_DA: Duration = Duration::from_secs(120);
 const SO_LAN_DOC: i32 = 3;
 
 /// Nộp và duyệt chỉ khi hồ sơ chưa gửi rà soát, để hồ sơ đã soát không đổi mà không soát lại.
-const DANG_GOM: [&str; 3] = ["doc_yeu_cau", "cho_quyet_dinh", "chuan_bi"];
-const DA_GUI: &str = "Hồ sơ đã gửi rà soát. Muốn đổi giấy tờ thì trả lại bước chuẩn bị trước";
+pub(crate) const DANG_GOM: [&str; 3] = ["doc_yeu_cau", "cho_quyet_dinh", "chuan_bi"];
+pub(crate) const DA_GUI: &str =
+    "Hồ sơ đã gửi rà soát. Muốn đổi giấy tờ thì trả lại bước chuẩn bị trước";
 
 /// Mã dòng ghi lý do người duyệt trả lại. Soi lại không xóa dòng này.
 const TRA_LAI: &str = "tra_lai";
@@ -44,17 +46,17 @@ const TRA_LAI: &str = "tra_lai";
 #[derive(Deserialize)]
 pub struct TenTep {
     #[serde(default)]
-    ten: String,
+    pub(crate) ten: String,
 }
 
-struct TepMoi {
-    ten: String,
-    loai: LoaiTep,
-    noi_dung: Vec<u8>,
+pub(crate) struct TepMoi {
+    pub(crate) ten: String,
+    pub(crate) loai: LoaiTep,
+    pub(crate) noi_dung: Vec<u8>,
 }
 
 /// Gọi sau khi đã kiểm quyền, để người không có quyền không bắt máy chủ nhận 20 MB.
-async fn nhan_tep(ten: &str, than: Body) -> Result<TepMoi, Loi> {
+pub(crate) async fn nhan_tep(ten: &str, than: Body) -> Result<TepMoi, Loi> {
     let ten = o_chu("Tên tệp", ten, 200, true)?;
     if ten.contains(['/', '\\']) || ten.chars().any(char::is_control) {
         return Err(Loi::SaiDuLieu("Tên tệp có ký tự không hợp lệ".into()));
@@ -71,7 +73,7 @@ async fn nhan_tep(ten: &str, than: Body) -> Result<TepMoi, Loi> {
     })
 }
 
-async fn luu_tep(
+pub(crate) async fn luu_tep(
     tx: &mut PgConnection,
     nd: &NguoiDung,
     goi: i64,
@@ -140,7 +142,7 @@ pub async fn nop(
     Ok((StatusCode::CREATED, Json(kq)))
 }
 
-async fn nhat_ky(
+pub(crate) async fn nhat_ky(
     tx: &mut PgConnection,
     nd: &NguoiDung,
     goi: i64,
@@ -161,7 +163,7 @@ async fn nhat_ky(
     .await
 }
 
-async fn kiem_duoc_giao<'e>(
+pub(crate) async fn kiem_duoc_giao<'e>(
     db: impl sqlx::PgExecutor<'e>,
     nd: &NguoiDung,
     ma: &str,
@@ -224,14 +226,18 @@ pub async fn mo_tep(
         .bind(id)
         .fetch_one(pool)
         .await?;
-    let loai = LoaiTep::tu_ma(&t.loai).context("loại tệp lạ")?;
+    tra_tep(&t.ten, &t.loai, noi_dung)
+}
+
+/// Trả tệp gốc cho trình duyệt: PDF mở ngay, DOCX tải về.
+pub(crate) fn tra_tep(ten: &str, loai: &str, noi_dung: Vec<u8>) -> Result<Response, Loi> {
+    let loai = LoaiTep::tu_ma(loai).context("loại tệp lạ")?;
     let cach = if loai == LoaiTep::Pdf {
         "inline"
     } else {
         "attachment"
     };
-    let ten: String = t
-        .ten
+    let ten: String = ten
         .bytes()
         .map(|b| {
             if b.is_ascii_alphanumeric() || b"-._".contains(&b) {
@@ -263,7 +269,7 @@ pub async fn mo_tep(
 static DANG_DOC: Semaphore = Semaphore::const_new(1);
 
 /// Đọc một tệp đang chờ. Lỗi thì ghi log; vòng `chay_nen` sẽ thử lại.
-async fn doc_nen(pool: PgPool, id: i64) {
+pub(crate) async fn doc_nen(pool: PgPool, id: i64) {
     let _cho = DANG_DOC.acquire().await.expect("semaphore không đóng");
     if let Err(e) = doc_mot_tep(&pool, id).await {
         tracing::error!("đọc tệp {id}: {e:#}");
@@ -593,6 +599,7 @@ pub async fn xem(
     for n in nghi_van_cua(pool, &moi_nhat).await? {
         nghi_van.entry(n.tep_id).or_default().push(n);
     }
+    let du_phong = thu_vien::cua_goi(pool, &ma).await?;
     let duyet = nd.co("duyet_giay_to");
     let mut giay_to = Vec::new();
     for yc in &dl.ho_so.goi.yeu_cau {
@@ -619,6 +626,7 @@ pub async fn xem(
             "han": han, "trang_thai": tt, "cua_toi": cua_toi,
             "duyet_duoc": duyet && tt == "cho_duyet" && !cua_toi && t.and_then(|t| t.nguoi_nop_id) != Some(nd.id),
             "tep": t, "so_lieu": so_lieu, "nghi_van": nv,
+            "du_phong": thu_vien::thay_cho(&du_phong, &yc.giay_to, dong_thau),
             "lan_truoc": cac_lan.iter().skip(1).map(|t| serde_json::json!({
                 "id": t.id, "lan_nop": t.lan_nop, "ten": t.ten, "ten_nguoi_nop": t.ten_nguoi_nop, "nop_luc": t.nop_luc,
             })).collect::<Vec<_>>(),
