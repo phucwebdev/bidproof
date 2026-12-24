@@ -3,6 +3,7 @@ import {
   BriefcaseBusinessIcon,
   ChartColumnIcon,
   FolderArchiveIcon,
+  LifeBuoyIcon,
   ListChecksIcon,
   ListTodoIcon,
   RadioTowerIcon,
@@ -39,6 +40,7 @@ export const NAV: { label?: string; items: NavItem[] }[] = [
       { href: "/soi-ho-so", title: "Soi hồ sơ", icon: ScanSearchIcon, dem: "do", quyen: ["xem_ca_ho_so"] },
       { href: "/viec", title: "Việc", icon: ListTodoIcon, dem: "viec", quyen: TRONG_GOI },
       { href: "/thay-doi", title: "Thay đổi", icon: ShuffleIcon, quyen: ["xem_ca_ho_so"] },
+      { href: "/thu-vien", title: "Thư viện đề phòng", icon: LifeBuoyIcon, quyen: TRONG_GOI },
     ],
   },
   {

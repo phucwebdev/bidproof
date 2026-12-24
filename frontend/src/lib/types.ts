@@ -287,6 +287,41 @@ export interface GiayToNop {
   } | null
   nghi_van: NghiVanTep[]
   lan_truoc: { id: number; lan_nop: number; ten: string; ten_nguoi_nop: string; nop_luc: string }[]
+  /** Bản trong thư viện đề phòng thay được cho giấy tờ này. */
+  du_phong: (Pick<BanDuPhong, "id" | "loai" | "trang_thai" | "dung_khi" | "ten_tep" | "het_han" | "nguoi" | "han"> & { dung_duoc: boolean })[]
+}
+
+// Thư viện đề phòng (backend/src/thu_vien.rs).
+
+export type LoaiBan = "ban_that" | "ban_soan" | "can_xin"
+export type TrangThaiBan = "san_sang" | "cho_duyet" | "bi_tra_lai" | "can_xin" | "chua_co_tep" | "het_han"
+
+export interface BanDuPhong {
+  id: number
+  loai: LoaiBan
+  giay_to: string
+  /** null khi dùng được cho mọi gói. */
+  goi: string | null
+  dung_khi: string
+  het_han: string | null
+  nguoi: string
+  han: string | null
+  phong: string
+  ten_nguoi_them: string
+  ten_tep: string | null
+  ma_bam: string | null
+  ten_nguoi_duyet: string | null
+  /** Lý do trả lại, rỗng khi không bị trả. */
+  tra_lai: string
+  trang_thai: TrangThaiBan
+  sap_het_han: boolean
+  cua_toi: boolean
+  duyet_duoc: boolean
+}
+
+export interface ThuVien {
+  quyen: { them: boolean; giao: boolean }
+  ban: BanDuPhong[]
 }
 
 export interface BangNop {

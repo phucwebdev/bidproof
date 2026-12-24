@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
-import { CheckIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, FileTextIcon, LoaderCircleIcon, ShuffleIcon, UploadIcon } from "lucide-react"
+import { CheckIcon, ChevronRightIcon, CircleAlertIcon, CircleCheckIcon, CircleDashedIcon, FileTextIcon, LoaderCircleIcon, ShuffleIcon } from "lucide-react"
 import { toast } from "sonner"
 
 import { Badge } from "@/components/ui/badge"
@@ -13,15 +12,16 @@ import { Textarea } from "@/components/ui/textarea"
 import { FormDialog, OChon, OChu } from "@/components/shared/form-dialog"
 import { InfoTip } from "@/components/shared/info-tip"
 import { Person } from "@/components/shared/person"
+import { NutTaiTep } from "@/components/shared/nut-tai-tep"
 import { GiaoCho } from "@/features/quy-trinh/giao-cho"
 import { OThuBaoLanh } from "@/features/ra-soat/nhap-bao-lanh"
+import { TEN_LOAI_BAN, TEN_TRANG_THAI_BAN } from "@/features/thu-vien/ten"
 import { TEN_TRANG_THAI, conVuong } from "@/features/viec/trang-thai"
 import { useLuu } from "@/hooks/use-luu"
-import { duyetGiayTo, kiemSoBaoLanh, kiemSoHan, traLaiGiayTo, traLoiNghiVan } from "@/lib/actions/quy-trinh"
+import { duyetGiayTo, kiemSoBaoLanh, kiemSoHan, thayBangDuPhong, traLaiGiayTo, traLoiNghiVan } from "@/lib/actions/quy-trinh"
 import { ngay, so } from "@/lib/format"
 import type { GiayToNop, NghiVanTep, NguoiDung, TrangThaiNop } from "@/lib/types"
 
-const TOI_DA = 20 * 1024 * 1024
 const KIEU: Record<TrangThaiNop, "destructive" | "warning" | "outline" | "default" | "success"> = {
   con_nghi_van: "destructive",
   chua_nop: "warning",
@@ -113,6 +113,25 @@ export function ChiTietViec({ g, maGoi, nguoi }: { g: GiayToNop; maGoi: string; 
         )
       )}
 
+      {g.du_phong.length > 0 && g.trang_thai !== "dang_doc" && (
+        <Muc ten="Bản dự phòng">
+          <ul className="divide-y rounded-lg border">
+            {g.du_phong.map((b) => (
+              <li key={b.id} className="flex items-center justify-between gap-3 p-3">
+                <div className="min-w-0">
+                  <div className="font-medium text-pretty">{b.dung_khi || TEN_LOAI_BAN[b.loai]}</div>
+                  <div className="so text-xs text-muted-foreground">
+                    {TEN_TRANG_THAI_BAN[b.trang_thai]}
+                    {b.het_han ? ` · hết hạn ${ngay(b.het_han)}` : ""}
+                  </div>
+                </div>
+                {g.cua_toi && b.dung_duoc && <NutLayRa maGoi={maGoi} yc={g.ma} id={b.id} ten={b.dung_khi || TEN_LOAI_BAN[b.loai]} />}
+              </li>
+            ))}
+          </ul>
+        </Muc>
+      )}
+
       <Muc ten="Phụ trách">{nguoi.length > 0 ? <GiaoCho ma={maGoi} yc={g} nguoi={nguoi} /> : <Person name={g.nguoi || "Chưa giao"} />}</Muc>
 
       {g.duyet_duoc && g.tep && <NutDuyet maGoi={maGoi} yc={g.ma} tep={g.tep.id} />}
@@ -121,29 +140,6 @@ export function ChiTietViec({ g, maGoi, nguoi }: { g: GiayToNop; maGoi: string; 
 }
 
 function TepNop({ g, maGoi }: { g: GiayToNop; maGoi: string }) {
-  const router = useRouter()
-  const o = React.useRef<HTMLInputElement>(null)
-  const [dangGui, setDangGui] = React.useState(false)
-  const [dangTai, startTransition] = useLuu()
-
-  const nop = async (f: File) => {
-    if (!/\.(pdf|docx)$/i.test(f.name)) return void toast.error("Chỉ nhận tệp PDF hoặc DOCX")
-    if (f.size > TOI_DA) return void toast.error("Tệp lớn hơn 20 MB")
-    setDangGui(true)
-    try {
-      const r = await fetch(`/api/nop/${encodeURIComponent(maGoi)}/${encodeURIComponent(g.ma)}?ten=${encodeURIComponent(f.name)}`, { method: "POST", body: f })
-      if (!r.ok) {
-        const j: { loi?: string } = await r.json().catch(() => ({}))
-        toast.error("Chưa nộp được", { description: j.loi ?? `Máy chủ trả lỗi ${r.status}` })
-      } else startTransition(() => router.refresh())
-    } catch {
-      toast.error("Chưa nộp được", { description: "Mất kết nối giữa chừng" })
-    } finally {
-      setDangGui(false)
-      if (o.current) o.current.value = ""
-    }
-  }
-
   if (!g.tep && !g.cua_toi) return null
   return (
     <Muc ten="Tệp">
@@ -172,20 +168,13 @@ function TepNop({ g, maGoi }: { g: GiayToNop; maGoi: string }) {
       )}
       {g.cua_toi && (
         <>
-          <input
-            ref={o}
-            type="file"
-            accept=".pdf,.docx"
-            className="sr-only"
-            tabIndex={-1}
-            aria-label={`Tệp ${g.giay_to}`}
-            onChange={(e) => e.target.files?.[0] && nop(e.target.files[0])}
-          />
           <div className="flex items-center gap-2">
-            <Button variant={g.tep ? "outline" : "default"} disabled={dangGui || dangTai} onClick={() => o.current?.click()}>
-              <UploadIcon data-icon="inline-start" />
-              {dangGui ? "Đang gửi" : g.tep ? "Nộp bản khác" : "Nộp tệp"}
-            </Button>
+            <NutTaiTep
+              duong={`/api/nop/${encodeURIComponent(maGoi)}/${encodeURIComponent(g.ma)}`}
+              label={`Tệp ${g.giay_to}`}
+              nut={g.tep ? "Nộp bản khác" : "Nộp tệp"}
+              chinh={!g.tep}
+            />
             <span className="text-xs text-muted-foreground">PDF, DOCX, tối đa 20 MB</span>
           </div>
         </>
@@ -351,5 +340,27 @@ function NutDuyet({ maGoi, yc, tep }: { maGoi: string; yc: string; tep: number }
         <OChu label="Cần sửa gì" name="ghi_chu" required maxLength={1000} />
       </FormDialog>
     </div>
+  )
+}
+
+/** Lấy bản dự phòng ra thay: bản cũ vẫn giữ ở các lần trước. */
+function NutLayRa({ maGoi, yc, id, ten }: { maGoi: string; yc: string; id: number; ten: string }) {
+  const [dangGui, startTransition] = useLuu()
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={dangGui}
+      aria-label={`Lấy ra dùng: ${ten}`}
+      onClick={() =>
+        startTransition(async () => {
+          const { loi } = await thayBangDuPhong(maGoi, yc, id)
+          if (loi) toast.error("Chưa thay được", { description: loi })
+          else toast.success("Đã thay, máy đang soi lại")
+        })
+      }
+    >
+      Lấy ra dùng
+    </Button>
   )
 }

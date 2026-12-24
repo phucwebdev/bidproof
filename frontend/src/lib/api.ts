@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { BangNop, BangVaiTro, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
+import type { BangNop, BangVaiTro, ThuVien, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
@@ -86,6 +86,8 @@ export const thuDoi = (ma: string, suaDoi: boolean, sd: Partial<SuaDoi>) =>
 export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
 /** Các đầu giấy tờ người này được xem, kèm tệp và nghi vấn. null khi backend chạy không có cơ sở dữ liệu. */
 export const layNop = (ma: string) => layHoac<BangNop, null>(`/api/goi/${encodeURIComponent(ma)}/nop`, 409, null)
+/** Các bản dự phòng dùng được cho gói. null khi backend chạy không có cơ sở dữ liệu. */
+export const layThuVien = (ma: string) => layHoac<ThuVien, null>(`/api/thu-vien?goi=${encodeURIComponent(ma)}`, 409, null)
 /** Người có thể nhận việc của gói. Rỗng khi gói đã nộp hoặc kết thúc, hay backend chạy không có cơ sở dữ liệu. */
 export async function layNguoiNhanViec(ma: string): Promise<NguoiDung[]> {
   const [ds, q] = await Promise.all([

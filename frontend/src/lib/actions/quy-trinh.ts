@@ -153,3 +153,36 @@ export async function suaNguoiDung(id: number, _: TrangThaiForm, f: FormData): P
     ),
   )
 }
+
+/** Trả về mã bản vừa thêm để tải tệp lên tiếp. */
+export async function themBanDuPhong(ma: string, f: FormData): Promise<KetQuaGhi<{ id: number }>> {
+  const kq = await ghi<{ id: number }>("/api/thu-vien", "POST", {
+    loai: chu(f, "loai"),
+    giay_to: chu(f, "giay_to"),
+    goi: chu(f, "pham_vi") === "moi_goi" ? null : ma,
+    dung_khi: chu(f, "dung_khi"),
+    het_han: chu(f, "het_han") || null,
+    nguoi_dung_id: so(f, "nguoi") || null,
+    han: chu(f, "han") || null,
+  })
+  if (kq.loi === null) revalidatePath("/", "layout")
+  return kq
+}
+
+/** `maBam` là tệp người duyệt đang xem; tệp đã thay thì backend từ chối. */
+export async function duyetBanDuPhong(id: number, maBam: string) {
+  return xong(ghi(`/api/thu-vien/${Number(id)}/duyet`, "PUT", { ma_bam: maBam, dat: true }))
+}
+
+export async function traLaiBanDuPhong(id: number, maBam: string, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(xong(ghi(`/api/thu-vien/${Number(id)}/duyet`, "PUT", { ma_bam: maBam, dat: false, ghi_chu: chu(f, "ghi_chu") })))
+}
+
+export async function xoaBanDuPhong(id: number) {
+  return xong(ghi(`/api/thu-vien/${Number(id)}`, "DELETE"))
+}
+
+/** Lấy bản dự phòng ra dùng: thành một lần nộp mới, máy soi lại từ đầu. */
+export async function thayBangDuPhong(ma: string, yc: string, id: number) {
+  return xong(ghi(`${goi(ma)}/yeu-cau/${encodeURIComponent(yc)}/thay`, "POST", { thu_vien_id: Number(id) }))
+}
