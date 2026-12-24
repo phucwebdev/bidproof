@@ -4,3 +4,4 @@ pub mod bao_lanh;
 pub mod doi_chieu;
 pub mod nghien_cuu;
 pub mod nhan_su;
+pub mod thu_doi;

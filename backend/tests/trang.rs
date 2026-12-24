@@ -252,3 +252,36 @@ async fn api_hoi_dap() {
         }
     }
 }
+
+#[tokio::test]
+async fn api_soi_va_thu_doi() {
+    let app = may();
+    let ma = nap_ho_so_mau().goi.ma;
+    let k = json(&app, &format!("/api/goi/{ma}/soi")).await;
+    assert_eq!(k["han_hoi"], "2027-01-14");
+    let diem = k["diem"].as_array().unwrap();
+    // Điểm chưa rõ khi tìm hiểu gói nằm chung, có câu hỏi để gửi đi.
+    assert!(
+        diem.iter()
+            .any(|d| d["mau"] == "xam" && d["cau_hoi"].is_string())
+    );
+
+    let url = format!("/api/goi/{ma}/thu-doi");
+    let thu = |b: serde_json::Value| goi(&app, "POST", &url, Some(b));
+    let (ma_tt, chu) = thu(serde_json::json!({"ngay_dong_thau": "2027-01-26"})).await;
+    assert_eq!(ma_tt, StatusCode::OK, "{chu}");
+    assert!(chu.contains("thư thiếu 3 ngày"), "{chu}");
+    // Chỉ là thử: số liệu của gói giữ nguyên.
+    let d = json(&app, "/api/du-lieu").await;
+    assert_eq!(d["goi"]["ngay_dong_thau"], "2027-01-19");
+
+    for sai in [
+        serde_json::json!({"ngay_dong_thau": "+12026-01-01"}),
+        serde_json::json!({"bao_lanh_so_ngay": -1}),
+        serde_json::json!({"nhan_su_can": {"Phi công": 1}}),
+        serde_json::json!({"bao_lanh_so_tien": i64::MAX}),
+    ] {
+        let (ma_tt, _) = thu(sai.clone()).await;
+        assert_eq!(ma_tt, StatusCode::UNPROCESSABLE_ENTITY, "{sai}");
+    }
+}

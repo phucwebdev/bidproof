@@ -542,7 +542,7 @@ pub fn doc_ngay(ten: &str, s: &str) -> Result<NaiveDate, Loi> {
     }
 }
 
-fn trong(ten: &str, v: i64, tu: i64, den: i64) -> Result<i64, Loi> {
+pub fn trong(ten: &str, v: i64, tu: i64, den: i64) -> Result<i64, Loi> {
     if (tu..=den).contains(&v) {
         Ok(v)
     } else {
@@ -565,7 +565,7 @@ pub const LINH_VUC: [&str; 11] = [
     "Tư vấn và dịch vụ",
 ];
 
-const TIEN_TOI_DA: i64 = 1_000_000_000_000_000;
+pub const TIEN_TOI_DA: i64 = 1_000_000_000_000_000;
 
 #[derive(Deserialize)]
 pub struct GoiMoi {

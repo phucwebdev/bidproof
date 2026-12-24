@@ -19,10 +19,11 @@ use tower_http::trace::TraceLayer;
 
 use crate::dinh_dang::{self, khoa_ten};
 use crate::kho::{DuLieuGoi, Kho, TRANG_THAI_HOP_LE, TomTatGoi, nap_cong_khai};
-use crate::mo_hinh::{GiayTo, HoSo, KetLuan};
+use crate::mo_hinh::{GiayTo, GoiThau, HoSo, KetLuan, SuaDoi, ap_dung_sua_doi};
 use crate::nguoi_dung::{self, NguoiDung};
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
-use crate::quy_trinh::{self, GhiNhatKy, doc_ngay, ghi_nhat_ky};
+use crate::quy_tac::thu_doi::{self, Diem};
+use crate::quy_trinh::{self, GhiNhatKy, TIEN_TOI_DA, doc_ngay, ghi_nhat_ky, trong};
 use crate::thu_thap::{self, TrungTam};
 use crate::tinh_toan::{TinhToan, tinh};
 use crate::vnpt::{DichVu, TraLoi};
@@ -449,6 +450,89 @@ async fn api_goi(
     Ok(Json(loc_theo_quyen(v, &nd)))
 }
 
+fn goi_dang_xet(dl: &DuLieuGoi, sua_doi: bool) -> GoiThau {
+    if sua_doi {
+        ap_dung_sua_doi(&dl.ho_so.goi, &dl.ho_so.sua_doi)
+    } else {
+        dl.ho_so.goi.clone()
+    }
+}
+
+/// Soi cả gói: chỗ đang trượt, chỗ đổi là hỏng, chỗ chưa rõ.
+async fn api_soi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Query(q): Query<TuyChon>,
+) -> Result<impl IntoResponse, Loi> {
+    nd.can("xem_ca_ho_so")?;
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let mut kq = thu_doi::soi(&dl.ho_so, &goi_dang_xet(&dl, q.sua_doi()));
+    let xem_gia = nd.co("xem_gia");
+    kq.diem.extend(
+        tinh(&dl, &st.ck, q.sua_doi())
+            .nghi_van
+            .iter()
+            .filter(|n| xem_gia || !matches!(n.trang.as_str(), "du-tru" | "bao-gia"))
+            .map(Diem::from),
+    );
+    Ok(Json(kq))
+}
+
+#[derive(Deserialize)]
+pub struct ThuDoi {
+    #[serde(default)]
+    ngay_dong_thau: Option<String>,
+    #[serde(default)]
+    bao_lanh_so_ngay: Option<i64>,
+    #[serde(default)]
+    bao_lanh_so_tien: Option<i64>,
+    #[serde(default)]
+    nhan_su_can: Option<indexmap::IndexMap<String, i64>>,
+}
+
+/// Thử một thay đổi, trả những chỗ khác đi. Không lưu.
+async fn api_thu_doi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Query(q): Query<TuyChon>,
+    Json(b): Json<ThuDoi>,
+) -> Result<impl IntoResponse, Loi> {
+    nd.can("xem_ca_ho_so")?;
+    let dl = nap_goi(&st, &nd, Some(&ma)).await?;
+    let goi = goi_dang_xet(&dl, q.sua_doi());
+    // Chỉ thử trên vai trò gói đang có, để số vị trí phải xếp không phình ra.
+    for (vai, n) in b.nhan_su_can.iter().flatten() {
+        if !goi.nhan_su_can.contains_key(vai) {
+            return Err(Loi::SaiDuLieu(format!("Gói không có vai trò {vai}")));
+        }
+        trong(vai, *n, 0, 100)?;
+    }
+    let sd = SuaDoi {
+        ngay_dong_thau: b
+            .ngay_dong_thau
+            .as_deref()
+            .map(|s| doc_ngay("Ngày đóng thầu", s))
+            .transpose()?,
+        bao_lanh_so_ngay: b
+            .bao_lanh_so_ngay
+            .map(|n| trong("Số ngày bảo lãnh", n, 0, 1000))
+            .transpose()?,
+        bao_lanh_so_tien: b
+            .bao_lanh_so_tien
+            .map(|n| trong("Số tiền bảo lãnh", n, 0, TIEN_TOI_DA))
+            .transpose()?,
+        // Vai trò không nêu thì giữ số cũ.
+        nhan_su_can: b.nhan_su_can.map(|moi| {
+            let mut can = goi.nhan_su_can.clone();
+            can.extend(moi);
+            can
+        }),
+    };
+    Ok(Json(thu_doi::so_sanh(&dl.ho_so, &goi, &sd)))
+}
+
 /// Dữ liệu cho giao diện Next.js (`frontend/`): cùng dạng JSON với `/api/du-lieu` của bản FastAPI
 /// trước đây. Mọi số liệu vẫn tính bằng quy tắc trong `quy_tac/`, frontend chỉ hiển thị.
 pub fn du_lieu_frontend(dl: &DuLieuGoi, ck: &CongKhai, sua_doi: bool) -> serde_json::Value {
@@ -714,6 +798,8 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/goi/{ma}/bao-lanh", put(quy_trinh::sua_bao_lanh))
         .route("/giay-to/{id}/xac-nhan", put(quy_trinh::xac_nhan_giay_to))
         .route("/goi/{ma}", get(api_goi))
+        .route("/goi/{ma}/soi", get(api_soi))
+        .route("/goi/{ma}/thu-doi", post(api_thu_doi))
         .route("/goi/{ma}/trang-thai", put(api_trang_thai))
         .route("/giay-to", get(api_ds_giay_to).post(api_them_giay_to))
         .route("/tin-thau", get(thu_thap::api::ds_tin))
