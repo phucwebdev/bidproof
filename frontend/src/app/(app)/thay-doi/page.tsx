@@ -1,0 +1,90 @@
+import type { Metadata } from "next"
+
+import { PageHeader } from "@/components/shared/page-header"
+import { Card, CardHeader, CardTitle } from "@/components/ui/card"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { BangDoi } from "@/features/thay-doi/bang-doi"
+import { ChuanBi } from "@/features/thay-doi/chuan-bi"
+import { ThuTruoc } from "@/features/thay-doi/thu-truoc"
+import { ThayDoiTabs } from "@/features/thay-doi/tabs"
+import { layDuLieu, thuDoi } from "@/lib/api"
+import { coSuaDoi, duLieu, soiGoi } from "@/lib/data"
+import { ngay, so } from "@/lib/format"
+import type { DuLieu } from "@/lib/types"
+
+export const metadata: Metadata = { title: "Thay đổi" }
+
+/** Các trường văn bản sửa đổi có đổi, cạnh giá trị gốc. `goc` là gói theo hồ sơ mời thầu ban đầu. */
+function truongDoi(sd: DuLieu["van_ban_sua_doi"], goc: DuLieu["goi"]) {
+  const ds: { ten: string; truoc: string; sau: string }[] = []
+  if (sd.ngay_dong_thau) ds.push({ ten: "Ngày đóng thầu", truoc: ngay(goc.ngay_dong_thau), sau: ngay(sd.ngay_dong_thau) })
+  if (sd.bao_lanh_so_ngay !== null) ds.push({ ten: "Số ngày bảo lãnh", truoc: so(goc.bao_lanh_so_ngay), sau: so(sd.bao_lanh_so_ngay) })
+  if (sd.bao_lanh_so_tien !== null) ds.push({ ten: "Số tiền bảo lãnh", truoc: so(goc.bao_lanh_so_tien), sau: so(sd.bao_lanh_so_tien) })
+  for (const [vai, n] of Object.entries(sd.nhan_su_can ?? {}))
+    if (goc.nhan_su_can[vai] !== n) ds.push({ ten: vai, truoc: `${goc.nhan_su_can[vai] ?? 0} người`, sau: `${n} người` })
+  return ds
+}
+
+export default async function ThayDoiPage() {
+  const [d, soi] = await Promise.all([duLieu(), soiGoi()])
+  if (!soi) return <PageHeader title="Thay đổi" />
+  // Phần đã nhận luôn so với bản gốc, dù thanh trên đang chọn bản nào.
+  const goc = !coSuaDoi(d) ? null : d.sua_doi ? ((await layDuLieu(false, d.goi.ma))?.goi ?? null) : d.goi
+  const daNhan = goc && (await thuDoi(d.goi.ma, false, d.van_ban_sua_doi))
+
+  return (
+    <>
+      <PageHeader
+        title="Thay đổi"
+        info="Thử theo quy tắc, không đoán khả năng xảy ra. Không lưu gì vào gói thầu."
+      />
+      <ThayDoiTabs
+        thu={
+          <>
+            <ThuTruoc
+              maGoi={d.goi.ma}
+              kichBan={soi.kich_ban}
+              goi={{
+                ngay_dong_thau: d.goi.ngay_dong_thau,
+                bao_lanh_so_ngay: d.goi.bao_lanh_so_ngay,
+                bao_lanh_so_tien: d.goi.bao_lanh_so_tien,
+                nhan_su_can: d.goi.nhan_su_can,
+              }}
+            />
+            <ChuanBi ds={soi.chuan_bi} tong={soi.kich_ban.length} yen={soi.yen_sau_chuan_bi} />
+          </>
+        }
+        nhan={
+          goc && (
+            <>
+              <Card className="gap-0 pb-0">
+                <CardHeader>
+                  <CardTitle>Sửa đổi số 1</CardTitle>
+                </CardHeader>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Mục</TableHead>
+                      <TableHead>Trước</TableHead>
+                      <TableHead>Sau</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {truongDoi(d.van_ban_sua_doi, goc).map((r) => (
+                      <TableRow key={r.ten}>
+                        <TableCell className="font-medium">{r.ten}</TableCell>
+                        <TableCell className="so text-muted-foreground">{r.truoc}</TableCell>
+                        <TableCell className="so">{r.sau}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+              {daNhan?.loi === null && <BangDoi ten="Chỗ bị ảnh hưởng" doi={daNhan.du_lieu} />}
+            </>
+          )
+        }
+      />
+    </>
+  )
+}

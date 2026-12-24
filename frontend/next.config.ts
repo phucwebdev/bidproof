@@ -9,6 +9,18 @@ const nextConfig: NextConfig = {
   // Không bật mặc định: trên Windows bước này cần quyền tạo symlink.
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   poweredByHeader: false,
+  // Địa chỉ cũ, giữ để liên kết đã lưu vẫn mở được.
+  redirects: async () =>
+    [
+      ["/tong-quan", "/soi-ho-so"],
+      ["/xac-minh", "/soi-ho-so?mau=xam"],
+      ["/lich", "/viec?xem=lich"],
+      ["/tim-hieu", "/tim-hieu/thi-truong"],
+      ["/thi-truong", "/tim-hieu/thi-truong"],
+      ["/ben-moi-thau", "/tim-hieu/ben-moi-thau"],
+      ["/du-tru", "/tim-hieu/du-tru"],
+      ["/bao-gia", "/tim-hieu/bao-gia"],
+    ].map(([source, destination]) => ({ source, destination, permanent: false })),
 }
 
 export default nextConfig

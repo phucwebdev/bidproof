@@ -3,11 +3,11 @@ import type { Metadata } from "next"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { PageHeader } from "@/components/shared/page-header"
 import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { DonGiaChart } from "@/features/charts/du-tru-charts"
 import { BudgetCalculator } from "@/features/du-tru/budget-calculator"
+import { TimHieuHeader } from "@/features/tim-hieu/header"
 import { duLieu } from "@/lib/data"
 import { so, ty } from "@/lib/format"
 
@@ -21,7 +21,7 @@ export default async function DuTruPage() {
 
   return (
     <>
-      <PageHeader title="Dự trù" />
+      <TimHieuHeader dang="/tim-hieu/du-tru" />
 
       {d.du_tru.length ? (
         <BudgetCalculator

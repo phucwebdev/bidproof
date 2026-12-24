@@ -23,7 +23,7 @@ src/
     layout.tsx              font Be Vietnam Pro + Familjen Grotesk, Tooltip, Toaster
     (site)/page.tsx         trang giới thiệu ở /
     (app)/layout.tsx        thanh bên + thanh trên, lấy dữ liệu một lần mỗi request
-    (app)/tong-quan/        tổng quan
+    (app)/soi-ho-so/        soi hồ sơ, trang mở đầu
     (app)/<trang>/page.tsx  mỗi trang là Server Component, theo RULES.md
     (app)/error.tsx, loading.tsx
   components/

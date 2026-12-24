@@ -278,7 +278,7 @@ async fn api_soi_va_thu_doi() {
     for sai in [
         serde_json::json!({"ngay_dong_thau": "+12026-01-01"}),
         serde_json::json!({"bao_lanh_so_ngay": -1}),
-        serde_json::json!({"nhan_su_can": {"Phi công": 1}}),
+        serde_json::json!({"nhan_su_can": {"Quản lý": -1}}),
         serde_json::json!({"bao_lanh_so_tien": i64::MAX}),
     ] {
         let (ma_tt, _) = thu(sai.clone()).await;

@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { BangVaiTro, DuLieu, GiayTo, GoiTomTat, HoiDap, NguoiDung, QuyTrinh, Toi } from "@/lib/types"
+import type { BangVaiTro, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
@@ -77,7 +77,22 @@ export async function layHoiDap(): Promise<HoiDap[]> {
 export const layToi = () => lay<Toi>("/api/toi")
 export const layDsGoi = () => lay<GoiTomTat[]>("/api/goi")
 export const layQuyTrinh = (ma: string) => lay<QuyTrinh>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`)
+/** null khi người này không được xem cả hồ sơ. */
+export const laySoi = (ma: string, suaDoi: boolean) =>
+  layHoac<KetQuaSoi, null>(`/api/goi/${encodeURIComponent(ma)}/soi${thamSo(suaDoi)}`, 403, null)
+/** Tính thử, backend không lưu gì. */
+export const thuDoi = (ma: string, suaDoi: boolean, sd: Partial<SuaDoi>) =>
+  ghi<DongDoi[]>(`/api/goi/${encodeURIComponent(ma)}/thu-doi${thamSo(suaDoi)}`, "POST", sd)
 export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
+/** Người có thể nhận việc của gói. Rỗng khi gói đã nộp hoặc kết thúc, hay backend chạy không có cơ sở dữ liệu. */
+export async function layNguoiNhanViec(ma: string): Promise<NguoiDung[]> {
+  const [ds, q] = await Promise.all([
+    layHoac<NguoiDung[], []>("/api/nguoi-dung", 409, []),
+    layHoac<QuyTrinh, null>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`, 409, null),
+  ])
+  if (!q || ["da_nop", "trung_thau", "truot", "bo"].includes(q.buoc)) return []
+  return ds.filter((n) => !n.khoa && n.vai_tro !== "quan_tri")
+}
 /** null khi backend chạy không có cơ sở dữ liệu. */
 export const layVaiTro = () => layHoac<BangVaiTro, null>("/api/vai-tro", 409, null)
 

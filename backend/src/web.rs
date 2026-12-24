@@ -502,12 +502,18 @@ async fn api_thu_doi(
     nd.can("xem_ca_ho_so")?;
     let dl = nap_goi(&st, &nd, Some(&ma)).await?;
     let goi = goi_dang_xet(&dl, q.sua_doi());
-    // Chỉ thử trên vai trò gói đang có, để số vị trí phải xếp không phình ra.
-    for (vai, n) in b.nhan_su_can.iter().flatten() {
-        if !goi.nhan_su_can.contains_key(vai) {
-            return Err(Loi::SaiDuLieu(format!("Gói không có vai trò {vai}")));
-        }
-        trong(vai, *n, 0, 100)?;
+    let can_moi = b.nhan_su_can.map(|moi| {
+        // Vai trò không nêu thì giữ số cũ.
+        let mut can = goi.nhan_su_can.clone();
+        can.extend(moi);
+        can
+    });
+    if can_moi.as_ref().is_some_and(|c| c.len() > 30) {
+        return Err(Loi::SaiDuLieu("Tối đa 30 vai trò nhân sự".into()));
+    }
+    for (vai, n) in can_moi.iter().flatten() {
+        o_chu("Vai trò nhân sự", vai, 100, true)?;
+        trong(vai, *n, 0, 1000)?;
     }
     let sd = SuaDoi {
         ngay_dong_thau: b
@@ -523,12 +529,7 @@ async fn api_thu_doi(
             .bao_lanh_so_tien
             .map(|n| trong("Số tiền bảo lãnh", n, 0, TIEN_TOI_DA))
             .transpose()?,
-        // Vai trò không nêu thì giữ số cũ.
-        nhan_su_can: b.nhan_su_can.map(|moi| {
-            let mut can = goi.nhan_su_can.clone();
-            can.extend(moi);
-            can
-        }),
+        nhan_su_can: can_moi,
     };
     Ok(Json(thu_doi::so_sanh(&dl.ho_so, &goi, &sd)))
 }

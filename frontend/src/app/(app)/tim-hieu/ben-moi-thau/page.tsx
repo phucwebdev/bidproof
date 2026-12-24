@@ -13,11 +13,11 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { PageHeader } from "@/components/shared/page-header"
 import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { Stat, StatGrid } from "@/components/shared/stat"
 import { DanhSachThanh } from "@/features/charts/market-charts"
+import { TimHieuHeader } from "@/features/tim-hieu/header"
 import { duLieu } from "@/lib/data"
 import { pt, so, ty } from "@/lib/format"
 import { cn } from "@/lib/utils"
@@ -61,8 +61,7 @@ export default async function BenMoiThauPage() {
 
   return (
     <>
-      <PageHeader title="Bên mời thầu"
-        info={`${b.ten} (${b.loai.toLowerCase()}, ${b.dia_ban})`}
+      <TimHieuHeader dang="/tim-hieu/ben-moi-thau" info={`${b.ten} (${b.loai.toLowerCase()}, ${b.dia_ban})`}
       />
 
       {d.cua_ben.length > 0 && (

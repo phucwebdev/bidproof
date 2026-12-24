@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { duocMo } from "@/config/nav"
-import { COOKIE_GOI, layDuLieu, layToi } from "@/lib/api"
+import { COOKIE_GOI, layDuLieu, laySoi, layToi } from "@/lib/api"
 import type { DuLieu } from "@/lib/types"
 
 export const dangSuaDoi = async () => (await cookies()).get("sua_doi")?.value === "1"
@@ -15,6 +15,12 @@ export const toi = cache(layToi)
 
 /** Dữ liệu gói đang mở, null khi chưa có gói nào xem được. Trong một request chỉ fetch một lần. */
 export const duLieuHoacTrong = cache(async () => layDuLieu(await dangSuaDoi(), (await cookies()).get(COOKIE_GOI)?.value))
+
+/** Kết quả soi gói đang mở, theo bản hồ sơ mời thầu đang chọn. Thanh bên và trang dùng chung một lần gọi. */
+export const soiGoi = cache(async () => {
+  const [d, t] = await Promise.all([duLieuHoacTrong(), toi()])
+  return d && t.quyen.includes("xem_ca_ho_so") ? laySoi(d.goi.ma, d.sua_doi) : null
+})
 
 /** Trang ngoài quyền thì chuyển đi. Backend vẫn lọc dữ liệu, đây chỉ để không mở ra một trang trống. */
 export async function canMoTrang() {

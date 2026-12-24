@@ -84,7 +84,7 @@ export default async function Landing() {
             </p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" asChild className="h-11 rounded-xl px-5 text-[15px]">
-                <Link href="/tong-quan">
+                <Link href="/soi-ho-so">
                   Mở ứng dụng
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>
@@ -148,7 +148,7 @@ export default async function Landing() {
                 Màn hình
               </h2>
               <Button variant="outline" asChild className="rounded-xl bg-card">
-                <Link href="/tong-quan">
+                <Link href="/soi-ho-so">
                   Mở ứng dụng
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>
@@ -187,7 +187,7 @@ export default async function Landing() {
                 </h2>
               </div>
               <Button size="lg" asChild className="h-12 shrink-0 rounded-xl bg-white px-6 text-[15px] text-[oklch(0.26_0.1_264)] hover:bg-white/90">
-                <Link href="/tong-quan">
+                <Link href="/soi-ho-so">
                   Mở ứng dụng
                   <ArrowRightIcon data-icon="inline-end" />
                 </Link>
@@ -208,12 +208,12 @@ export default async function Landing() {
           </div>
           <nav aria-label="Liên kết cuối trang" className="grid grid-cols-2 gap-x-12 gap-y-2.5 text-sm sm:grid-cols-3">
             {[
-              ["/tong-quan", "Tổng quan"],
+              ["/soi-ho-so", "Soi hồ sơ"],
               ["/yeu-cau", "Yêu cầu"],
               ["/ra-soat", "Bảo lãnh"],
               ["/nhan-su", "Nhân sự"],
-              ["/lich", "Lịch"],
-              ["/thi-truong", "Thị trường"],
+              ["/viec", "Việc"],
+              ["/tim-hieu/thi-truong", "Tìm hiểu"],
             ].map(([h, t]) => (
               <Link key={h} href={h} className="-my-1 py-1 text-muted-foreground transition-colors hover:text-foreground">
                 {t}

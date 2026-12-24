@@ -105,7 +105,7 @@ export interface DuLieu {
   sua_doi: boolean
   goi: GoiThau
   ngay_dong_thau_goc: string
-  van_ban_sua_doi: { ngay_dong_thau: string | null; bao_lanh_so_ngay: number | null; bao_lanh_so_tien: number | null; nhan_su_can: Record<string, number> | null }
+  van_ban_sua_doi: SuaDoi
   giay_to: GiayTo[]
   bao_lanh: {
     ben_thu_huong: string | null
@@ -171,6 +171,67 @@ export interface DuLieu {
   nghi_van: NghiVan[]
   /** Trạng thái người dùng đã lưu, theo khóa. */
   trang_thai: Record<string, string>
+}
+
+/** Soi cả gói (backend/src/quy_tac/thu_doi.rs). */
+export type MauDiem = "do" | "vang" | "xam"
+
+export interface Diem {
+  khoa: string
+  /** Rỗng với điểm rút từ phần tìm hiểu. */
+  ma_yc: string
+  loai: string
+  ten: string
+  trang: number
+  phong: string
+  nguoi: string
+  ket_luan: KetLuan
+  ly_do: string
+  mau: MauDiem
+  /** Ngày đóng thầu lùi thêm được ngần này ngày mà vẫn đạt. */
+  chiu_them: number | null
+  hong_khi: string[]
+  phuong_an: string | null
+  hoi_ai: string | null
+  cau_hoi: string | null
+  trang_tim_hieu: string | null
+}
+
+export interface DongDoi {
+  khoa: string
+  ma_yc: string
+  ten: string
+  phong: string
+  nguoi: string
+  truoc: KetLuan
+  ly_do_truoc: string
+  sau: KetLuan
+  ly_do_sau: string
+  xau_di: boolean
+}
+
+export interface SuaDoi {
+  ngay_dong_thau: string | null
+  bao_lanh_so_ngay: number | null
+  bao_lanh_so_tien: number | null
+  nhan_su_can: Record<string, number> | null
+}
+
+export interface KichBan {
+  ma: string
+  ten: string
+  can_cu: "da_xay_ra" | "thu_cho_chac"
+  sua_doi: SuaDoi
+  doi: DongDoi[]
+}
+
+export interface KetQuaSoi {
+  ngay_dong_thau: string
+  han_hoi: string
+  diem: Diem[]
+  kich_ban: KichBan[]
+  chuan_bi: { khoa: string; ten: string; phong: string; giup: string[] }[]
+  yen_sau_chuan_bi: number
 }
 
 export interface HoiDap {

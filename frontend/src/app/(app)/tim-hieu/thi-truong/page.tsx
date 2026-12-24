@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 import { PackageIcon, TrendingDownIcon, UserIcon } from "lucide-react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { PageHeader } from "@/components/shared/page-header"
 import { InfoTip } from "@/components/shared/info-tip"
 import { Stat, StatGrid } from "@/components/shared/stat"
 import { GiamGiaChart } from "@/features/charts/market-charts"
 import { MarketTable } from "@/features/thi-truong/market-table"
+import { TimHieuHeader } from "@/features/tim-hieu/header"
 import { duLieu } from "@/lib/data"
 import { ngay, pt } from "@/lib/format"
 
@@ -21,8 +21,7 @@ export default async function ThiTruongPage() {
 
   return (
     <>
-      <PageHeader title="Thị trường"
-        info={`Giá lấy từ báo chí, tra ngày ${ngay(d.ck.ngay_tra)}. Số gói ít nên chỉ để tham khảo.`}
+      <TimHieuHeader dang="/tim-hieu/thi-truong" info={`Giá lấy từ báo chí, tra ngày ${ngay(d.ck.ngay_tra)}. Số gói ít nên chỉ để tham khảo.`}
       />
 
       <StatGrid cot={3}>

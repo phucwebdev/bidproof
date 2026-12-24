@@ -97,6 +97,8 @@ pub struct Diem {
     pub phuong_an: Option<String>,
     pub hoi_ai: Option<String>,
     pub cau_hoi: Option<String>,
+    /// Trang tìm hiểu có số liệu gốc, chỉ có ở điểm rút từ phần tìm hiểu.
+    pub trang_tim_hieu: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -133,6 +135,7 @@ impl From<&NghiVan> for Diem {
             phuong_an: None,
             hoi_ai: Some(n.hoi_ai.clone()),
             cau_hoi: Some(n.cau_hoi.clone()),
+            trang_tim_hieu: Some(n.trang.clone()),
         }
     }
 }
@@ -492,6 +495,7 @@ pub fn soi(hs: &HoSo, goi: &GoiThau) -> KetQuaSoi {
             hong_khi,
             hoi_ai: None,
             cau_hoi: None,
+            trang_tim_hieu: None,
             cho: c,
         });
     }
@@ -517,6 +521,7 @@ pub fn soi(hs: &HoSo, goi: &GoiThau) -> KetQuaSoi {
                 hong_khi,
                 hoi_ai: None,
                 cau_hoi: None,
+                trang_tim_hieu: None,
             });
         }
     }
