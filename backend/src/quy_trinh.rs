@@ -66,15 +66,15 @@ pub const BUOC: [Buoc; 7] = [
 ];
 
 pub fn ten_buoc(ma: &str) -> &'static str {
-    BUOC.iter().find(|b| b.ma == ma).map_or_else(
-        || match ma {
-            "trung_thau" => "Trúng thầu",
-            "truot" => "Không trúng",
-            "bo" => "Không dự thầu",
-            _ => "",
-        },
-        |b| b.ten,
-    )
+    if let Some(b) = BUOC.iter().find(|b| b.ma == ma) {
+        return b.ten;
+    }
+    match ma {
+        "trung_thau" => "Trúng thầu",
+        "truot" => "Không trúng",
+        "bo" => "Không dự thầu",
+        _ => "",
+    }
 }
 
 struct Chuyen {
