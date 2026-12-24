@@ -15,7 +15,7 @@ import { GroupTables, gomNhom, type MauNhom } from "@/components/shared/group-ta
 import { NoResults } from "@/components/shared/no-results"
 import { Person } from "@/components/shared/person"
 import { StatusBadge } from "@/components/shared/status-badge"
-import { TEN_TIM_HIEU } from "@/config/nav"
+import { trangTimHieu } from "@/config/nav"
 import { GiaoCho } from "@/features/quy-trinh/giao-cho"
 import { useLuu } from "@/hooks/use-luu"
 import { luuTrangThai } from "@/lib/actions"
@@ -172,7 +172,7 @@ function Muc({ ten, children }: { ten: string; children: React.ReactNode }) {
 
 function ChiTiet({ x, maGoi, yc, nguoi, daLuu }: { x: Diem; maGoi: string; yc?: YeuCau; nguoi: NguoiDung[]; daLuu?: string }) {
   const lienKet = x.trang_tim_hieu
-    ? { href: `/tim-hieu/${x.trang_tim_hieu}`, ten: TEN_TIM_HIEU[`/tim-hieu/${x.trang_tim_hieu}`] ?? "Tìm hiểu" }
+    ? trangTimHieu(x.trang_tim_hieu)
     : x.loai === "bao_lanh"
       ? { href: "/ra-soat", ten: "Thư bảo lãnh" }
       : x.loai === "nhan_su"

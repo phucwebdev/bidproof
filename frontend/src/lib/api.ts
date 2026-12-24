@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { BangNop, BangVaiTro, ThuVien, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
+import type { BangNop, BangVaiTro, ThuVien, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, ThamMuu, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
@@ -83,6 +83,13 @@ export const laySoi = (ma: string, suaDoi: boolean) =>
 /** Tính thử, backend không lưu gì. */
 export const thuDoi = (ma: string, suaDoi: boolean, sd: Partial<SuaDoi>) =>
   ghi<DongDoi[]>(`/api/goi/${encodeURIComponent(ma)}/thu-doi${thamSo(suaDoi)}`, "POST", sd)
+/** So đối thủ, gói tương tự, đối tác và bên mời thầu. `hinhThuc`, `bo` chỉ đổi cách tính, không lưu. */
+export function layThamMuu(ma: string, suaDoi: boolean, { hinhThuc, bo }: { hinhThuc?: string; bo?: string } = {}) {
+  const q = new URLSearchParams({ sua_doi: String(suaDoi) })
+  if (hinhThuc) q.set("hinh_thuc", hinhThuc)
+  if (bo) q.set("bo", bo)
+  return lay<ThamMuu>(`/api/goi/${encodeURIComponent(ma)}/tham-muu?${q}`)
+}
 export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
 /** Các đầu giấy tờ người này được xem, kèm tệp và nghi vấn. null khi backend chạy không có cơ sở dữ liệu. */
 export const layNop = (ma: string) => layHoac<BangNop, null>(`/api/goi/${encodeURIComponent(ma)}/nop`, 409, null)

@@ -70,11 +70,22 @@ export const NAV: { label?: string; items: NavItem[] }[] = [
 
 /** Bốn tab của trang Tìm hiểu. */
 export const TIM_HIEU: TrangCon[] = [
-  { href: "/tim-hieu/thi-truong", title: "Thị trường", quyen: TRONG_GOI },
+  { href: "/tim-hieu/doi-thu", title: "Đối thủ", quyen: ["xem_ca_ho_so", "xem_gia"] },
+  { href: "/tim-hieu/goi-tuong-tu", title: "Gói tương tự", quyen: TRONG_GOI },
+  { href: "/tim-hieu/doi-tac", title: "Đối tác và dự trù", quyen: ["xem_gia"] },
   { href: "/tim-hieu/ben-moi-thau", title: "Bên mời thầu", quyen: TRONG_GOI },
-  { href: "/tim-hieu/du-tru", title: "Dự trù", quyen: ["xem_gia"] },
-  { href: "/tim-hieu/bao-gia", title: "Báo giá", quyen: ["xem_gia"] },
 ]
+
+/** Backend gọi nơi cần xem theo tên trang cũ. */
+const TRANG_CUA: Record<string, string> = {
+  "thi-truong": "/tim-hieu/goi-tuong-tu",
+  "du-tru": "/tim-hieu/doi-tac?xem=du-tru",
+  "bao-gia": "/tim-hieu/doi-tac?xem=bao-gia",
+}
+export function trangTimHieu(ten: string) {
+  const href = TRANG_CUA[ten] ?? `/tim-hieu/${ten}`
+  return { href, ten: TIM_HIEU.find((x) => x.href === href.split("?")[0])?.title ?? "Tìm hiểu" }
+}
 
 /** Trang mở từ trang khác, không có trong thanh bên nhưng vẫn kiểm quyền. */
 const TRANG_CON: TrangCon[] = [{ href: "/ra-soat", title: "Bảo lãnh", quyen: ["xem_ca_ho_so", "sua_bao_lanh"] }, ...TIM_HIEU]
@@ -94,5 +105,3 @@ export function duocMo(duong: string, t: NguoiXem) {
 
 /** Trang mở ra sau khi đăng nhập: người xem cả hồ sơ thấy chỗ bị khoanh, người làm giấy tờ thấy việc của mình. */
 export const trangDau = (t: NguoiXem) => ["/soi-ho-so", "/viec"].find((h) => duocMo(h, t)) ?? "/thanh-vien"
-
-export const TEN_TIM_HIEU: Record<string, string> = Object.fromEntries(TIM_HIEU.map((x) => [x.href, x.title]))

@@ -183,7 +183,8 @@ pub fn tinh_cua_ben(goi: &[GoiCongKhai], ben: &str) -> String {
 }
 
 /// Một gói cũ nói lên bao nhiêu về khả năng bên trúng dự gói này. Hệ số thử trên 213 gói mở rộng rãi
-/// từ 01/7/2026: bên trúng nằm trong 10 tên đầu ở 53% số gói, 20 tên đầu ở 69%.
+/// từ 01/7/2026 biết rõ bên trúng là công ty nào: bên trúng nằm trong 10 tên đầu ở 53% số gói, 20 tên đầu
+/// ở 69%. Tính cả 28 gói chỉ ghi tên tắt của liên danh thì là 47% và 61%.
 fn trong_so(x: &GoiXet, g: &GoiCongKhai) -> f64 {
     let mut s = 1.0;
     if khoa_ten(&g.ben_moi_thau) == khoa_ten(&x.ben_moi_thau) {
@@ -243,13 +244,19 @@ fn cac_nha_thau(x: &GoiXet, k: &KhoCongKhai) -> Vec<DongNhaThau> {
     let danh_dau: HashMap<String, &String> =
         k.danh_dau.iter().map(|(t, v)| (khoa_ten(t), v)).collect();
     let mut gom: IndexMap<String, (&str, Vec<&GoiCongKhai>)> = IndexMap::new();
-    for g in k
-        .goi
-        .iter()
-        .filter(|g| !g.huy && g.ngay_dang < x.ngay_dong_thau)
-    {
+    // Bên chỉ bán hàng khác cho cùng cơ quan thì không phải đối thủ của gói này.
+    let nghe = viec_cung_nghe(&x.loai_viec);
+    for g in k.goi.iter().filter(|g| {
+        !g.huy
+            && g.ngay_dang < x.ngay_dong_thau
+            && (nghe.is_empty() || nghe.contains(&g.loai_viec.as_str()))
+    }) {
         for t in &g.nha_thau {
-            gom.entry(khoa_ten(t)).or_insert((t, vec![])).1.push(g);
+            let khoa = khoa_ten(t);
+            // Tên chung của liên danh không phải một công ty.
+            if !khoa.starts_with("liên danh") {
+                gom.entry(khoa).or_insert((t, vec![])).1.push(g);
+            }
         }
     }
     // Người đã được đánh dấu và công ty mình vẫn hiện dù chưa trúng gói nào trong dữ liệu.
@@ -466,9 +473,13 @@ pub struct UngVien {
     pub hoi: Vec<String>,
 }
 
-fn cach_bu(nhom: &str) -> &'static str {
+/// Thuế, báo cáo tài chính, tư cách và bảo lãnh thì từng thành viên liên danh phải tự có,
+/// nên không coi là chỗ bên khác bù được. Doanh thu và nguồn lực tài chính thì cộng được.
+fn cach_bu(nhom: &str, noi_dung: &str) -> &'static str {
+    let t = khoa_ten(noi_dung);
     match nhom {
-        "Kinh nghiệm" | "Tài chính" => "Liên danh",
+        "Kinh nghiệm" => "Liên danh",
+        "Tài chính" if t.contains("doanh thu") || t.contains("nguồn lực") => "Liên danh",
         "Nhân sự" | "Thiết bị" => "Liên danh hoặc thuê",
         _ => "Tự làm",
     }
@@ -493,7 +504,7 @@ pub fn cho_thieu(bang: &[DongBang]) -> Vec<ChoThieu> {
             let cach = if chung_nhan_can(&d.yc.noi_dung).is_some() {
                 "Liên danh"
             } else {
-                cach_bu(&d.yc.nhom)
+                cach_bu(&d.yc.nhom, &d.yc.noi_dung)
             };
             (cach != "Tự làm").then(|| ChoThieu {
                 ma: d.yc.ma.clone(),

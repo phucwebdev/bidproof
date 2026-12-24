@@ -118,7 +118,11 @@ fn doi_thu_uu_tien_cung_ben_va_khong_lay_goi_sau_ngay_dong() {
     quen.ben_moi_thau = "SỞ  A".into();
     let mut sau = goi(9, 10 * TY, 0.01, "Đến Sau");
     sau.ngay_dang = ngay("2027-02-01");
-    let mut ds = vec![quen, sau];
+    let mut khac_nghe = goi(11, 10 * TY, 0.01, "Bán Kệ");
+    khac_nghe.ben_moi_thau = "Sở A".into();
+    khac_nghe.loai_viec = String::new();
+    let ten_chung = goi(12, 10 * TY, 0.01, "Liên danh Số hóa");
+    let mut ds = vec![quen, sau, khac_nghe, ten_chung];
     ds.extend((2..8).map(|i| goi(i, 10 * TY, 0.01, "Nhiều Gói")));
     let mut lien_danh = goi(10, 10 * TY, 0.01, "Mình");
     lien_danh.nha_thau.push("Bạn Cũ".into());
@@ -171,6 +175,9 @@ fn phuong_an_cua_goi_mau() {
     };
     let mut k = mau();
     let v = chay(&k);
+    // Xác nhận thuế (YC-05) đang thiếu nhưng liên danh không bù được.
+    let thieu = v["doi_tac"]["thieu"].as_array().unwrap();
+    assert!(!thieu.is_empty() && thieu.iter().all(|t| t["ma"] != "YC-05"));
     let pa = &v["doi_tac"]["phuong_an"];
     // Dự trù 8.375,4 triệu của gói 9,6 tỷ.
     gan(&pa[0]["chi_phi"], 8_375_400_000.0);
