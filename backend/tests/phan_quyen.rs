@@ -110,7 +110,16 @@ async fn phan_quyen_va_quy_trinh() {
         .await
         .unwrap();
     assert_eq!(vai, "khach_xem");
+    sqlx::query("update nguoi_dung set khoa = true where ten_dang_nhap = 'chu.cong'")
+        .execute(&pool)
+        .await
+        .unwrap();
     assert!(nguoi_dung::co_ai_vao_duoc(&pool).await.is_ok_and(|c| !c));
+    sqlx::query("update nguoi_dung set khoa = false where ten_dang_nhap = 'chu.cong'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(nguoi_dung::co_ai_vao_duoc(&pool).await.unwrap());
     sqlx::query("update nguoi_dung set mat_khau_bam = null where ten_dang_nhap = $1")
         .bind(ten)
         .execute(&pool)
