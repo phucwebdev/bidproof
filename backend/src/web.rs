@@ -25,6 +25,7 @@ use crate::nop;
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
 use crate::quy_tac::thu_doi::{self, Diem};
 use crate::quy_trinh::{self, GhiNhatKy, TIEN_TOI_DA, doc_ngay, ghi_nhat_ky, trong};
+use crate::tham_muu;
 use crate::thu_thap::{self, TrungTam};
 use crate::thu_vien;
 use crate::tinh_toan::{TinhToan, tinh};
@@ -292,7 +293,7 @@ pub struct TuyChon {
 }
 
 impl TuyChon {
-    fn sua_doi(&self) -> bool {
+    pub fn sua_doi(&self) -> bool {
         self.sua_doi
             .as_deref()
             .is_some_and(|s| matches!(s.to_ascii_lowercase().as_str(), "true" | "1" | "yes" | "on"))
@@ -455,7 +456,11 @@ fn loc_theo_quyen(mut v: serde_json::Value, nd: &NguoiDung) -> serde_json::Value
 }
 
 /// Quyền của người này trong gói, gồm cả phần thêm của chủ dự án.
-async fn quyen_goi(st: &AppState, nd: NguoiDung, dl: &DuLieuGoi) -> Result<NguoiDung, Loi> {
+pub(crate) async fn quyen_goi(
+    st: &AppState,
+    nd: NguoiDung,
+    dl: &DuLieuGoi,
+) -> Result<NguoiDung, Loi> {
     match st.kho.pool() {
         Some(pool) => nd.trong_goi(pool, &dl.ho_so.goi.ma).await,
         None => Ok(nd),
@@ -849,6 +854,15 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/goi/{ma}", get(api_goi))
         .route("/goi/{ma}/soi", get(api_soi))
         .route("/goi/{ma}/thu-doi", post(api_thu_doi))
+        .route("/goi/{ma}/tham-muu", get(tham_muu::xem))
+        .route("/goi/{ma}/danh-dau", put(tham_muu::danh_dau))
+        .route("/goi/{ma}/lien-he", post(tham_muu::them_lien_he))
+        .route("/goi/{ma}/lien-he/{id}", delete(tham_muu::xoa_lien_he))
+        .route("/goi/{ma}/phuong-an/{pa}", put(tham_muu::luu_phuong_an))
+        .route(
+            "/goi/{ma}/phuong-an/{pa}/chon",
+            put(tham_muu::chon_phuong_an),
+        )
         .route("/goi/{ma}/trang-thai", put(api_trang_thai))
         .route("/giay-to", get(api_ds_giay_to).post(api_them_giay_to))
         .route("/tin-thau", get(thu_thap::api::ds_tin))

@@ -58,6 +58,7 @@ impl NguoiDung {
                 "cap_nhat_viec",
                 "them_giay_to",
                 "sua_bao_lanh",
+                "sua_tim_hieu",
             ]
             .map(String::from)
             .to_vec(),

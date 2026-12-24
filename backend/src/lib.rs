@@ -8,6 +8,7 @@ pub mod nguoi_dung;
 pub mod nop;
 pub mod quy_tac;
 pub mod quy_trinh;
+pub mod tham_muu;
 pub mod thu_thap;
 pub mod thu_vien;
 pub mod tinh_toan;
