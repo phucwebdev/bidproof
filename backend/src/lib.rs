@@ -2,6 +2,7 @@
 pub mod dinh_dang;
 pub mod doc_tep;
 pub mod kho;
+pub mod luong_mau;
 pub mod mo_hinh;
 pub mod nguoi_dung;
 pub mod nop;

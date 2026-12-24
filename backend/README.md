@@ -32,13 +32,14 @@ Kiểm thử Postgres xóa sạch các bảng của database trong `TEST_DATABAS
 
 ```
 src/
-  main.rs        chạy máy chủ, lệnh nap-mau, migrate, xuat-demo, kiem-tra-song
+  main.rs        chạy máy chủ, lệnh nap-mau, nap-luong-mau, migrate, xuat-demo, kiem-tra-song
   web.rs         API cho frontend (/api/du-lieu, /api/hoi-dap), API ghi, giao diện Jinja cũ, tệp tĩnh
   kho.rs         Postgres hoặc dữ liệu mẫu trong bộ nhớ, bộ đệm
   tinh_toan.rs   gom kết quả các quy tắc cho một trang hoặc một lần gọi API
   mo_hinh.rs     kiểu dữ liệu dùng chung
   doc_tep.rs     lấy chữ từng trang từ PDF và DOCX
   nop.rs         nộp tệp, đọc nền, soi, trả lời nghi vấn, duyệt
+  luong_mau.rs   tệp nộp và thư viện mẫu cho lệnh nap-luong-mau
   thu_vien.rs    thư viện đề phòng: cất bản thay thế, lấy ra nộp
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
@@ -100,6 +101,10 @@ Trạng thái: `can_xin`, `chua_co_tep`, `cho_duyet`, `bi_tra_lai`, `het_han`, `
 | `POST /api/goi/{ma}/yeu-cau/{yc}/thay` | `{"thu_vien_id"}` | Người được giao yêu cầu |
 
 `GET /api/goi/{ma}/nop` trả thêm `du_phong` cho từng đầu giấy tờ: các bản hợp tên, `dung_duoc` là lấy ra được ngay.
+
+## Xem thử trọn luồng
+
+`bidproof nap-luong-mau` nạp tệp nộp và bản dự phòng mẫu vào gói mẫu, dưới tên từng nhân viên mẫu: có giấy chưa nộp, còn nghi vấn, chờ duyệt, bị trả lại, đã duyệt. Tệp nào cũng ghi rõ là giấy tờ mẫu. Lệnh chỉ chạy tay và bỏ qua nếu gói mẫu đã có tệp. Đặt mật khẩu bằng `BIDPROOF_TAI_KHOAN` rồi đăng nhập từng người để xem đúng phần của họ.
 
 ## Thu thập tin thầu
 

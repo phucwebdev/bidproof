@@ -128,6 +128,19 @@ fn ma_phien(h: &HeaderMap) -> Option<&str> {
         .strip_prefix("Bearer ")
 }
 
+/// Đọc một tài khoản theo tên đăng nhập, dùng cho lệnh chạy tay, không dùng cho yêu cầu từ mạng.
+pub(crate) async fn theo_ten(pool: &PgPool, ten: &str) -> anyhow::Result<NguoiDung> {
+    sqlx::query_as(
+        "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, \
+         array(select q.quyen from vai_tro_quyen q where q.vai_tro = n.vai_tro order by q.quyen) as quyen \
+         from nguoi_dung n join vai_tro v on v.ma = n.vai_tro where n.ten_dang_nhap = $1",
+    )
+    .bind(ten)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| anyhow::anyhow!("chưa có tài khoản {ten}, chạy máy chủ với BIDPROOF_NAP_MAU=1 trước"))
+}
+
 /// Mọi API ghi của phần này cần Postgres.
 pub fn can_pool(st: &AppState) -> Result<&PgPool, Loi> {
     st.kho.pool().ok_or_else(|| {

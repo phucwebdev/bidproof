@@ -250,6 +250,19 @@ impl From<sqlx::Error> for Loi {
     }
 }
 
+impl Loi {
+    /// Đổi ra lỗi thường, dùng khi gọi các hàm này từ dòng lệnh.
+    pub(crate) fn thuong(self) -> anyhow::Error {
+        match self {
+            Self::ChuaDangNhap => anyhow::anyhow!("Cần đăng nhập"),
+            Self::KhongCoQuyen(c) | Self::XungDot(c) | Self::KhongCo(c) | Self::SaiDuLieu(c) => {
+                anyhow::Error::msg(c)
+            }
+            Self::MayChu(e) => e,
+        }
+    }
+}
+
 impl IntoResponse for Loi {
     fn into_response(self) -> Response {
         let (ma, chu) = match self {

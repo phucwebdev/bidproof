@@ -1,5 +1,5 @@
 //! Nhận biết loại tệp và lấy chữ từ PDF, DOCX. Không đọc bản quét: trang không có chữ thì trả về trang rỗng.
-use std::io::{Cursor, Read};
+use std::io::{Cursor, Read, Write};
 
 use anyhow::Context;
 use quick_xml::Reader;
@@ -111,32 +111,45 @@ fn doc_docx(tep: &[u8]) -> anyhow::Result<String> {
     }
 }
 
-#[cfg(test)]
-pub(crate) mod mau {
-    use std::io::Write;
-
-    /// DOCX tối thiểu, mỗi phần tử là một đoạn.
-    pub fn docx(doan: &[&str]) -> Vec<u8> {
-        let than: String = doan
-            .iter()
-            .map(|d| {
-                let d = d.replace('&', "&amp;").replace('<', "&lt;");
-                format!("<w:p><w:r><w:t>{d}</w:t></w:r></w:p>")
-            })
-            .collect();
-        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-        zip.start_file(
-            super::NOI_DUNG_DOCX,
-            zip::write::SimpleFileOptions::default(),
-        )
-        .unwrap();
-        write!(
-            zip,
-            "<?xml version=\"1.0\"?><w:document xmlns:w=\"w\"><w:body>{than}</w:body></w:document>"
-        )
-        .unwrap();
-        zip.finish().unwrap().into_inner()
+/// Tạo DOCX đơn giản mở được bằng Word, mỗi phần tử là một đoạn.
+pub fn tao_docx(doan: &[&str]) -> anyhow::Result<Vec<u8>> {
+    const DAU: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>"#;
+    const GOI: &str = "http://schemas.openxmlformats.org/package/2006";
+    const VAN_PHONG: &str = "http://schemas.openxmlformats.org";
+    let than: String = doan
+        .iter()
+        .map(|d| {
+            let d = quick_xml::escape::escape(*d);
+            format!(r#"<w:p><w:r><w:t xml:space="preserve">{d}</w:t></w:r></w:p>"#)
+        })
+        .collect();
+    let phan = [
+        (
+            "[Content_Types].xml",
+            format!(
+                r#"{DAU}<Types xmlns="{GOI}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/{NOI_DUNG_DOCX}" ContentType="{}.main+xml"/></Types>"#,
+                LoaiTep::Docx.mime()
+            ),
+        ),
+        (
+            "_rels/.rels",
+            format!(
+                r#"{DAU}<Relationships xmlns="{GOI}/relationships"><Relationship Id="rId1" Type="{VAN_PHONG}/officeDocument/2006/relationships/officeDocument" Target="{NOI_DUNG_DOCX}"/></Relationships>"#
+            ),
+        ),
+        (
+            NOI_DUNG_DOCX,
+            format!(
+                r#"{DAU}<w:document xmlns:w="{VAN_PHONG}/wordprocessingml/2006/main"><w:body>{than}</w:body></w:document>"#
+            ),
+        ),
+    ];
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    for (ten, chu) in phan {
+        zip.start_file(ten, zip::write::SimpleFileOptions::default())?;
+        zip.write_all(chu.as_bytes())?;
     }
+    Ok(zip.finish()?.into_inner())
 }
 
 #[cfg(test)]
@@ -145,7 +158,7 @@ mod kiem_thu {
 
     #[test]
     fn docx_ra_chu_tung_doan() {
-        let t = mau::docx(&["Kính gửi: Trung ta\u{302}m  A & B", "Dòng hai"]);
+        let t = tao_docx(&["Kính gửi: Trung ta\u{302}m  A & B", "Dòng hai"]).unwrap();
         assert_eq!(LoaiTep::nhan_biet(&t), Some(LoaiTep::Docx));
         assert_eq!(
             lay_chu(&t, LoaiTep::Docx).unwrap(),

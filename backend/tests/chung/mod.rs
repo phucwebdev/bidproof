@@ -93,23 +93,7 @@ impl May {
 }
 
 pub fn docx(doan: &[&str]) -> Vec<u8> {
-    use std::io::Write;
-    let than: String = doan
-        .iter()
-        .map(|d| format!("<w:p><w:r><w:t>{d}</w:t></w:r></w:p>"))
-        .collect();
-    let mut z = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    z.start_file(
-        "word/document.xml",
-        zip::write::SimpleFileOptions::default(),
-    )
-    .unwrap();
-    write!(
-        z,
-        "<w:document xmlns:w=\"w\"><w:body>{than}</w:body></w:document>"
-    )
-    .unwrap();
-    z.finish().unwrap().into_inner()
+    bidproof::doc_tep::tao_docx(doan).unwrap()
 }
 
 /// Dữ liệu mẫu và mọi tài khoản đã đăng nhập: tên -> (mã phiên, id).
