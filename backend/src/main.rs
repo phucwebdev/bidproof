@@ -7,6 +7,7 @@ use std::time::Duration;
 use anyhow::Context;
 use bidproof::kho::{self, Kho};
 use bidproof::nguoi_dung;
+use bidproof::nop;
 use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
@@ -202,6 +203,7 @@ async fn main() -> anyhow::Result<()> {
             let tt = Arc::new(TrungTam::moi(chu_ky_thu()?));
             match kho.pool() {
                 Some(pool) => {
+                    nop::chay_nen(pool.clone());
                     thu_thap::nghe_postgres(pool.clone(), tt.clone());
                     if bien("BIDPROOF_THU_THAP").as_deref() != Some("0") {
                         thu_thap::chay_nen(pool.clone(), tt.clone())?;
