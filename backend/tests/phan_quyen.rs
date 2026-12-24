@@ -98,6 +98,25 @@ async fn phan_quyen_va_quy_trinh() {
     m.lam("", "POST", "/api/dang-nhap", vao("tranquocviet", mk), 422)
         .await;
 
+    // Khách công khai có sẵn mật khẩu, nhưng có mỗi khách thì vẫn tính là chưa ai làm việc được.
+    let (ten, mat_khau) = nguoi_dung::KHACH_CONG_KHAI.split_once(':').unwrap();
+    let so = nguoi_dung::dat_mat_khau(&pool, nguoi_dung::KHACH_CONG_KHAI).await;
+    assert_eq!(so.unwrap(), 1);
+    m.lam("", "POST", "/api/dang-nhap", vao(ten, mat_khau), 200)
+        .await;
+    let vai: String = sqlx::query_scalar("select vai_tro from nguoi_dung where ten_dang_nhap = $1")
+        .bind(ten)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(vai, "khach_xem");
+    assert!(nguoi_dung::co_ai_vao_duoc(&pool).await.is_ok_and(|c| !c));
+    sqlx::query("update nguoi_dung set mat_khau_bam = null where ten_dang_nhap = $1")
+        .bind(ten)
+        .execute(&pool)
+        .await
+        .unwrap();
+
     // Cấp mỗi người một mật khẩu. Dòng sai bị bỏ qua, chạy lại không ghi đè.
     let ds: Vec<(i64, String, String)> = sqlx::query_as(
         "select id, ten_dang_nhap, ho_ten from nguoi_dung where mat_khau_bam is null",

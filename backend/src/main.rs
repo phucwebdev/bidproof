@@ -222,9 +222,13 @@ async fn main() -> anyhow::Result<()> {
                     let so = nguoi_dung::dat_mat_khau(pool, &ds).await?;
                     tracing::info!("đã đặt mật khẩu lần đầu cho {so} tài khoản");
                 }
+                // Sau BIDPROOF_TAI_KHOAN, để máy chủ nào muốn thì đặt mật khẩu khác cho khách.
+                if bien("BIDPROOF_NAP_MAU").as_deref() == Some("1") {
+                    nguoi_dung::dat_mat_khau(pool, nguoi_dung::KHACH_CONG_KHAI).await?;
+                }
                 if !nguoi_dung::co_ai_vao_duoc(pool).await? {
                     tracing::warn!(
-                        "chưa tài khoản nào có mật khẩu nên không ai đăng nhập được: đặt BIDPROOF_TAI_KHOAN hoặc BIDPROOF_QUAN_TRI_TEN và BIDPROOF_QUAN_TRI_MAT_KHAU"
+                        "chưa nhân sự nào có mật khẩu nên không nhân sự nào đăng nhập được: đặt BIDPROOF_TAI_KHOAN hoặc BIDPROOF_QUAN_TRI_TEN và BIDPROOF_QUAN_TRI_MAT_KHAU"
                     );
                 }
             }

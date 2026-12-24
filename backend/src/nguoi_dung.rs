@@ -634,9 +634,15 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Tài khoản khách công khai: tên và mật khẩu được in trong video và bài dự thi, nên để ngay trong mã nguồn.
+/// An toàn vì vai trò `khach_xem` bị chặn mọi thao tác ghi và chỉ thấy gói mẫu. Đừng thêm tài khoản nào khác vào đây.
+pub const KHACH_CONG_KHAI: &str = "bantochuc:xem-ho-so-mau";
+
+/// Có nhân sự nào vào được chưa. Không tính khách chỉ xem.
 pub async fn co_ai_vao_duoc(pool: &PgPool) -> anyhow::Result<bool> {
     Ok(sqlx::query_scalar(
-        "select exists(select 1 from nguoi_dung where mat_khau_bam is not null and not khoa)",
+        "select exists(select 1 from nguoi_dung n join vai_tro v on v.ma = n.vai_tro \
+         where n.mat_khau_bam is not null and not n.khoa and not v.chi_xem)",
     )
     .fetch_one(pool)
     .await?)

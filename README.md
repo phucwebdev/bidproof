@@ -66,7 +66,7 @@ Các bước: đọc hồ sơ mời thầu, quyết định dự thầu, chuẩn
 
 Quyền của từng vai trò nằm trong bảng `vai_tro_quyen`, đổi ở đó là máy chủ theo ngay. Ngoài vai trò, người dùng phải có tên trong gói mới xem được gói đó, trừ giám đốc và trưởng phòng.
 
-- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập, và tài khoản `bantochuc` chỉ xem. Mật khẩu lần đầu đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì không ai vào được.
+- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập, và tài khoản `bantochuc` chỉ xem, mật khẩu `xem-ho-so-mau`, để ai cũng xem được gói mẫu. Mật khẩu lần đầu của nhân sự đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì nhân sự không vào được. Đừng tải giấy tờ thật vào gói mẫu.
 - **Bắt đầu không có gói mẫu:** đặt `BIDPROOF_QUAN_TRI_TEN` và `BIDPROOF_QUAN_TRI_MAT_KHAU` để tạo quản trị đầu tiên, rồi thêm người ở trang Thành viên.
 - Trên Kubernetes, đặt các biến này trong secret `bidproof-tai-khoan` của namespace.
 - Mỗi người tự đổi mật khẩu ở cuối thanh bên. Quên thì quản trị đặt lại. Nhập sai năm lần thì khóa 5 phút.

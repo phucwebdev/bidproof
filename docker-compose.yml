@@ -42,7 +42,7 @@ services:
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgres://bidproof:bidproof@db:5432/bidproof}
       BIDPROOF_NAP_MAU: "1"
       # Mật khẩu chỉ dùng trên máy mình (cổng mở ở 127.0.0.1). Máy chủ thật đặt danh sách khác, không ghi vào repo.
-      BIDPROOF_TAI_KHOAN: ${BIDPROOF_TAI_KHOAN:-tranquocviet:may-minh-tranquocviet,nguyenhaiyen:may-minh-nguyenhaiyen,phanminhtu:may-minh-phanminhtu,lethanhmai:may-minh-lethanhmai,dangthuha:may-minh-dangthuha,caovanson:may-minh-caovanson,tangocanh:may-minh-tangocanh,maiduclong:may-minh-maiduclong,lyquocbao:may-minh-lyquocbao,quantri:may-minh-quantri,bantochuc:may-minh-bantochuc}
+      BIDPROOF_TAI_KHOAN: ${BIDPROOF_TAI_KHOAN:-tranquocviet:may-minh-tranquocviet,nguyenhaiyen:may-minh-nguyenhaiyen,phanminhtu:may-minh-phanminhtu,lethanhmai:may-minh-lethanhmai,dangthuha:may-minh-dangthuha,caovanson:may-minh-caovanson,tangocanh:may-minh-tangocanh,maiduclong:may-minh-maiduclong,lyquocbao:may-minh-lyquocbao,quantri:may-minh-quantri}
       BIDPROOF_CACHE_GIAY: "30"
       DB_MAX_CONN: "10"
       RUST_LOG: bidproof=info,tower_http=info
