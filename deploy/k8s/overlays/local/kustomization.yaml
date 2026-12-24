@@ -34,7 +34,7 @@ configMapGenerator:
     literals:
       - BIDPROOF_NAP_MAU=1
       # Mật khẩu chỉ dùng trong cụm thử.
-      - BIDPROOF_TAI_KHOAN=tranquocviet:may-minh-tranquocviet,nguyenhaiyen:may-minh-nguyenhaiyen,phanminhtu:may-minh-phanminhtu,lethanhmai:may-minh-lethanhmai,dangthuha:may-minh-dangthuha,caovanson:may-minh-caovanson,tangocanh:may-minh-tangocanh,maiduclong:may-minh-maiduclong,lyquocbao:may-minh-lyquocbao,quantri:may-minh-quantri
+      - BIDPROOF_TAI_KHOAN=tranquocviet:may-minh-tranquocviet,nguyenhaiyen:may-minh-nguyenhaiyen,phanminhtu:may-minh-phanminhtu,lethanhmai:may-minh-lethanhmai,dangthuha:may-minh-dangthuha,caovanson:may-minh-caovanson,tangocanh:may-minh-tangocanh,maiduclong:may-minh-maiduclong,lyquocbao:may-minh-lyquocbao,quantri:may-minh-quantri,bantochuc:may-minh-bantochuc
 
 patches:
   - target: { kind: Deployment, name: backend }

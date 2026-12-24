@@ -106,6 +106,11 @@ pub(crate) async fn cua_goi(pool: &PgPool, ma: &str) -> Result<Vec<Ban>, Loi> {
     .await?)
 }
 
+/// Khách chỉ thấy bản thuộc gói, không thấy bản chung của công ty.
+pub(crate) fn bo_ban_chung(ds: &mut Vec<Ban>) {
+    ds.retain(|b| b.goi_id.is_some());
+}
+
 /// Gợi ý bản dự phòng cho một đầu giấy tờ. `dung_duoc` là lấy ra nộp được ngay.
 pub(crate) fn thay_cho(ds: &[Ban], giay_to: &str, dong_thau: NaiveDate) -> Vec<serde_json::Value> {
     ds.iter()
@@ -160,7 +165,8 @@ impl Tam {
 
     fn thay(&self, nd: &NguoiDung, b: &Ban) -> bool {
         let trong_goi =
-            nd.co("xem_moi_goi") || b.goi_id.is_none_or(|g| self.goi_cua_toi.contains(&g));
+            // Bản chung của công ty không thuộc gói nào nên khách không thấy.
+            nd.co("xem_moi_goi") || b.goi_id.map_or(!nd.chi_xem, |g| self.goi_cua_toi.contains(&g));
         trong_goi
             && (nd.co("xem_ca_ho_so")
                 || self.lam_chu(b)

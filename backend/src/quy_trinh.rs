@@ -833,10 +833,12 @@ pub struct ChonNguoi {
     nguoi_dung_id: i64,
 }
 
-/// Thêm một người vào gói. Trả về tên; quản trị tài khoản không xem hồ sơ nên không thêm được.
+/// Thêm một người vào gói. Trả về tên; quản trị tài khoản không xem hồ sơ và khách chỉ xem gói mẫu
+/// nên không thêm được.
 async fn them_vao_goi(tx: &mut sqlx::PgConnection, goi: i64, id: i64) -> Result<String, Loi> {
     let ten: Option<String> = sqlx::query_scalar(
-        "select ho_ten from nguoi_dung where id = $1 and not khoa and vai_tro <> 'quan_tri'",
+        "select n.ho_ten from nguoi_dung n join vai_tro v on v.ma = n.vai_tro \
+         where n.id = $1 and not n.khoa and n.vai_tro <> 'quan_tri' and not v.chi_xem",
     )
     .bind(id)
     .fetch_optional(&mut *tx)

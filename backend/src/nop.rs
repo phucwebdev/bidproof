@@ -599,7 +599,10 @@ pub async fn xem(
     for n in nghi_van_cua(pool, &moi_nhat).await? {
         nghi_van.entry(n.tep_id).or_default().push(n);
     }
-    let du_phong = thu_vien::cua_goi(pool, &ma).await?;
+    let mut du_phong = thu_vien::cua_goi(pool, &ma).await?;
+    if nd.chi_xem {
+        thu_vien::bo_ban_chung(&mut du_phong);
+    }
     let duyet = nd.co("duyet_giay_to");
     let mut giay_to = Vec::new();
     for yc in &dl.ho_so.goi.yeu_cau {

@@ -67,6 +67,7 @@ export default async function SoiHoSoPage({ searchParams }: { searchParams: Prom
         yeuCau={d.goi.yeu_cau}
         daLuu={d.trang_thai}
         nguoi={nguoi}
+        duocGhi={t.quyen.includes("cap_nhat_viec")}
         mauDau={MAU.find((m) => m === sp.mau) ?? ""}
       />
 

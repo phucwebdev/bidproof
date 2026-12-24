@@ -39,6 +39,8 @@ pub struct NguoiDung {
     pub vai_tro: String,
     pub ten_vai_tro: String,
     pub quyen: Vec<String>,
+    /// Vai trò chỉ xem: mọi thao tác ghi bị chặn trước khi vào từng API.
+    pub chi_xem: bool,
 }
 
 impl NguoiDung {
@@ -61,6 +63,7 @@ impl NguoiDung {
             ]
             .map(String::from)
             .to_vec(),
+            chi_xem: false,
         }
     }
 
@@ -109,7 +112,7 @@ impl FromRequestParts<Arc<AppState>> for NguoiDung {
         };
         let ma = ma_phien(&p.headers).ok_or(Loi::ChuaDangNhap)?;
         let nd: Option<Self> = sqlx::query_as(
-            "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, \
+            "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, v.chi_xem, \
              array(select q.quyen from vai_tro_quyen q where q.vai_tro = n.vai_tro order by q.quyen) as quyen \
              from phien p join nguoi_dung n on n.id = p.nguoi_dung_id join vai_tro v on v.ma = n.vai_tro \
              where p.ma_bam = encode(sha256(convert_to($1, 'UTF8')), 'hex') and p.het_han > now() and not n.khoa",
@@ -117,7 +120,12 @@ impl FromRequestParts<Arc<AppState>> for NguoiDung {
         .bind(ma)
         .fetch_optional(pool)
         .await?;
-        nd.ok_or(Loi::ChuaDangNhap)
+        let nd = nd.ok_or(Loi::ChuaDangNhap)?;
+        // Chặn ở đây để API ghi thêm sau này cũng không lọt. Thử thay đổi chỉ tính, không lưu.
+        if nd.chi_xem && !p.method.is_safe() && !p.uri.path().ends_with("/thu-doi") {
+            return Err(Loi::KhongCoQuyen("Tài khoản này chỉ được xem".into()));
+        }
+        Ok(nd)
     }
 }
 
@@ -131,7 +139,7 @@ fn ma_phien(h: &HeaderMap) -> Option<&str> {
 /// Đọc một tài khoản theo tên đăng nhập, dùng cho lệnh chạy tay, không dùng cho yêu cầu từ mạng.
 pub(crate) async fn theo_ten(pool: &PgPool, ten: &str) -> anyhow::Result<NguoiDung> {
     sqlx::query_as(
-        "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, \
+        "select n.id, n.ten_dang_nhap, n.ho_ten, n.phong, n.vai_tro, v.ten as ten_vai_tro, v.chi_xem, \
          array(select q.quyen from vai_tro_quyen q where q.vai_tro = n.vai_tro order by q.quyen) as quyen \
          from nguoi_dung n join vai_tro v on v.ma = n.vai_tro where n.ten_dang_nhap = $1",
     )
@@ -232,15 +240,16 @@ pub async fn dang_nhap(
     if b.mat_khau.chars().count() > 200 {
         return Err(sai());
     }
-    let dong: Option<(i64, Option<String>, bool)> = sqlx::query_as(
-        "select id, mat_khau_bam, khoa or coalesce(tam_khoa_den > now(), false) from nguoi_dung where ten_dang_nhap = $1",
+    let dong: Option<(i64, Option<String>, bool, bool)> = sqlx::query_as(
+        "select n.id, n.mat_khau_bam, n.khoa or coalesce(n.tam_khoa_den > now(), false), v.chi_xem \
+         from nguoi_dung n join vai_tro v on v.ma = n.vai_tro where n.ten_dang_nhap = $1",
     )
     .bind(b.ten_dang_nhap.trim().to_lowercase())
     .fetch_optional(pool)
     .await?;
-    let (id, chuoi, chan) = match dong {
-        Some((id, c, chan)) => (Some(id), c, chan),
-        None => (None, None, false),
+    let (id, chuoi, chan, chi_xem) = match dong {
+        Some((id, c, chan, xem)) => (Some(id), c, chan, xem),
+        None => (None, None, false, false),
     };
     let co_mat_khau = chuoi.is_some();
     let khop = tokio::task::spawn_blocking(move || {
@@ -256,6 +265,10 @@ pub async fn dang_nhap(
         ));
     }
     if !khop || !co_mat_khau {
+        // Tài khoản khách dùng chung và công khai: không tạm khóa, kẻo một người gõ sai là chặn hết mọi người.
+        if chi_xem {
+            return Err(sai());
+        }
         sqlx::query(
             "update nguoi_dung set tam_khoa_den = case when sai_lien_tiep >= 4 then now() + interval '5 minutes' end, \
              sai_lien_tiep = case when sai_lien_tiep >= 4 then 0 else sai_lien_tiep + 1 end where id = $1",
@@ -558,9 +571,9 @@ pub async fn tao_quan_tri(pool: &PgPool, ten: &str, mat_khau: &str) -> anyhow::R
     Ok(n > 0)
 }
 
-/// Nhân sự của gói mẫu, trùng tên người phụ trách trong bảng yêu cầu. Mật khẩu không nằm trong mã nguồn,
+/// Nhân sự của gói mẫu, trùng tên người phụ trách trong bảng yêu cầu, và một tài khoản khách chỉ xem. Mật khẩu không nằm trong mã nguồn,
 /// lấy từ `BIDPROOF_TAI_KHOAN` lúc khởi động (xem `dat_mat_khau`).
-const NGUOI_MAU: [(&str, &str, &str, &str); 10] = [
+const NGUOI_MAU: [(&str, &str, &str, &str); 11] = [
     ("tranquocviet", "Trần Quốc Việt", "Ban giám đốc", "giam_doc"),
     ("nguyenhaiyen", "Nguyễn Hải Yến", "Đấu thầu", "truong_phong"),
     ("phanminhtu", "Phan Minh Tú", "Đấu thầu", "nhan_vien"),
@@ -571,6 +584,7 @@ const NGUOI_MAU: [(&str, &str, &str, &str); 10] = [
     ("maiduclong", "Mai Đức Long", "Kinh doanh", "phong_ban"),
     ("lyquocbao", "Lý Quốc Bảo", "Hành chính", "phong_ban"),
     ("quantri", "Quản trị", "Hành chính", "quan_tri"),
+    ("bantochuc", "Ban tổ chức", "Hành chính", "khach_xem"),
 ];
 
 pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
@@ -578,9 +592,9 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
     sqlx::query("select pg_advisory_xact_lock(2027015)")
         .execute(&mut *tx)
         .await?;
-    let mut moi = 0;
+    let mut moi: Vec<&str> = Vec::new();
     for (ten, ho_ten, phong, vai_tro) in NGUOI_MAU {
-        moi += sqlx::query(
+        let n = sqlx::query(
             "insert into nguoi_dung (ten_dang_nhap, ho_ten, phong, vai_tro) values ($1, $2, $3, $4) \
              on conflict (ten_dang_nhap) do nothing",
         )
@@ -591,17 +605,19 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
         .execute(&mut *tx)
         .await?
         .rows_affected();
+        if n > 0 {
+            moi.push(ten);
+        }
     }
-    // Chỉ gắn vào gói mẫu ở lần đầu, để lần khởi động sau không ghi đè việc đã giao lại.
-    if moi > 0 {
+    // Chỉ gắn người vừa tạo vào gói mẫu, để lần khởi động sau không ghi đè việc đã giao lại.
+    if !moi.is_empty() {
         let ma = crate::kho::nap_ho_so_mau().goi.ma;
-        let ten_mau = NGUOI_MAU.map(|n| n.0).to_vec();
         sqlx::query(
             "insert into goi_thanh_vien (goi_id, nguoi_dung_id) select g.id, n.id from goi_thau g, nguoi_dung n \
              where g.ma = $1 and n.ten_dang_nhap = any($2) and n.vai_tro <> 'quan_tri' on conflict do nothing",
         )
         .bind(&ma)
-        .bind(&ten_mau)
+        .bind(&moi)
         .execute(&mut *tx)
         .await?;
         sqlx::query(
@@ -609,7 +625,7 @@ pub async fn nap_nguoi_mau(pool: &PgPool) -> anyhow::Result<()> {
              where y.goi_id = g.id and g.ma = $1 and n.ten_dang_nhap = any($2) and n.ho_ten = y.nguoi and y.nguoi_dung_id is null",
         )
         .bind(&ma)
-        .bind(&ten_mau)
+        .bind(&moi)
         .execute(&mut *tx)
         .await?;
     }
