@@ -339,6 +339,7 @@ export interface HoiDap {
 
 export type Quyen =
   | "xem_moi_goi"
+  | "sua_tim_hieu"
   | "xem_ca_ho_so"
   | "xem_gia"
   | "tao_goi"
@@ -438,4 +439,116 @@ export const TEN_BUOC: Record<MaBuoc, string> = {
   trung_thau: "Trúng thầu",
   truot: "Không trúng",
   bo: "Không dự thầu",
+}
+
+// Tham mưu (backend/src/quy_tac/tham_muu.rs).
+
+export interface GoiCongKhai {
+  ma: string
+  ten: string
+  ben_moi_thau: string
+  tinh: string
+  loai_viec: string
+  hinh_thuc: string
+  gia_goi: number
+  gia_trung: number | null
+  ngay_dang: string
+  so_nha_thau: number | null
+  huy: boolean
+  nguon: string
+  nha_thau: string[]
+}
+
+export type VaiNhaThau = "doi_thu" | "doi_tac"
+
+export interface NhaThau {
+  ten: string
+  la_minh: boolean
+  danh_dau: VaiNhaThau | null
+  tinh: string
+  chung_nhan: string[]
+  so_goi: number
+  cung_viec: number
+  cung_ben: number
+  cung_tinh: number
+  lon_nhat: number | null
+  giam_giua: number | null
+  gan_nhat: string | null
+  tung_lien_danh: boolean
+  goi: GoiCongKhai[]
+}
+
+export type GoiSoSanh = GoiCongKhai & { giam: number; bo: boolean }
+
+export interface UngVien extends NhaThau {
+  /** Mã yêu cầu -> căn cứ cho thấy bên này bù được. */
+  bu: Record<string, string>
+  hoi: string[]
+}
+
+export type MaPhuongAn = "tu_lam" | "lien_danh" | "thue_ngoai"
+
+export interface PhuongAn {
+  ma: MaPhuongAn
+  ten: string
+  doi_tac: string
+  ty_le: number | null
+  viec: Record<string, number | null>
+  hieu_luc_den: string | null
+  chon: boolean
+  /** null khi còn vướng. */
+  chi_phi: number | null
+  /** Cùng thứ tự với `muc_gia`. */
+  con_lai: (number | null)[]
+  vuong: string[]
+}
+
+export interface LienHe {
+  id: number
+  viec: string
+  dau_moi: string
+  dien_thoai: string
+  email: string
+  dia_chi: string
+  nguon: string
+  ngay: string
+}
+
+export interface ThamMuu {
+  /** Được đánh dấu, lưu liên hệ. */
+  sua: boolean
+  hinh_thuc: string[]
+  goi: { ben_moi_thau: string; tinh: string; loai_viec: string; hinh_thuc: string; gia_goi: number }
+  den_ngay: string | null
+  /** null khi không được xem. */
+  doi_thu: { minh: NhaThau | null; ds: NhaThau[]; tong: number } | null
+  tuong_tu: {
+    ds: GoiSoSanh[]
+    noi_rong: string[]
+    so_tinh: number
+    giua: number | null
+    p10: number | null
+    p90: number | null
+    theo_so_nha_thau: { ten: string; so_goi: number; giua: number | null }[]
+  }
+  /** null khi không được xem giá. */
+  doi_tac: {
+    thieu: { ma: string; noi_dung: string; ket_luan: KetLuan; cach: string }[]
+    ung_vien: UngVien[]
+    muc_gia: { ten: string; giam: number; gia: number }[]
+    phuong_an: PhuongAn[]
+  } | null
+  ben: {
+    ten: string
+    tinh: string
+    so_goi: number
+    tong_trung: number
+    giam_giua: number | null
+    so_huy: number
+    nha_thau: { ten: string; so_goi: number; tien: number }[]
+    van_de: { ma: string; van_de: string; can_cu: string; cau_hoi: string }[]
+    goi: GoiCongKhai[]
+  }
+  lien_he: LienHe[]
+  tin: { tieu_de: string; link: string; dang_luc: string }[]
 }

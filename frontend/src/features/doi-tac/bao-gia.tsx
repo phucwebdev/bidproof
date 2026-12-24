@@ -1,28 +1,19 @@
-import type { Metadata } from "next"
-
 import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { PartnerList } from "@/features/bao-gia/partner-list"
-import { TimHieuHeader } from "@/features/tim-hieu/header"
-import { duLieu } from "@/lib/data"
 import { ngay, so } from "@/lib/format"
-
-export const metadata: Metadata = { title: "Báo giá" }
+import type { DuLieu } from "@/lib/types"
 
 // Giống bộ lọc capitalize của Jinja: viết hoa chữ đầu, phần còn lại viết thường.
 const vietHoaDau = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s)
 
-export default async function BaoGiaPage() {
-  const d = await duLieu()
+export function BaoGia({ d }: { d: DuLieu }) {
 
   return (
-    <>
-      <TimHieuHeader dang="/tim-hieu/bao-gia" info="So theo giá đã gồm thuế. Giá thấp bất thường, chưa rõ thuế hoặc hết hạn trước ngày đóng thầu không được đưa vào dự trù."
-      />
-
+    <div className="flex flex-col gap-6">
       {Object.keys(d.bao_gia).length ? (
         <PartnerList baoGia={d.bao_gia} />
       ) : (
@@ -77,6 +68,6 @@ export default async function BaoGiaPage() {
           </TableBody>
         </Table>
       </Card>
-    </>
+    </div>
   )
 }

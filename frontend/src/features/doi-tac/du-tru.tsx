@@ -1,5 +1,3 @@
-import type { Metadata } from "next"
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -7,22 +5,16 @@ import { InfoTip } from "@/components/shared/info-tip"
 import { SourceLink } from "@/components/shared/source-link"
 import { DonGiaChart } from "@/features/charts/du-tru-charts"
 import { BudgetCalculator } from "@/features/du-tru/budget-calculator"
-import { TimHieuHeader } from "@/features/tim-hieu/header"
-import { duLieu } from "@/lib/data"
 import { so, ty } from "@/lib/format"
+import type { DuLieu } from "@/lib/types"
 
-export const metadata: Metadata = { title: "Dự trù" }
-
-export default async function DuTruPage() {
-  const d = await duLieu()
+export function DuTru({ d }: { d: DuLieu }) {
   const q = d.nc.quy_mo
   const giaTrang = q.gia_goi / q.so_trang
   const co = d.nc.goi_tuong_tu.filter((g) => g.so_trang && g.don_gia).sort((a, b) => (a.don_gia ?? 0) - (b.don_gia ?? 0))
 
   return (
-    <>
-      <TimHieuHeader dang="/tim-hieu/du-tru" />
-
+    <div className="flex flex-col gap-6">
       {d.du_tru.length ? (
         <BudgetCalculator
           rows={d.du_tru.map((r) => ({
@@ -111,6 +103,6 @@ export default async function DuTruPage() {
           </Table>
         </Card>
       </div>
-    </>
+    </div>
   )
 }

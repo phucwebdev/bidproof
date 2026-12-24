@@ -6,6 +6,7 @@ Rust (axum, sqlx, minijinja). Đây là nơi duy nhất tính ngày, tiền, x�
 cargo run                          # máy chủ ở http://127.0.0.1:8000
 cargo test                         # kiểm thử; Postgres chỉ chạy khi có TEST_DATABASE_URL
 cargo run -- nap-mau               # tạo bảng và nạp gói mẫu vào DATABASE_URL
+cargo run -- nap-goi <thư mục>    # nạp kho gói thầu đã qua từ CSV, chạy lại không bị trùng
 cargo run -- migrate               # chỉ chạy migration
 cargo run -- xuat-demo demo.html   # gộp giao diện Jinja thành một tệp, dùng dữ liệu mẫu
 cargo run -- thu-thap              # thu tin đấu thầu một lượt rồi thoát (cron, CronJob)
@@ -41,6 +42,7 @@ src/
   nop.rs         nộp tệp, đọc nền, soi, trả lời nghi vấn, duyệt
   luong_mau.rs   tệp nộp và thư viện mẫu cho lệnh nap-luong-mau
   thu_vien.rs    thư viện đề phòng: cất bản thay thế, lấy ra nộp
+  tham_muu.rs    kho gói đã qua, API Tham mưu, nạp CSV; phép tính ở quy_tac/tham_muu.rs
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
   xuat_demo.rs   gộp mọi trang Jinja thành một tệp
@@ -101,6 +103,26 @@ Trạng thái: `can_xin`, `chua_co_tep`, `cho_duyet`, `bi_tra_lai`, `het_han`, `
 | `POST /api/goi/{ma}/yeu-cau/{yc}/thay` | `{"thu_vien_id"}` | Người được giao yêu cầu |
 
 `GET /api/goi/{ma}/nop` trả thêm `du_phong` cho từng đầu giấy tờ: các bản hợp tên, `dung_duoc` là lấy ra được ngay.
+
+## Tham mưu
+
+Bốn tab của trang Tìm hiểu cùng tính từ kho gói đã qua (`goi_cong_khai`, `goi_cong_khai_nha_thau`). Kho chỉ biết bên trúng, không biết bên trượt, nên không bao giờ hiện tỷ lệ thắng. Gói mẫu chỉ so với gói mẫu, gói thật chỉ so với gói thật.
+
+- **Đối thủ:** cộng điểm mỗi gói cùng nghề mà công ty từng trúng trước ngày đóng thầu. Cùng bên mời thầu nhân 20, cùng tỉnh nhân 8, cùng loại việc nhân 2, cùng hình thức nhân 2; giá gói càng lệch thì càng nhẹ. Tên chung như "Liên danh Số hóa" không tính là một công ty.
+- **Gói tương tự:** cùng loại việc, cùng hình thức, giá từ 0,5 đến 2 lần. Dưới 10 gói thì nới từng bước và ghi rõ đã nới gì. Không trộn chỉ định thầu với đấu thầu. Dưới 5 gói thì không đưa khoảng giảm giá.
+- **Đối tác và dự trù:** lấy các yêu cầu còn thiếu mà bên khác bù được, tìm bên có căn cứ, rồi so tự làm, liên danh và thuê ngoài. Thuế, báo cáo tài chính, tư cách và bảo lãnh thì không bên nào bù thay được. Thiếu một con số thì không ra tổng.
+- **Bên mời thầu:** lịch sử mua sắm, điểm cần hỏi và liên hệ của cơ quan. Không nhận số di động.
+
+| API | Thân | Quyền |
+|---|---|---|
+| `GET /api/goi/{ma}/tham-muu?sua_doi=&hinh_thuc=&bo=` | `bo` là id các gói bỏ khỏi phép tính, cách nhau dấu phẩy | Xem được gói; phần nào không đủ quyền thì trả `null` hoặc rỗng |
+| `PUT /api/goi/{ma}/danh-dau` | `{"ten", "vai"}` | `sua_tim_hieu` |
+| `POST .../lien-he`, `DELETE .../lien-he/{id}` | Bắt buộc có nguồn | `sua_tim_hieu` |
+| `PUT .../phuong-an/{lien_danh\|thue_ngoai}`, `PUT .../phuong-an/{pa}/chon` | Đối tác, hạng mục, phần nhận hoặc đơn giá | `sua_tim_hieu` và `xem_gia` |
+
+Một công ty không thể vừa là đối thủ vừa là đối tác của cùng gói (trả 409).
+
+`nap-goi` đọc các tệp CSV của bộ dữ liệu dự án. Dữ liệu thật chưa rõ giấy phép thì không đưa vào repo này.
 
 ## Xem thử trọn luồng
 

@@ -6,4 +6,5 @@ pub mod doi_chieu;
 pub mod nghien_cuu;
 pub mod nhan_su;
 pub mod soi;
+pub mod tham_muu;
 pub mod thu_doi;

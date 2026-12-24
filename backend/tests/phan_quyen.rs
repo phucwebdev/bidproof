@@ -279,6 +279,7 @@ async fn khach_chi_xem(m: &May, pool: &sqlx::PgPool, k: &str, k_id: i64, tp: &st
         "/api/du-lieu".into(),
         format!("/api/goi/{MA}"),
         format!("/api/goi/{MA}/soi"),
+        format!("/api/goi/{MA}/tham-muu"),
         format!("/api/goi/{MA}/nop"),
         format!("/api/goi/{MA}/quy-trinh"),
         format!("/api/thu-vien?goi={MA}"),
@@ -332,6 +333,11 @@ async fn khach_chi_xem(m: &May, pool: &sqlx::PgPool, k: &str, k_id: i64, tp: &st
         ("DELETE", "/api/thu-vien/1"),
         ("PUT", "/api/thu-vien/1/duyet"),
         ("POST", "/api/thu-vien/1/tep?ten=a.pdf"),
+        ("PUT", "/api/goi/MAU-2027-014/danh-dau"),
+        ("POST", "/api/goi/MAU-2027-014/lien-he"),
+        ("DELETE", "/api/goi/MAU-2027-014/lien-he/1"),
+        ("PUT", "/api/goi/MAU-2027-014/phuong-an/1"),
+        ("PUT", "/api/goi/MAU-2027-014/phuong-an/1/chon"),
     ] {
         m.lam(k, c, url, Value::Null, 403).await;
     }

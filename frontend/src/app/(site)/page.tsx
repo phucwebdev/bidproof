@@ -213,7 +213,7 @@ export default async function Landing() {
               ["/ra-soat", "Bảo lãnh"],
               ["/nhan-su", "Nhân sự"],
               ["/viec", "Việc"],
-              ["/tim-hieu/thi-truong", "Tìm hiểu"],
+              ["/tim-hieu", "Tìm hiểu"],
             ].map(([h, t]) => (
               <Link key={h} href={h} className="-my-1 py-1 text-muted-foreground transition-colors hover:text-foreground">
                 {t}
