@@ -1,0 +1,974 @@
+{
+ "goi_cong_khai": [
+  {
+   "ma": "CK-MAU-001",
+   "ten": "Số hóa tài liệu lưu trữ giai đoạn 1",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 7200000000,
+   "gia_trung": 6840000000,
+   "ngay_dang": "2025-03-12",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-002",
+   "ten": "Số hóa hồ sơ công chức",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 5200000000,
+   "gia_trung": 5038000000,
+   "ngay_dang": "2026-05-20",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-003",
+   "ten": "Số hóa tài liệu kho 2",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 4400000000,
+   "gia_trung": 4224600000,
+   "ngay_dang": "2024-08-06",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-004",
+   "ten": "Chỉnh lý tài liệu tồn đọng",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 2500000000,
+   "gia_trung": 2400000000,
+   "ngay_dang": "2023-09-15",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-005",
+   "ten": "Số hóa hồ sơ chuyên ngành",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 9800000000,
+   "gia_trung": 8620000000,
+   "ngay_dang": "2025-04-08",
+   "so_nha_thau": 5,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu C"
+   ]
+  },
+  {
+   "ma": "CK-MAU-006",
+   "ten": "Số hóa kho lưu trữ sở",
+   "ben_moi_thau": "Sở Mẫu Hai",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 14200000000,
+   "gia_trung": 12710000000,
+   "ngay_dang": "2025-06-02",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-007",
+   "ten": "Số hóa tài liệu cấp huyện",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 3400000000,
+   "gia_trung": 3195400000,
+   "ngay_dang": "2024-10-10",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu D"
+   ]
+  },
+  {
+   "ma": "CK-MAU-008",
+   "ten": "Sửa chữa kho bảo quản",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "",
+   "hinh_thuc": "Chào hàng cạnh tranh",
+   "gia_goi": 1900000000,
+   "gia_trung": 1862000000,
+   "ngay_dang": "2025-07-01",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu I"
+   ]
+  },
+  {
+   "ma": "CK-MAU-009",
+   "ten": "Mua giá kệ kho lưu trữ",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "",
+   "hinh_thuc": "Chào hàng cạnh tranh",
+   "gia_goi": 850000000,
+   "gia_trung": 850000000,
+   "ngay_dang": "2026-02-17",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu I"
+   ]
+  },
+  {
+   "ma": "CK-MAU-010",
+   "ten": "Số hóa tài liệu lưu trữ giai đoạn 2, lần 1",
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 9600000000,
+   "gia_trung": null,
+   "ngay_dang": "2026-07-14",
+   "so_nha_thau": null,
+   "huy": true,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": []
+  },
+  {
+   "ma": "CK-MAU-011",
+   "ten": "Số hóa hồ sơ đất đai đợt 1",
+   "ben_moi_thau": "Chi nhánh Mẫu Sáu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 7600000000,
+   "gia_trung": 7575800000,
+   "ngay_dang": "2025-08-06",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu E"
+   ]
+  },
+  {
+   "ma": "CK-MAU-012",
+   "ten": "Số hóa tài liệu hành chính đợt 1",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 9400000000,
+   "gia_trung": 8329100000,
+   "ngay_dang": "2026-02-17",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-013",
+   "ten": "Số hóa hồ sơ người có công đợt 1",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 12500000000,
+   "gia_trung": 11940700000,
+   "ngay_dang": "2025-04-26",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-014",
+   "ten": "Số hóa hồ sơ hộ tịch đợt 1",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 15700000000,
+   "gia_trung": 13743500000,
+   "ngay_dang": "2025-10-17",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-015",
+   "ten": "Số hóa hồ sơ bệnh án đợt 1",
+   "ben_moi_thau": "Chi nhánh Mẫu Sáu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 5400000000,
+   "gia_trung": 4741100000,
+   "ngay_dang": "2026-04-25",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu E",
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-016",
+   "ten": "Số hóa tài liệu kho lưu trữ đợt 1",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 4500000000,
+   "gia_trung": 4101200000,
+   "ngay_dang": "2024-03-24",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-017",
+   "ten": "Số hóa hồ sơ cán bộ đợt 1",
+   "ben_moi_thau": "Chi nhánh Mẫu Sáu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 15100000000,
+   "gia_trung": 14986100000,
+   "ngay_dang": "2025-04-01",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-018",
+   "ten": "Số hóa hồ sơ đất đai đợt 2",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 10400000000,
+   "gia_trung": 9735600000,
+   "ngay_dang": "2025-06-09",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-019",
+   "ten": "Số hóa tài liệu hành chính đợt 2",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 7000000000,
+   "gia_trung": 6962700000,
+   "ngay_dang": "2025-08-23",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-020",
+   "ten": "Số hóa hồ sơ người có công đợt 2",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 9200000000,
+   "gia_trung": 8172700000,
+   "ngay_dang": "2026-01-13",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-021",
+   "ten": "Số hóa hồ sơ hộ tịch đợt 2",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 7600000000,
+   "gia_trung": 7533700000,
+   "ngay_dang": "2024-11-18",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu E"
+   ]
+  },
+  {
+   "ma": "CK-MAU-022",
+   "ten": "Số hóa hồ sơ bệnh án đợt 2",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 11500000000,
+   "gia_trung": 11363500000,
+   "ngay_dang": "2025-09-29",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-023",
+   "ten": "Số hóa tài liệu kho lưu trữ đợt 2",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 13900000000,
+   "gia_trung": 13682000000,
+   "ngay_dang": "2025-04-09",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-024",
+   "ten": "Số hóa hồ sơ cán bộ đợt 2",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 6000000000,
+   "gia_trung": 5752200000,
+   "ngay_dang": "2024-08-13",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu C",
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-025",
+   "ten": "Số hóa hồ sơ đất đai đợt 3",
+   "ben_moi_thau": "Sở Mẫu Hai",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 14600000000,
+   "gia_trung": 13933500000,
+   "ngay_dang": "2024-03-15",
+   "so_nha_thau": 6,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-026",
+   "ten": "Số hóa tài liệu hành chính đợt 3",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 6800000000,
+   "gia_trung": 6683000000,
+   "ngay_dang": "2025-06-03",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-027",
+   "ten": "Số hóa hồ sơ người có công đợt 3",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 7500000000,
+   "gia_trung": 7401300000,
+   "ngay_dang": "2025-08-01",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-028",
+   "ten": "Số hóa hồ sơ hộ tịch đợt 3",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 15500000000,
+   "gia_trung": 13749600000,
+   "ngay_dang": "2026-02-05",
+   "so_nha_thau": 6,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu C"
+   ]
+  },
+  {
+   "ma": "CK-MAU-029",
+   "ten": "Số hóa hồ sơ bệnh án đợt 3",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 17000000000,
+   "gia_trung": 15389700000,
+   "ngay_dang": "2024-04-22",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu E"
+   ]
+  },
+  {
+   "ma": "CK-MAU-030",
+   "ten": "Số hóa tài liệu kho lưu trữ đợt 3",
+   "ben_moi_thau": "Huyện Mẫu Ba",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 5100000000,
+   "gia_trung": 5057100000,
+   "ngay_dang": "2026-08-31",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-031",
+   "ten": "Số hóa hồ sơ cán bộ đợt 3",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 14100000000,
+   "gia_trung": 13562500000,
+   "ngay_dang": "2026-08-30",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-032",
+   "ten": "Số hóa hồ sơ đất đai đợt 4",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 16200000000,
+   "gia_trung": 15955400000,
+   "ngay_dang": "2026-09-10",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-033",
+   "ten": "Số hóa tài liệu hành chính đợt 4",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 11600000000,
+   "gia_trung": 11371500000,
+   "ngay_dang": "2025-11-12",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình",
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-034",
+   "ten": "Số hóa hồ sơ người có công đợt 4",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 5700000000,
+   "gia_trung": 5099400000,
+   "ngay_dang": "2026-08-19",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu C"
+   ]
+  },
+  {
+   "ma": "CK-MAU-035",
+   "ten": "Số hóa hồ sơ hộ tịch đợt 4",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 4200000000,
+   "gia_trung": 4088200000,
+   "ngay_dang": "2026-02-20",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-036",
+   "ten": "Số hóa hồ sơ bệnh án đợt 4",
+   "ben_moi_thau": "Chi nhánh Mẫu Sáu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 5200000000,
+   "gia_trung": 4737200000,
+   "ngay_dang": "2025-05-04",
+   "so_nha_thau": 4,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu H"
+   ]
+  },
+  {
+   "ma": "CK-MAU-037",
+   "ten": "Số hóa tài liệu kho lưu trữ đợt 4",
+   "ben_moi_thau": "Chi nhánh Mẫu Sáu",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 13300000000,
+   "gia_trung": 13092600000,
+   "ngay_dang": "2026-01-19",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-038",
+   "ten": "Số hóa hồ sơ cán bộ đợt 4",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 9100000000,
+   "gia_trung": 8684100000,
+   "ngay_dang": "2025-01-19",
+   "so_nha_thau": 6,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-039",
+   "ten": "Số hóa hồ sơ đất đai đợt 5",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 15400000000,
+   "gia_trung": 14477300000,
+   "ngay_dang": "2025-07-25",
+   "so_nha_thau": 6,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu B"
+   ]
+  },
+  {
+   "ma": "CK-MAU-040",
+   "ten": "Số hóa tài liệu hành chính đợt 5",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Số hóa",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 6600000000,
+   "gia_trung": 6160600000,
+   "ngay_dang": "2024-07-18",
+   "so_nha_thau": 6,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu E"
+   ]
+  },
+  {
+   "ma": "CK-MAU-041",
+   "ten": "Chỉnh lý tài liệu đợt 1",
+   "ben_moi_thau": "Sở Mẫu Bốn",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 2500000000,
+   "gia_trung": 2443100000,
+   "ngay_dang": "2024-03-01",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-042",
+   "ten": "Chỉnh lý tài liệu đợt 2",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chào hàng cạnh tranh",
+   "gia_goi": 2400000000,
+   "gia_trung": 2388200000,
+   "ngay_dang": "2024-03-30",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-043",
+   "ten": "Chỉnh lý tài liệu đợt 3",
+   "ben_moi_thau": "Sở Mẫu Hai",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chỉ định thầu rút gọn",
+   "gia_goi": 3700000000,
+   "gia_trung": 3700000000,
+   "ngay_dang": "2026-09-10",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-044",
+   "ten": "Chỉnh lý tài liệu đợt 4",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 1200000000,
+   "gia_trung": 1182600000,
+   "ngay_dang": "2025-08-18",
+   "so_nha_thau": 3,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-045",
+   "ten": "Chỉnh lý tài liệu đợt 5",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chào hàng cạnh tranh",
+   "gia_goi": 2300000000,
+   "gia_trung": 2226100000,
+   "ngay_dang": "2024-10-22",
+   "so_nha_thau": 2,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu G"
+   ]
+  },
+  {
+   "ma": "CK-MAU-046",
+   "ten": "Chỉnh lý tài liệu đợt 6",
+   "ben_moi_thau": "Sở Mẫu Một",
+   "tinh": "Tỉnh Mẫu",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chỉ định thầu rút gọn",
+   "gia_goi": 3900000000,
+   "gia_trung": 3900000000,
+   "ngay_dang": "2025-11-22",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu G"
+   ]
+  },
+  {
+   "ma": "CK-MAU-047",
+   "ten": "Chỉnh lý tài liệu đợt 7",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 2400000000,
+   "gia_trung": 2310400000,
+   "ngay_dang": "2024-04-28",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  },
+  {
+   "ma": "CK-MAU-048",
+   "ten": "Chỉnh lý tài liệu đợt 8",
+   "ben_moi_thau": "Bệnh viện Mẫu Năm",
+   "tinh": "Tỉnh Mẫu 2",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chào hàng cạnh tranh",
+   "gia_goi": 4100000000,
+   "gia_trung": 3955700000,
+   "ngay_dang": "2024-07-03",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty mình"
+   ]
+  },
+  {
+   "ma": "CK-MAU-049",
+   "ten": "Chỉnh lý tài liệu đợt 9",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Chỉ định thầu rút gọn",
+   "gia_goi": 700000000,
+   "gia_trung": 700000000,
+   "ngay_dang": "2024-09-21",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu H"
+   ]
+  },
+  {
+   "ma": "CK-MAU-050",
+   "ten": "Chỉnh lý tài liệu đợt 10",
+   "ben_moi_thau": "Huyện Mẫu Bảy",
+   "tinh": "Tỉnh Mẫu 3",
+   "loai_viec": "Chỉnh lý",
+   "hinh_thuc": "Đấu thầu rộng rãi",
+   "gia_goi": 2700000000,
+   "gia_trung": 2629200000,
+   "ngay_dang": "2026-02-19",
+   "so_nha_thau": 1,
+   "huy": false,
+   "nguon": "Dữ liệu mẫu",
+   "nha_thau": [
+    "Công ty Mẫu A"
+   ]
+  }
+ ],
+ "nha_thau": [
+  {
+   "ten": "Công ty mình",
+   "tinh": "Tỉnh Mẫu",
+   "chung_nhan": [
+    "ISO 9001"
+   ],
+   "la_minh": true,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu A",
+   "tinh": "Tỉnh Mẫu",
+   "chung_nhan": [
+    "ISO 9001",
+    "ISO/IEC 27001"
+   ],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu B",
+   "tinh": "Tỉnh Mẫu 2",
+   "chung_nhan": [
+    "ISO 9001",
+    "ISO/IEC 27001"
+   ],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu C",
+   "tinh": "Tỉnh Mẫu",
+   "chung_nhan": [
+    "ISO 9001"
+   ],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu D",
+   "tinh": "Tỉnh Mẫu",
+   "chung_nhan": [],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu E",
+   "tinh": "Tỉnh Mẫu 3",
+   "chung_nhan": [
+    "ISO/IEC 27001"
+   ],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu G",
+   "tinh": "Tỉnh Mẫu 2",
+   "chung_nhan": [
+    "ISO 9001"
+   ],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  },
+  {
+   "ten": "Công ty Mẫu H",
+   "tinh": "Tỉnh Mẫu 3",
+   "chung_nhan": [],
+   "la_minh": false,
+   "nguon": "Dữ liệu mẫu"
+  }
+ ],
+ "lien_he": [
+  {
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "viec": "Làm rõ hồ sơ mời thầu",
+   "dau_moi": "Phòng Tổ chức lựa chọn nhà thầu",
+   "dien_thoai": "0200 000 0000",
+   "email": "lamro@mau.example",
+   "dia_chi": "Số 1 đường Mẫu, Tỉnh Mẫu",
+   "nguon": "Hồ sơ mời thầu, trang 4",
+   "ngay": "2026-12-22"
+  },
+  {
+   "ben_moi_thau": "Trung tâm Lưu trữ Mẫu",
+   "viec": "Giải quyết kiến nghị",
+   "dau_moi": "Bộ phận Văn thư",
+   "dien_thoai": "",
+   "email": "kiennghi@mau.example",
+   "dia_chi": "Số 1 đường Mẫu, Tỉnh Mẫu",
+   "nguon": "Hồ sơ mời thầu, trang 47",
+   "ngay": "2026-12-22"
+  }
+ ],
+ "danh_dau": {
+  "Công ty Mẫu A": "doi_thu"
+ },
+ "phuong_an": [
+  {
+   "ma": "tu_lam",
+   "chon": true
+  },
+  {
+   "ma": "lien_danh",
+   "doi_tac": "Công ty Mẫu B",
+   "ty_le": 42,
+   "viec": {
+    "Nhân công biên mục, nhập liệu": null
+   }
+  },
+  {
+   "ma": "thue_ngoai",
+   "doi_tac": "Công ty Mẫu D",
+   "viec": {
+    "Nhân công biên mục, nhập liệu": 1520
+   },
+   "hieu_luc_den": "2027-03-15"
+  }
+ ]
+}

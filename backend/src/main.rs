@@ -1,5 +1,6 @@
 //! Chạy máy chủ: `bidproof`. Nạp gói mẫu vào Postgres: `bidproof nap-mau`.
 //! Thêm tệp nộp và thư viện mẫu để xem trọn luồng: `bidproof nap-luong-mau`.
+//! Nạp gói thầu đã công khai từ thư mục CSV: `bidproof nap-goi <thư mục>`.
 //! Xuất bản demo một tệp: `bidproof xuat-demo demo.html`.
 //! Thu tin đấu thầu một lượt rồi thoát: `bidproof thu-thap`.
 use std::sync::Arc;
@@ -10,6 +11,7 @@ use bidproof::kho::{self, Kho};
 use bidproof::luong_mau;
 use bidproof::nguoi_dung;
 use bidproof::nop;
+use bidproof::tham_muu;
 use bidproof::thu_thap::{self, TrungTam};
 use bidproof::vnpt::tao_dich_vu;
 use bidproof::web::{AppState, app};
@@ -108,6 +110,7 @@ async fn main() -> anyhow::Result<()> {
             let kho = tao_kho(true).await?;
             let pool = kho.pool().context("nap-mau cần DATABASE_URL")?;
             let moi = kho::nap_mau(pool).await?;
+            tham_muu::nap_mau(pool).await?;
             println!(
                 "{}",
                 if moi {
@@ -124,6 +127,7 @@ async fn main() -> anyhow::Result<()> {
                 .context("nap-luong-mau cần DATABASE_URL")?
                 .clone();
             kho::nap_mau(&pool).await?;
+            tham_muu::nap_mau(&pool).await?;
             nguoi_dung::nap_nguoi_mau(&pool).await?;
             let moi = luong_mau::nap(Arc::new(AppState::moi(kho, dich_vu)), &pool).await?;
             println!(
@@ -133,6 +137,18 @@ async fn main() -> anyhow::Result<()> {
                 } else {
                     "Gói mẫu đã có tệp hoặc thư viện, bỏ qua"
                 }
+            );
+        }
+        Some("nap-goi") => {
+            let thu_muc = args
+                .get(1)
+                .context("cách dùng: bidproof nap-goi <thư mục CSV>")?;
+            let kho = tao_kho(true).await?;
+            let pool = kho.pool().context("nap-goi cần DATABASE_URL")?;
+            let kq = tham_muu::nap_csv(pool, std::path::Path::new(thu_muc)).await?;
+            println!(
+                "Đã nạp {} gói, {} nhà thầu; bỏ qua {} dòng thiếu giá hoặc ngày đăng",
+                kq.goi, kq.nha_thau, kq.bo_qua
             );
         }
         Some("migrate") => {
@@ -179,7 +195,7 @@ async fn main() -> anyhow::Result<()> {
         }
         Some(khac) => {
             anyhow::bail!(
-                "không biết lệnh {khac}; dùng: nap-mau, nap-luong-mau, migrate, xuat-demo <tệp>, kiem-tra-song, thu-thap, tach-lai"
+                "không biết lệnh {khac}; dùng: nap-mau, nap-luong-mau, nap-goi <thư mục>, migrate, xuat-demo <tệp>, kiem-tra-song, thu-thap, tach-lai"
             )
         }
         None => {
@@ -193,6 +209,7 @@ async fn main() -> anyhow::Result<()> {
             if let Some(pool) = kho.pool() {
                 if bien("BIDPROOF_NAP_MAU").as_deref() == Some("1") {
                     nguoi_dung::nap_nguoi_mau(pool).await?;
+                    tham_muu::nap_mau(pool).await?;
                 }
                 if let (Some(ten), Some(mk)) = (
                     bien("BIDPROOF_QUAN_TRI_TEN"),

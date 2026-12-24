@@ -15,11 +15,13 @@ const nextConfig: NextConfig = {
       ["/tong-quan", "/soi-ho-so"],
       ["/xac-minh", "/soi-ho-so?mau=xam"],
       ["/lich", "/viec?xem=lich"],
-      ["/tim-hieu", "/tim-hieu/thi-truong"],
-      ["/thi-truong", "/tim-hieu/thi-truong"],
+      ["/thi-truong", "/tim-hieu/goi-tuong-tu"],
+      ["/tim-hieu/thi-truong", "/tim-hieu/goi-tuong-tu"],
+      ["/tim-hieu/du-tru", "/tim-hieu/doi-tac?xem=du-tru"],
+      ["/tim-hieu/bao-gia", "/tim-hieu/doi-tac?xem=bao-gia"],
       ["/ben-moi-thau", "/tim-hieu/ben-moi-thau"],
-      ["/du-tru", "/tim-hieu/du-tru"],
-      ["/bao-gia", "/tim-hieu/bao-gia"],
+      ["/du-tru", "/tim-hieu/doi-tac?xem=du-tru"],
+      ["/bao-gia", "/tim-hieu/doi-tac?xem=bao-gia"],
     ].map(([source, destination]) => ({ source, destination, permanent: false })),
 }
 

@@ -11,7 +11,7 @@ Công cụ cho nhân viên phòng đấu thầu ở công ty số hóa tài li�
 | Rà thư bảo lãnh: tên, số tiền bằng số và chữ, ngày hiệu lực, hạn, ngày ký, cam kết, người ký | Chạy được, có kiểm thử |
 | Xếp nhân sự, mỗi người một vai trò | Chạy được, có kiểm thử |
 | Tính lại khi có văn bản sửa đổi | Chạy được với sửa đổi mẫu |
-| Tìm hiểu gói thầu: thị trường, bên mời thầu, dự trù, báo giá, điểm cần xác minh | Chạy được, có kiểm thử. Thị trường, đơn giá tham khảo và giá máy quét là số thật kèm nguồn, còn lại là số mẫu |
+| Tìm hiểu gói thầu: đối thủ, gói tương tự, đối tác và dự trù, bên mời thầu | Chạy được, có kiểm thử. Tin báo chí, đơn giá tham khảo và giá máy quét là số thật kèm nguồn; công ty, gói đã qua và liên hệ là số mẫu |
 | Người dùng và quyền | Đăng nhập, sáu vai trò, quyền nằm trong cơ sở dữ liệu, có kiểm thử |
 | Quy trình | Bảy bước từ đọc hồ sơ mời thầu đến chờ kết quả, mỗi bước có người được làm, có nhật ký |
 | Giao diện | Lọc, xem chi tiết, tạo gói, nhập yêu cầu, giao việc, đổi trạng thái việc, thêm giấy tờ |
@@ -91,6 +91,7 @@ Trừ đăng nhập, dữ liệu mẫu, tin thầu và hai đường kiểm tra 
 | GET | `/api/goi` | Danh sách gói thầu |
 | GET | `/api/goi/{ma}?sua_doi=true` | Bảng yêu cầu, rà bảo lãnh, xếp nhân sự, dự trù, điểm nghi vấn đã tính sẵn |
 | PUT | `/api/goi/{ma}/trang-thai` | Lưu trạng thái, thân `{"khoa": "YC-03", "gia_tri": "Đã gửi"}` |
+| GET, PUT, POST, DELETE | `/api/goi/{ma}/tham-muu` và các đường dẫn con | Đối thủ, gói tương tự, đối tác, bên mời thầu; xem [backend/README.md](backend/README.md#tham-mưu) |
 | GET, POST | `/api/giay-to` | Xem, thêm giấy tờ vào kho chung |
 | GET | `/healthz`, `/readyz` | Máy chủ còn sống; còn đọc được dữ liệu gói thầu từ database |
 

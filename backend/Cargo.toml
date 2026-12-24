@@ -9,6 +9,7 @@ argon2 = "0.6.0"
 axum = "0.8.9"
 base64 = "0.23.1"
 chrono = { version = "0.4.46", default-features = false, features = ["serde", "std", "clock"] }
+csv = "1.4.0"
 dotenvy = "0.15.7"
 indexmap = { version = "2.15.0", features = ["serde"] }
 minijinja = { version = "3.1.0", features = ["preserve_order", "json", "loop_controls", "serde", "urlencode"] }
