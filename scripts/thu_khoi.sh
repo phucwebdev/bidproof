@@ -75,8 +75,12 @@ if [ -n "$FE" ]; then
     sleep 2
   done
   kiem 200 "frontend /dang-nhap" "$FE/dang-nhap"
-  for trang in "" tong-quan goi-thau quy-trinh thanh-vien thi-truong ben-moi-thau du-tru bao-gia xac-minh yeu-cau nhan-su viec ra-soat kho lich; do
+  for trang in "" soi-ho-so viec "viec?xem=lich" thay-doi thu-vien goi-thau quy-trinh yeu-cau nhan-su ra-soat tim-hieu/thi-truong tim-hieu/ben-moi-thau tim-hieu/du-tru tim-hieu/bao-gia tin-thau kho thanh-vien; do
     kiem 200 "frontend /$trang" -H "cookie: phien=$PHIEN" "$FE/$trang"
+  done
+  # Địa chỉ cũ đã đánh dấu trang vẫn phải mở được.
+  for trang in tong-quan xac-minh lich thi-truong ben-moi-thau du-tru bao-gia; do
+    kiem 307 "frontend /$trang chuyển sang trang mới" -H "cookie: phien=$PHIEN" "$FE/$trang"
   done
   curl -fsS -H "cookie: phien=$PHIEN" "$FE/yeu-cau" | grep -q "$MA" || { echo "SAI  frontend không hiện gói $MA" >&2; exit 1; }
   echo "ĐẠT  frontend hiện số liệu của gói $MA"
