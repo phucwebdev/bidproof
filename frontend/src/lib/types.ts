@@ -234,6 +234,66 @@ export interface KetQuaSoi {
   yen_sau_chuan_bi: number
 }
 
+// Nộp, soi và duyệt từng đầu giấy tờ (backend/src/nop.rs).
+
+export type TrangThaiNop = "chua_nop" | "dang_doc" | "con_nghi_van" | "cho_duyet" | "da_duyet"
+
+export interface NghiVanTep {
+  id: number
+  ma: string
+  muc: MauDiem | "dat"
+  can_cu: "da_xay_ra" | "suy_tu_cau_chu" | "thu_cho_chac" | null
+  tieu_de: string
+  noi_dung: string
+  trang: number | null
+  /** Đoạn chữ trong tệp, rỗng khi không có. */
+  doan: string
+  tra_loi: string
+  nguoi_tra_loi: string | null
+  can_tra_loi: boolean
+}
+
+export interface GiayToNop {
+  ma: string
+  loai: string
+  noi_dung: string
+  trang: number
+  giay_to: string
+  phong: string
+  nguoi: string
+  nguoi_dung_id: number | null
+  han: string
+  trang_thai: TrangThaiNop
+  cua_toi: boolean
+  duyet_duoc: boolean
+  tep: {
+    id: number
+    lan_nop: number
+    ten: string
+    trang_thai: string
+    so_trang: number | null
+    da_kiem_so: boolean
+    ten_nguoi_nop: string
+    nop_luc: string
+    ten_nguoi_duyet: string | null
+    duyet_luc: string | null
+  } | null
+  /** Chỉ có ở thư bảo lãnh và giấy có hạn. */
+  so_lieu: {
+    het_han: string | null
+    khong_thoi_han: boolean
+    bao_lanh: DuLieu["bao_lanh"] | null
+    nguon: Record<string, { doan: string; trang: number }>
+  } | null
+  nghi_van: NghiVanTep[]
+  lan_truoc: { id: number; lan_nop: number; ten: string; ten_nguoi_nop: string; nop_luc: string }[]
+}
+
+export interface BangNop {
+  quyen: { giao: boolean; duyet: boolean; tai_ho_so_moi_thau: boolean }
+  giay_to: GiayToNop[]
+}
+
 export interface HoiDap {
   cau_hoi: string
   noi_dung: string
@@ -260,6 +320,7 @@ export type Quyen =
   | "ra_soat"
   | "duyet_ho_so"
   | "ghi_nhan_nop"
+  | "duyet_giay_to"
   | "quan_ly_nguoi_dung"
 
 export interface Toi {

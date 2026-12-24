@@ -8,6 +8,7 @@ du_lieu_that/
 tai_len/
 demo.html
 *.pdf
+!/backend/tests/du_lieu/*.pdf
 *.docx
 *.jpg
 *.jpeg

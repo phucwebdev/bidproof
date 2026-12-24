@@ -8,7 +8,7 @@ import { giaoViec } from "@/lib/actions/quy-trinh"
 import type { NguoiDung, YeuCau } from "@/lib/types"
 
 /** Dropdown giao một yêu cầu cho một người, chọn là lưu. */
-export function GiaoCho({ ma, yc, nguoi }: { ma: string; yc: YeuCau; nguoi: NguoiDung[] }) {
+export function GiaoCho({ ma, yc, nguoi }: { ma: string; yc: Pick<YeuCau, "ma" | "phong" | "nguoi" | "nguoi_dung_id">; nguoi: NguoiDung[] }) {
   const [dangGui, startTransition] = useLuu()
   return (
     <Select

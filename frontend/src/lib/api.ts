@@ -6,7 +6,7 @@ import { redirect } from "next/navigation"
 import { API } from "@/lib/may-chu"
 
 import type { DanhSachTin, ThongKeTin } from "@/lib/tin-thau"
-import type { BangVaiTro, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
+import type { BangNop, BangVaiTro, DuLieu, GiayTo, DongDoi, GoiTomTat, HoiDap, KetQuaSoi, NguoiDung, QuyTrinh, SuaDoi, Toi } from "@/lib/types"
 
 // Backend Rust là nơi tính ngày, tiền và xếp người. Next.js chỉ hiển thị.
 
@@ -15,7 +15,7 @@ export const COOKIE_PHIEN = "phien"
 /** Mã gói thầu đang mở. */
 export const COOKIE_GOI = "goi"
 
-async function dauPhien(): Promise<Record<string, string>> {
+export async function dauPhien(): Promise<Record<string, string>> {
   const ma = (await cookies()).get(COOKIE_PHIEN)?.value
   return ma ? { authorization: `Bearer ${ma}` } : {}
 }
@@ -37,12 +37,12 @@ async function lay<T>(duong: string): Promise<T> {
   return r.json() as Promise<T>
 }
 
-/** Trả `khac` khi backend báo đúng mã lỗi này; lỗi khác vẫn ném ra. */
-async function layHoac<T, K>(duong: string, ma: number, khac: K): Promise<T | K> {
+/** Trả `khac` khi backend báo đúng một trong các mã lỗi này; lỗi khác vẫn ném ra. */
+async function layHoac<T, K>(duong: string, ma: number | number[], khac: K): Promise<T | K> {
   try {
     return await lay<T>(duong)
   } catch (e) {
-    if (e instanceof LoiApi && e.ma === ma) return khac
+    if (e instanceof LoiApi && [ma].flat().includes(e.ma)) return khac
     throw e
   }
 }
@@ -84,10 +84,12 @@ export const laySoi = (ma: string, suaDoi: boolean) =>
 export const thuDoi = (ma: string, suaDoi: boolean, sd: Partial<SuaDoi>) =>
   ghi<DongDoi[]>(`/api/goi/${encodeURIComponent(ma)}/thu-doi${thamSo(suaDoi)}`, "POST", sd)
 export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
+/** Các đầu giấy tờ người này được xem, kèm tệp và nghi vấn. null khi backend chạy không có cơ sở dữ liệu. */
+export const layNop = (ma: string) => layHoac<BangNop, null>(`/api/goi/${encodeURIComponent(ma)}/nop`, 409, null)
 /** Người có thể nhận việc của gói. Rỗng khi gói đã nộp hoặc kết thúc, hay backend chạy không có cơ sở dữ liệu. */
 export async function layNguoiNhanViec(ma: string): Promise<NguoiDung[]> {
   const [ds, q] = await Promise.all([
-    layHoac<NguoiDung[], []>("/api/nguoi-dung", 409, []),
+    layHoac<NguoiDung[], []>("/api/nguoi-dung", [403, 409], []),
     layHoac<QuyTrinh, null>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`, 409, null),
   ])
   if (!q || ["da_nop", "trung_thau", "truot", "bo"].includes(q.buoc)) return []

@@ -81,23 +81,46 @@ export async function boThanhVien(ma: string, nguoi: number) {
   return xong(ghi(`${goi(ma)}/thanh-vien/${Number(nguoi)}`, "DELETE"))
 }
 
+const thuBaoLanh = (f: FormData) => ({
+  ben_thu_huong: chu(f, "ben_thu_huong"),
+  so_tien: chu(f, "so_tien") ? so(f, "so_tien") : null,
+  ngay_hieu_luc: chu(f, "ngay_hieu_luc") || null,
+  ngay_het_han: chu(f, "ngay_het_han") || null,
+  so_tien_chu: chu(f, "so_tien_chu"),
+  ngay_ky: chu(f, "ngay_ky") || null,
+  ngay_phat_hanh: chu(f, "ngay_phat_hanh") || null,
+  du_cam_ket: coKhong(f, "du_cam_ket"),
+  nguoi_ky_co_uy_quyen: coKhong(f, "nguoi_ky_co_uy_quyen"),
+  nop_gap_ba: coKhong(f, "nop_gap_ba"),
+})
+
 export async function luuBaoLanh(ma: string, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(xong(ghi(`${goi(ma)}/bao-lanh`, "PUT", thuBaoLanh(f))))
+}
+
+/** Người nộp xác nhận số máy đọc từ thư bảo lãnh trong tệp. */
+export async function kiemSoBaoLanh(tep: number, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(xong(ghi(`/api/tep/${Number(tep)}/so-lieu`, "PUT", { bao_lanh: thuBaoLanh(f) })))
+}
+
+/** Người nộp xác nhận hạn của giấy tờ. Để trống ngày thì phải chọn không thời hạn. */
+export async function kiemSoHan(tep: number, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
   return veForm(
-    xong(
-      ghi(`${goi(ma)}/bao-lanh`, "PUT", {
-        ben_thu_huong: chu(f, "ben_thu_huong"),
-        so_tien: chu(f, "so_tien") ? so(f, "so_tien") : null,
-        ngay_hieu_luc: chu(f, "ngay_hieu_luc") || null,
-        ngay_het_han: chu(f, "ngay_het_han") || null,
-        so_tien_chu: chu(f, "so_tien_chu"),
-        ngay_ky: chu(f, "ngay_ky") || null,
-        ngay_phat_hanh: chu(f, "ngay_phat_hanh") || null,
-        du_cam_ket: coKhong(f, "du_cam_ket"),
-        nguoi_ky_co_uy_quyen: coKhong(f, "nguoi_ky_co_uy_quyen"),
-        nop_gap_ba: coKhong(f, "nop_gap_ba"),
-      }),
-    ),
+    xong(ghi(`/api/tep/${Number(tep)}/so-lieu`, "PUT", { het_han: chu(f, "het_han") || null, khong_thoi_han: chu(f, "khong_thoi_han") === "co" })),
   )
+}
+
+export async function traLoiNghiVan(id: number, traLoi: string) {
+  return xong(ghi(`/api/nghi-van/${Number(id)}`, "PUT", { tra_loi: String(traLoi) }))
+}
+
+/** `tep` là bản người duyệt đang xem; đã có bản mới hơn thì backend từ chối. */
+export async function duyetGiayTo(ma: string, yc: string, tep: number) {
+  return xong(ghi(`${goi(ma)}/yeu-cau/${encodeURIComponent(yc)}/duyet`, "PUT", { tep_id: Number(tep), dat: true }))
+}
+
+export async function traLaiGiayTo(ma: string, yc: string, tep: number, _: TrangThaiForm, f: FormData): Promise<TrangThaiForm> {
+  return veForm(xong(ghi(`${goi(ma)}/yeu-cau/${encodeURIComponent(yc)}/duyet`, "PUT", { tep_id: Number(tep), dat: false, ghi_chu: chu(f, "ghi_chu") })))
 }
 
 export async function xacNhanGiayTo(id: number) {

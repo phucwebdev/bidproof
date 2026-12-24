@@ -177,7 +177,7 @@ function ChiTiet({ x, maGoi, yc, nguoi, daLuu }: { x: Diem; maGoi: string; yc?: 
       ? { href: "/ra-soat", ten: "Thư bảo lãnh" }
       : x.loai === "nhan_su"
         ? { href: "/nhan-su", ten: "Nhân sự" }
-        : { href: `/yeu-cau?ma=${encodeURIComponent(x.ma_yc)}`, ten: "Yêu cầu" }
+        : { href: `/viec?ma=${encodeURIComponent(x.ma_yc)}`, ten: "Giấy tờ" }
   return (
     <>
       <SheetHeader className="gap-2 pr-12">

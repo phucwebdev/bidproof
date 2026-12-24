@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { duocMo } from "@/config/nav"
-import { COOKIE_GOI, layDuLieu, laySoi, layToi } from "@/lib/api"
+import { COOKIE_GOI, layDuLieu, layNop, laySoi, layToi } from "@/lib/api"
 import type { DuLieu } from "@/lib/types"
 
 export const dangSuaDoi = async () => (await cookies()).get("sua_doi")?.value === "1"
@@ -20,6 +20,12 @@ export const duLieuHoacTrong = cache(async () => layDuLieu(await dangSuaDoi(), (
 export const soiGoi = cache(async () => {
   const [d, t] = await Promise.all([duLieuHoacTrong(), toi()])
   return d && t.quyen.includes("xem_ca_ho_so") ? laySoi(d.goi.ma, d.sua_doi) : null
+})
+
+/** Các đầu giấy tờ của gói đang mở. */
+export const nopGoi = cache(async () => {
+  const d = await duLieuHoacTrong()
+  return d && layNop(d.goi.ma)
 })
 
 /** Trang ngoài quyền thì chuyển đi. Backend vẫn lọc dữ liệu, đây chỉ để không mở ra một trang trống. */

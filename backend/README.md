@@ -37,6 +37,8 @@ src/
   kho.rs         Postgres hoặc dữ liệu mẫu trong bộ nhớ, bộ đệm
   tinh_toan.rs   gom kết quả các quy tắc cho một trang hoặc một lần gọi API
   mo_hinh.rs     kiểu dữ liệu dùng chung
+  doc_tep.rs     lấy chữ từng trang từ PDF và DOCX
+  nop.rs         nộp tệp, đọc nền, soi, trả lời nghi vấn, duyệt
   quy_tac/       tính hạn, so tên và số tiền, xếp người, dự trù, điểm nghi vấn
   vnpt.rs        SmartReader, SmartBot, eKYC: khung chung và bản mẫu
   xuat_demo.rs   gộp mọi trang Jinja thành một tệp
@@ -49,6 +51,30 @@ tests/
 ```
 
 JSON của `/api/du-lieu` giữ đúng dạng của bản FastAPI trước đây, kiểu nằm ở `frontend/src/lib/types.ts`. Đổi tên hay bỏ trường nào thì sửa cả hai nơi.
+
+## Nộp, soi và duyệt giấy tờ
+
+Mỗi dòng trong bảng yêu cầu là một đầu giấy tờ. Trưởng phòng hoặc chủ dự án giao cho một người, người đó nộp tệp, máy đọc nền rồi ghi nghi vấn, xử lý xong thì người khác duyệt. Mã nằm ở `src/nop.rs`, quy tắc soi ở `src/quy_tac/soi.rs`, đọc số từ chữ ở `src/quy_tac/doc_so_lieu.rs`.
+
+- Trạng thái tính từ lần nộp mới nhất: `chua_nop`, `dang_doc`, `con_nghi_van`, `cho_duyet`, `da_duyet`.
+- Mức nghi vấn: `do` đang trượt, `vang` đạt nhưng đổi là hỏng, `xam` chưa rõ, `dat`. Đỏ chỉ hết khi nộp bản khác hoặc sửa số máy đọc sai. Dòng có `can_tra_loi` phải được người nộp trả lời.
+- Số đọc từ thư bảo lãnh và chứng nhận phải được người nộp kiểm lại (`da_kiem_so`) trước khi chờ duyệt.
+- Không ai duyệt giấy tờ mình nộp hoặc được giao. Chủ dự án có quyền giao và duyệt chỉ trong gói của mình.
+- Duyệt xong thì thư bảo lãnh thay thư đang có của gói, giấy khác vào kho, nên bảng yêu cầu đổi ngay.
+- Soi theo gói đã áp văn bản sửa đổi. Trước khi duyệt máy soi lại một lần.
+- Trang không có chữ được ghi là bản quét và để người xem; chưa có phần đọc bản quét.
+
+| API | Việc | Ai làm được |
+|---|---|---|
+| `GET /api/goi/{ma}/nop` | Các đầu giấy tờ, tệp mới nhất, số liệu, nghi vấn | Người trong gói, phòng khác chỉ thấy phần mình |
+| `POST /api/goi/{ma}/yeu-cau/{yc}/tep?ten=` | Nộp tệp, thân yêu cầu là chính tệp, PDF hoặc DOCX tối đa 20 MB | Người được giao |
+| `POST /api/goi/{ma}/tep?ten=` | Tải hồ sơ mời thầu | `sua_yeu_cau` |
+| `GET /api/tep/{id}` | Mở tệp gốc | Người thấy đầu giấy tờ đó |
+| `PUT /api/tep/{id}/so-lieu` | Xác nhận hoặc sửa số: `{"bao_lanh": {...}}` hoặc `{"het_han", "khong_thoi_han"}` | Người được giao |
+| `PUT /api/nghi-van/{id}` | `{"tra_loi"}` | Người được giao |
+| `PUT /api/goi/{ma}/yeu-cau/{yc}/duyet` | `{"tep_id", "dat", "ghi_chu"}`, trả lại thì phải ghi lý do | `duyet_giay_to` |
+| `PUT /api/goi/{ma}/yeu-cau/{yc}/phu-trach` | `{"nguoi_dung_id", "han_nop"}` | `phan_cong` |
+| `PUT /api/goi/{ma}/thanh-vien/{id}/chu-du-an` | `{"co"}` | Trưởng phòng |
 
 ## Thu thập tin thầu
 
