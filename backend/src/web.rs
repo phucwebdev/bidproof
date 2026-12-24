@@ -25,6 +25,7 @@ use crate::nop;
 use crate::quy_tac::nghien_cuu::{CongKhai, NghienCuu};
 use crate::quy_trinh::{self, GhiNhatKy, doc_ngay, ghi_nhat_ky};
 use crate::thu_thap::{self, TrungTam};
+use crate::thu_vien;
 use crate::tinh_toan::{TinhToan, tinh};
 use crate::vnpt::{DichVu, TraLoi};
 
@@ -728,7 +729,11 @@ pub fn app(st: Arc<AppState>) -> Router {
         )
         .route("/goi/{ma}/nop", get(nop::xem))
         .route("/goi/{ma}/yeu-cau/{yc}/duyet", put(nop::duyet))
+        .route("/goi/{ma}/yeu-cau/{yc}/thay", post(thu_vien::thay))
         .route("/tep/{id}", get(nop::mo_tep))
+        .route("/thu-vien", get(thu_vien::xem).post(thu_vien::them))
+        .route("/thu-vien/{id}", delete(thu_vien::xoa))
+        .route("/thu-vien/{id}/duyet", put(thu_vien::duyet))
         .route("/tep/{id}/so-lieu", put(nop::sua_so_lieu))
         .route("/nghi-van/{id}", put(nop::tra_loi))
         .route("/goi/{ma}/bao-lanh", put(quy_trinh::sua_bao_lanh))
@@ -740,9 +745,13 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/tin-thau/thong-ke", get(thu_thap::api::thong_ke))
         .route("/tin-thau/su-kien", get(thu_thap::api::su_kien))
         .layer(RequestBodyLimitLayer::new(16 * 1024))
-        // Hai đường tải tệp tự giới hạn 20 MB sau khi kiểm quyền.
+        // Các đường tải tệp tự giới hạn 20 MB sau khi kiểm quyền.
         .route("/goi/{ma}/tep", post(nop::tai_ho_so_moi_thau))
-        .route("/goi/{ma}/yeu-cau/{yc}/tep", post(nop::nop));
+        .route("/goi/{ma}/yeu-cau/{yc}/tep", post(nop::nop))
+        .route(
+            "/thu-vien/{id}/tep",
+            get(thu_vien::mo_tep).post(thu_vien::tai_tep),
+        );
     Router::new()
         .route("/", get(|| async { Redirect::to("/thi-truong") }))
         .route("/healthz", get(song))
