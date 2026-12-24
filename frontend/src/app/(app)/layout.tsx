@@ -47,6 +47,7 @@ export default async function AppLayout({
             hoTen={t.ho_ten}
             vaiTro={t.ten_vai_tro}
             coPhien={t.id > 0}
+            chiXem={t.chi_xem}
           />
         }
       />

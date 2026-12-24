@@ -12,7 +12,7 @@ Công cụ cho nhân viên phòng đấu thầu ở công ty số hóa tài li�
 | Xếp nhân sự, mỗi người một vai trò | Chạy được, có kiểm thử |
 | Tính lại khi có văn bản sửa đổi | Chạy được với sửa đổi mẫu |
 | Tìm hiểu gói thầu: đối thủ, gói tương tự, đối tác và dự trù, bên mời thầu | Chạy được, có kiểm thử. Tin báo chí, đơn giá tham khảo và giá máy quét là số thật kèm nguồn; công ty, gói đã qua và liên hệ là số mẫu |
-| Người dùng và quyền | Đăng nhập, sáu vai trò, quyền nằm trong cơ sở dữ liệu, có kiểm thử |
+| Người dùng và quyền | Đăng nhập, bảy vai trò, quyền nằm trong cơ sở dữ liệu, có kiểm thử |
 | Quy trình | Bảy bước từ đọc hồ sơ mời thầu đến chờ kết quả, mỗi bước có người được làm, có nhật ký |
 | Giao diện | Lọc, xem chi tiết, tạo gói, nhập yêu cầu, giao việc, đổi trạng thái việc, thêm giấy tờ |
 | Lưu dữ liệu | Postgres trên Supabase. Trạng thái việc, giấy tờ, thư bảo lãnh và quy trình đều lưu. Dấu đã xác minh và dự trù đang sửa còn giữ trong trình duyệt |
@@ -60,12 +60,13 @@ Mọi bảng đều bật RLS mà không có policy, nên REST API công khai c�
 | Kế toán làm giá | Dự trù, báo giá, thư bảo lãnh |
 | Đầu mối phòng khác | Chỉ thấy và cập nhật việc của phòng mình |
 | Quản trị tài khoản | Tạo, khóa tài khoản và đổi vai trò. Không xem hồ sơ thầu |
+| Khách xem | Chỉ xem gói mẫu. Máy chủ chặn mọi thao tác ghi, kể cả tải tệp và đổi mật khẩu |
 
 Các bước: đọc hồ sơ mời thầu, quyết định dự thầu, chuẩn bị, rà soát chéo, giám đốc duyệt, ký số và nộp, chờ kết quả. Người gửi hồ sơ không tự rà soát được. Chuyển bước khi còn yêu cầu chưa đạt thì phải ghi lý do. Bảng yêu cầu đã chốt thì muốn sửa phải mở lại, có ghi vì sao.
 
 Quyền của từng vai trò nằm trong bảng `vai_tro_quyen`, đổi ở đó là máy chủ theo ngay. Ngoài vai trò, người dùng phải có tên trong gói mới xem được gói đó, trừ giám đốc và trưởng phòng.
 
-- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập. Mật khẩu lần đầu đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì không ai vào được.
+- **Nhân sự của gói mẫu:** `BIDPROOF_NAP_MAU=1` tạo mười người, mỗi người một tên đăng nhập, và tài khoản `bantochuc` chỉ xem, mật khẩu `xem-ho-so-mau`, để ai cũng xem được gói mẫu. Mật khẩu lần đầu của nhân sự đặt trong biến `BIDPROOF_TAI_KHOAN`, dạng `ten:mat-khau` cách nhau bằng dấu phẩy. Không ghi mật khẩu của máy chủ thật vào repo. Thiếu biến này thì nhân sự không vào được. Đừng tải giấy tờ thật vào gói mẫu.
 - **Bắt đầu không có gói mẫu:** đặt `BIDPROOF_QUAN_TRI_TEN` và `BIDPROOF_QUAN_TRI_MAT_KHAU` để tạo quản trị đầu tiên, rồi thêm người ở trang Thành viên.
 - Trên Kubernetes, đặt các biến này trong secret `bidproof-tai-khoan` của namespace.
 - Mỗi người tự đổi mật khẩu ở cuối thanh bên. Quên thì quản trị đặt lại. Nhập sai năm lần thì khóa 5 phút.
@@ -91,7 +92,7 @@ Trừ đăng nhập, dữ liệu mẫu, tin thầu và hai đường kiểm tra 
 | GET | `/api/goi` | Danh sách gói thầu |
 | GET | `/api/goi/{ma}?sua_doi=true` | Bảng yêu cầu, rà bảo lãnh, xếp nhân sự, dự trù, điểm nghi vấn đã tính sẵn |
 | PUT | `/api/goi/{ma}/trang-thai` | Lưu trạng thái, thân `{"khoa": "YC-03", "gia_tri": "Đã gửi"}` |
-| GET, PUT, POST, DELETE | `/api/goi/{ma}/tham-muu` và các đường dẫn con | Đối thủ, gói tương tự, đối tác, bên mời thầu; xem [backend/README.md](backend/README.md#tham-mưu) |
+| GET, PUT, POST, DELETE | `/api/goi/{ma}/tham-muu`, `danh-dau`, `lien-he`, `phuong-an` | Đối thủ, gói tương tự, đối tác, bên mời thầu; xem [backend/README.md](backend/README.md#tham-mưu) |
 | GET, POST | `/api/giay-to` | Xem, thêm giấy tờ vào kho chung |
 | GET | `/healthz`, `/readyz` | Máy chủ còn sống; còn đọc được dữ liệu gói thầu từ database |
 

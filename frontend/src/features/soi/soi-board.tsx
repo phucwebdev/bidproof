@@ -51,6 +51,7 @@ export function SoiBoard({
   yeuCau,
   daLuu,
   nguoi,
+  duocGhi,
   mauDau,
 }: {
   diem: Diem[]
@@ -59,6 +60,8 @@ export function SoiBoard({
   daLuu: Record<string, string>
   /** Người giao việc được, rỗng khi không có quyền giao. */
   nguoi: NguoiDung[]
+  /** Được đổi trạng thái câu hỏi. */
+  duocGhi: boolean
   mauDau: MauDiem | ""
 }) {
   const [q, setQ] = React.useState("")
@@ -153,7 +156,7 @@ export function SoiBoard({
       <Sheet open={!!dangMo} onOpenChange={(o) => !o && setMo(null)}>
         <SheetContent className="w-full! gap-0 overflow-y-auto sm:w-[26rem]! sm:max-w-none!">
           {dangMo && (
-            <ChiTiet x={dangMo} maGoi={maGoi} yc={yeuCau.find((y) => y.ma === dangMo.ma_yc)} nguoi={nguoi} daLuu={daLuu[dangMo.khoa]} />
+            <ChiTiet x={dangMo} maGoi={maGoi} yc={yeuCau.find((y) => y.ma === dangMo.ma_yc)} nguoi={nguoi} duocGhi={duocGhi} daLuu={daLuu[dangMo.khoa]} />
           )}
         </SheetContent>
       </Sheet>
@@ -170,7 +173,7 @@ function Muc({ ten, children }: { ten: string; children: React.ReactNode }) {
   )
 }
 
-function ChiTiet({ x, maGoi, yc, nguoi, daLuu }: { x: Diem; maGoi: string; yc?: YeuCau; nguoi: NguoiDung[]; daLuu?: string }) {
+function ChiTiet({ x, maGoi, yc, nguoi, duocGhi, daLuu }: { x: Diem; maGoi: string; yc?: YeuCau; nguoi: NguoiDung[]; duocGhi: boolean; daLuu?: string }) {
   const lienKet = x.trang_tim_hieu
     ? trangTimHieu(x.trang_tim_hieu)
     : x.loai === "bao_lanh"
@@ -224,7 +227,7 @@ function ChiTiet({ x, maGoi, yc, nguoi, daLuu }: { x: Diem; maGoi: string; yc?: 
               <CopyIcon data-icon="inline-start" />
               Chép
             </Button>
-            <DaHoi maGoi={maGoi} khoa={x.khoa} daLuu={daLuu ?? HOI[0]} />
+            {duocGhi ? <DaHoi maGoi={maGoi} khoa={x.khoa} daLuu={daLuu ?? HOI[0]} /> : <span className="text-sm">{daLuu ?? HOI[0]}</span>}
           </div>
         </Muc>
       )}

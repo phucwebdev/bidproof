@@ -439,6 +439,18 @@ fn loc_theo_quyen(mut v: serde_json::Value, nd: &NguoiDung) -> serde_json::Value
             v["loi_ra_soat"] = json!(0);
         }
     }
+    // Kho giấy tờ dùng chung cho cả công ty: khách chỉ thấy giấy tờ mà gói này cần.
+    if nd.chi_xem {
+        let ten_can: std::collections::HashSet<String> = v["bang"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|d| d["yc"]["giay_to"].as_str().map(khoa_ten))
+            .collect();
+        giu(&mut v, "giay_to", &|g| {
+            ten_can.contains(&khoa_ten(g["ten"].as_str().unwrap_or_default()))
+        });
+    }
     // Khóa của điểm cần xác minh chứa nội dung điểm đó, nên phải lọc theo.
     let mut khoa: std::collections::HashSet<String> = std::collections::HashSet::new();
     for d in v["bang"].as_array().into_iter().flatten() {
@@ -733,6 +745,11 @@ async fn api_ds_giay_to(
     nd: NguoiDung,
 ) -> Result<impl IntoResponse, Loi> {
     nd.can("xem_ca_ho_so")?;
+    if nd.chi_xem {
+        return Err(Loi::KhongCoQuyen(
+            "Tài khoản này chỉ xem được giấy tờ của gói mẫu".into(),
+        ));
+    }
     Ok(Json(st.kho.ds_giay_to().await?))
 }
 

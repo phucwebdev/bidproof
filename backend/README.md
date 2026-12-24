@@ -116,7 +116,7 @@ Bốn tab của trang Tìm hiểu cùng tính từ kho gói đã qua (`goi_cong_
 | API | Thân | Quyền |
 |---|---|---|
 | `GET /api/goi/{ma}/tham-muu?sua_doi=&hinh_thuc=&bo=` | `bo` là id các gói bỏ khỏi phép tính, cách nhau dấu phẩy | Xem được gói; phần nào không đủ quyền thì trả `null` hoặc rỗng |
-| `PUT /api/goi/{ma}/tham-muu/danh-dau` | `{"ten", "vai"}` | `sua_tim_hieu` |
+| `PUT /api/goi/{ma}/danh-dau` | `{"ten", "vai"}` | `sua_tim_hieu` |
 | `POST .../lien-he`, `DELETE .../lien-he/{id}` | Bắt buộc có nguồn | `sua_tim_hieu` |
 | `PUT .../phuong-an/{lien_danh\|thue_ngoai}`, `PUT .../phuong-an/{pa}/chon` | Đối tác, hạng mục, phần nhận hoặc đơn giá | `sua_tim_hieu` và `xem_gia` |
 

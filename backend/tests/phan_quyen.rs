@@ -98,6 +98,34 @@ async fn phan_quyen_va_quy_trinh() {
     m.lam("", "POST", "/api/dang-nhap", vao("tranquocviet", mk), 422)
         .await;
 
+    // Khách công khai có sẵn mật khẩu, nhưng có mỗi khách thì vẫn tính là chưa ai làm việc được.
+    let (ten, mat_khau) = nguoi_dung::KHACH_CONG_KHAI.split_once(':').unwrap();
+    let so = nguoi_dung::dat_mat_khau(&pool, nguoi_dung::KHACH_CONG_KHAI).await;
+    assert_eq!(so.unwrap(), 1);
+    m.lam("", "POST", "/api/dang-nhap", vao(ten, mat_khau), 200)
+        .await;
+    let vai: String = sqlx::query_scalar("select vai_tro from nguoi_dung where ten_dang_nhap = $1")
+        .bind(ten)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(vai, "khach_xem");
+    sqlx::query("update nguoi_dung set khoa = true where ten_dang_nhap = 'chu.cong'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(nguoi_dung::co_ai_vao_duoc(&pool).await.is_ok_and(|c| !c));
+    sqlx::query("update nguoi_dung set khoa = false where ten_dang_nhap = 'chu.cong'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(nguoi_dung::co_ai_vao_duoc(&pool).await.unwrap());
+    sqlx::query("update nguoi_dung set mat_khau_bam = null where ten_dang_nhap = $1")
+        .bind(ten)
+        .execute(&pool)
+        .await
+        .unwrap();
+
     // Cấp mỗi người một mật khẩu. Dòng sai bị bỏ qua, chạy lại không ghi đè.
     let ds: Vec<(i64, String, String)> = sqlx::query_as(
         "select id, ten_dang_nhap, ho_ten from nguoi_dung where mat_khau_bam is null",
@@ -105,14 +133,14 @@ async fn phan_quyen_va_quy_trinh() {
     .fetch_all(&pool)
     .await
     .unwrap();
-    assert_eq!(ds.len(), 10);
+    assert_eq!(ds.len(), 11);
     let mut cap: Vec<String> = ds
         .iter()
         .map(|d| format!("{0}:rieng-cua-{0}", d.1))
         .collect();
     cap.extend(["la-lam:mat-khau-du-dai", "thieu-dau", "phanminhtu:ngan"].map(String::from));
     let cap = cap.join(",\n");
-    assert_eq!(nguoi_dung::dat_mat_khau(&pool, &cap).await.unwrap(), 10);
+    assert_eq!(nguoi_dung::dat_mat_khau(&pool, &cap).await.unwrap(), 11);
     assert_eq!(
         nguoi_dung::dat_mat_khau(&pool, "phanminhtu:mat-khau-khac-han")
             .await
@@ -156,6 +184,7 @@ async fn phan_quyen_va_quy_trinh() {
     );
 
     loc_du_lieu(&m, gd, hs1, kt, kth, ns, qt).await;
+    khach_chi_xem(&m, &pool, p("Ban tổ chức"), id("Ban tổ chức"), tp, qt).await;
 
     // Trạng thái việc: phòng khác chỉ sửa việc của mình.
     let tt = format!("/api/goi/{MA}/trang-thai");
@@ -254,6 +283,148 @@ async fn chua_dang_nhap(m: &May) {
     }
     // Trang giới thiệu vẫn có số liệu mẫu.
     assert_eq!(m.xem("", "/api/du-lieu-mau").await["goi"]["ma"], MA);
+}
+
+/// Tên và mật khẩu của khách công khai, nên máy chủ phải tự chặn mọi thao tác ghi.
+async fn khach_chi_xem(m: &May, pool: &sqlx::PgPool, k: &str, k_id: i64, tp: &str, qt: &str) {
+    let dem = "select (select count(*) from nhat_ky) + (select count(*) from giay_to) + (select count(*) from tep) \
+               + (select count(*) from goi_thau) + (select count(*) from thu_vien) + (select count(*) from nguoi_dung)";
+    // Gói thứ hai, giấy tờ ngoài gói mẫu và bản chung của thư viện: khách không được thấy.
+    let g = json!({"ma": "RIENG-01", "ten": "Gói riêng của công ty", "ben_moi_thau": "Bên B", "linh_vuc": "Y tế",
+                   "ngay_dong_thau": "2027-03-01", "bao_lanh_so_tien": 1, "bao_lanh_so_ngay": 120, "gia_goi": 1});
+    m.lam(tp, "POST", "/api/goi", g, 201).await;
+    let g = json!({"ten": "Giấy tờ kín", "loai": "Pháp lý", "cua_ai": "Công ty"});
+    m.lam(tp, "POST", "/api/giay-to", g, 201).await;
+    let b =
+        json!({"loai": "can_xin", "giay_to": "Thư bảo lãnh dự thầu", "dung_khi": "bản chung kín"});
+    m.lam(tp, "POST", "/api/thu-vien", b, 201).await;
+    let truoc: i64 = sqlx::query_scalar(dem).fetch_one(pool).await.unwrap();
+
+    let ds = m.xem(k, "/api/goi").await;
+    assert_eq!(ds.as_array().unwrap().len(), 1);
+    assert_eq!(ds[0]["ma"], MA);
+    for url in [
+        "/api/du-lieu".into(),
+        format!("/api/goi/{MA}"),
+        format!("/api/goi/{MA}/soi"),
+        format!("/api/goi/{MA}/tham-muu"),
+        format!("/api/goi/{MA}/nop"),
+        format!("/api/goi/{MA}/quy-trinh"),
+        format!("/api/thu-vien?goi={MA}"),
+        "/api/thu-vien".into(),
+        "/api/hoi-dap".into(),
+        "/api/tin-thau".into(),
+    ] {
+        let chu = m.xem(k, &url).await.to_string();
+        for kin in ["Giấy tờ kín", "bản chung kín", "RIENG-01"] {
+            assert!(!chu.contains(kin), "{url} lộ {kin}");
+        }
+    }
+    let d = m.xem(k, "/api/du-lieu").await;
+    assert_eq!(d["bang"].as_array().unwrap().len(), 12);
+    assert!(d["tong"].is_i64());
+    assert!(!d["giay_to"].as_array().unwrap().is_empty());
+    for url in [
+        "/api/goi/RIENG-01",
+        "/api/goi/RIENG-01/nop",
+        "/api/thu-vien?goi=RIENG-01",
+    ] {
+        m.lam(k, "GET", url, Value::Null, 404).await;
+    }
+    m.lam(k, "GET", "/api/giay-to", Value::Null, 403).await;
+    m.lam(k, "GET", "/api/nguoi-dung", Value::Null, 403).await;
+
+    // Mọi đường dẫn ghi, kể cả tải tệp và đổi mật khẩu.
+    for (c, url) in [
+        ("PUT", "/api/toi/mat-khau"),
+        ("POST", "/api/nguoi-dung"),
+        ("PUT", "/api/nguoi-dung/1"),
+        ("POST", "/api/goi"),
+        ("POST", "/api/goi/MAU-2027-014/chuyen-buoc"),
+        ("POST", "/api/goi/MAU-2027-014/yeu-cau"),
+        ("DELETE", "/api/goi/MAU-2027-014/yeu-cau/YC-01"),
+        ("PUT", "/api/goi/MAU-2027-014/yeu-cau/YC-01/phu-trach"),
+        ("PUT", "/api/goi/MAU-2027-014/yeu-cau/YC-01/duyet"),
+        ("POST", "/api/goi/MAU-2027-014/yeu-cau/YC-01/thay"),
+        ("POST", "/api/goi/MAU-2027-014/yeu-cau/YC-01/tep?ten=a.pdf"),
+        ("POST", "/api/goi/MAU-2027-014/tep?ten=a.pdf"),
+        ("POST", "/api/goi/MAU-2027-014/thanh-vien"),
+        ("DELETE", "/api/goi/MAU-2027-014/thanh-vien/1"),
+        ("PUT", "/api/goi/MAU-2027-014/thanh-vien/1/chu-du-an"),
+        ("PUT", "/api/goi/MAU-2027-014/bao-lanh"),
+        ("PUT", "/api/goi/MAU-2027-014/trang-thai"),
+        ("POST", "/api/giay-to"),
+        ("PUT", "/api/giay-to/1/xac-nhan"),
+        ("PUT", "/api/tep/1/so-lieu"),
+        ("PUT", "/api/nghi-van/1"),
+        ("POST", "/api/thu-vien"),
+        ("DELETE", "/api/thu-vien/1"),
+        ("PUT", "/api/thu-vien/1/duyet"),
+        ("POST", "/api/thu-vien/1/tep?ten=a.pdf"),
+        ("PUT", "/api/goi/MAU-2027-014/danh-dau"),
+        ("POST", "/api/goi/MAU-2027-014/lien-he"),
+        ("DELETE", "/api/goi/MAU-2027-014/lien-he/1"),
+        ("PUT", "/api/goi/MAU-2027-014/phuong-an/1"),
+        ("PUT", "/api/goi/MAU-2027-014/phuong-an/1/chon"),
+    ] {
+        m.lam(k, c, url, Value::Null, 403).await;
+    }
+    // Đổi mật khẩu với thân đúng cũng không được, mật khẩu cũ vẫn dùng.
+    let doi = json!({"cu": "rieng-cua-bantochuc", "moi": "mat-khau-khac-han"});
+    m.lam(k, "PUT", "/api/toi/mat-khau", doi, 403).await;
+    // Thử thay đổi chỉ tính toán nên được dùng.
+    let thu = format!("/api/goi/{MA}/thu-doi");
+    m.lam(k, "POST", &thu, json!({"bao_lanh_so_ngay": 150}), 200)
+        .await;
+    let sau: i64 = sqlx::query_scalar(dem).fetch_one(pool).await.unwrap();
+    assert_eq!(truoc, sau, "khách không ghi được gì");
+
+    // Người khác gõ sai nhiều lần không làm khóa tài khoản dùng chung.
+    let vao = |mk: &str| json!({"ten_dang_nhap": "bantochuc", "mat_khau": mk});
+    for _ in 0..7 {
+        m.lam("", "POST", "/api/dang-nhap", vao("sai-mat-khau"), 422)
+            .await;
+    }
+    m.lam(
+        "",
+        "POST",
+        "/api/dang-nhap",
+        vao("rieng-cua-bantochuc"),
+        200,
+    )
+    .await;
+
+    // Không giao việc cho khách, không thêm khách vào gói khác.
+    let ai = json!({"nguoi_dung_id": k_id});
+    m.lam(
+        tp,
+        "PUT",
+        &format!("/api/goi/{MA}/yeu-cau/YC-01/phu-trach"),
+        ai.clone(),
+        404,
+    )
+    .await;
+    m.lam(tp, "POST", "/api/goi/RIENG-01/thanh-vien", ai, 404)
+        .await;
+    // Quản trị thấy tài khoản khách để khóa khi cần.
+    assert!(
+        m.xem(qt, "/api/nguoi-dung")
+            .await
+            .to_string()
+            .contains("bantochuc")
+    );
+    sqlx::query("delete from goi_thau where ma = 'RIENG-01'")
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query("delete from giay_to where ten = 'Giấy tờ kín'")
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query("delete from thu_vien where dung_khi = 'bản chung kín'")
+        .execute(pool)
+        .await
+        .unwrap();
 }
 
 async fn loc_du_lieu(m: &May, gd: &str, hs1: &str, kt: &str, kth: &str, ns: &str, qt: &str) {

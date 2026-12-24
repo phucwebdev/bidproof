@@ -367,9 +367,11 @@ export interface Toi {
   vai_tro: string
   ten_vai_tro: string
   quyen: Quyen[]
+  /** Khách chỉ xem: backend chặn mọi thao tác ghi. */
+  chi_xem: boolean
 }
 
-export interface NguoiDung extends Omit<Toi, "quyen"> {
+export interface NguoiDung extends Omit<Toi, "quyen" | "chi_xem"> {
   khoa: boolean
   /** Chưa có mật khẩu thì chưa đăng nhập được. */
   co_mat_khau: boolean

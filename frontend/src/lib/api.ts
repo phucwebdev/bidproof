@@ -95,6 +95,8 @@ export const layNguoiDung = () => lay<NguoiDung[]>("/api/nguoi-dung")
 export const layNop = (ma: string) => layHoac<BangNop, null>(`/api/goi/${encodeURIComponent(ma)}/nop`, 409, null)
 /** Các bản dự phòng dùng được cho gói. null khi backend chạy không có cơ sở dữ liệu. */
 export const layThuVien = (ma: string) => layHoac<ThuVien, null>(`/api/thu-vien?goi=${encodeURIComponent(ma)}`, 409, null)
+/** Quản trị tài khoản và khách chỉ xem thì không giao việc được. */
+export const nhanViecDuoc = (n: NguoiDung) => !n.khoa && !["quan_tri", "khach_xem"].includes(n.vai_tro)
 /** Người có thể nhận việc của gói. Rỗng khi gói đã nộp hoặc kết thúc, hay backend chạy không có cơ sở dữ liệu. */
 export async function layNguoiNhanViec(ma: string): Promise<NguoiDung[]> {
   const [ds, q] = await Promise.all([
@@ -102,7 +104,7 @@ export async function layNguoiNhanViec(ma: string): Promise<NguoiDung[]> {
     layHoac<QuyTrinh, null>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`, 409, null),
   ])
   if (!q || ["da_nop", "trung_thau", "truot", "bo"].includes(q.buoc)) return []
-  return ds.filter((n) => !n.khoa && n.vai_tro !== "quan_tri")
+  return ds.filter(nhanViecDuoc)
 }
 /** null khi backend chạy không có cơ sở dữ liệu. */
 export const layVaiTro = () => layHoac<BangVaiTro, null>("/api/vai-tro", 409, null)
