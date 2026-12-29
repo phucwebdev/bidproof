@@ -135,6 +135,18 @@ function translateText(value: string, locale: Locale) {
   if (replace) return value.replace(trimmed, `${locale === "en" ? "Replaces" : "Thay cho"} ${replace[1]}`)
   const selectedPage = locale === "en" ? trimmed.match(/^Chọn dòng trang (\d+)$/) : trimmed.match(/^Select row on page (\d+)$/)
   if (selectedPage) return value.replace(trimmed, `${locale === "en" ? "Select row on page" : "Chọn dòng trang"} ${selectedPage[1]}`)
+  const pageData = locale === "en" ? trimmed.match(/^Không có dữ liệu cho trang (\d+)\.$/) : trimmed.match(/^No data for page (\d+)\.$/)
+  if (pageData) return value.replace(trimmed, `${locale === "en" ? "No data for page" : "Không có dữ liệu cho trang"} ${pageData[1]}.`)
+  const readingPage = locale === "en" ? trimmed.match(/^Đang đọc trang (\d+)\.\.\.$/) : trimmed.match(/^Reading page (\d+)\.\.\.$/)
+  if (readingPage) return value.replace(trimmed, `${locale === "en" ? "Reading page" : "Đang đọc trang"} ${readingPage[1]}...`)
+  const bulletDays = locale === "en" ? trimmed.match(/^· (\d+) ngày$/) : trimmed.match(/^· (\d+) days$/)
+  if (bulletDays) return value.replace(trimmed, `· ${bulletDays[1]} ${locale === "en" ? "days" : "ngày"}`)
+  if (locale === "en" && trimmed === "· đã đóng") return value.replace(trimmed, "· closed")
+  if (locale === "vi" && trimmed === "· closed") return value.replace(trimmed, "· đã đóng")
+  const extracted = locale === "en" ? trimmed.match(/^Đã trích (\d+) dòng/) : trimmed.match(/^Extracted (\d+) rows/)
+  if (extracted) return value.replace(locale === "en" ? /^Đã trích/ : /^Extracted/, locale === "en" ? "Extracted" : "Đã trích").replace(locale === "en" ? / dòng/ : / rows/, locale === "en" ? " rows" : " dòng")
+  const showing = locale === "en" ? trimmed.match(/^Đang hiện (\d+) trên (\d+)$/) : trimmed.match(/^Showing (\d+) of (\d+)$/)
+  if (showing) return value.replace(trimmed, `${locale === "en" ? "Showing" : "Đang hiện"} ${showing[1]} ${locale === "en" ? "of" : "trên"} ${showing[2]}`)
   return value
 }
 
