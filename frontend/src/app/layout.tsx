@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { cookies } from "next/headers"
 import { LOCALE_COOKIE, localeFrom } from "@/lib/ngon-ngu"
+import { LanguageRuntime } from "@/components/layout/language-runtime"
 import "./globals.css"
 
 // Một phông cho cả giao diện. Trục opsz tự đổi nét chữ cho tiêu đề và số lớn.
@@ -25,7 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang={locale} style={{ colorScheme: "light" }} className={inter.variable}>
       <body className="antialiased">
         <>
-          <TooltipProvider>{children}</TooltipProvider>
+          <TooltipProvider><LanguageRuntime locale={locale}>{children}</LanguageRuntime></TooltipProvider>
           <Toaster position="bottom-right" />
         </>
       </body>
