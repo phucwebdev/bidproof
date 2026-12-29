@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { localeFrom, LOCALE_COOKIE } from "@/lib/ngon-ngu";
 
 import {
   SidebarInset,
@@ -27,6 +28,7 @@ export default async function AppLayout({
   ]);
   const dsGoi = d ? await layDsGoi() : [];
   const sidebarMo = (await cookies()).get("sidebar_state")?.value !== "false";
+  const locale = localeFrom((await cookies()).get(LOCALE_COOKIE)?.value);
 
   return (
     <SidebarProvider defaultOpen={sidebarMo}>
@@ -42,6 +44,7 @@ export default async function AppLayout({
           do: soi?.diem.filter((x) => x.mau === "do").length ?? 0,
         }}
         toi={{ quyen: t.quyen, phong: t.phong }}
+        locale={locale}
         cuoi={
           <NguoiDungMenu
             hoTen={t.ho_ten}
@@ -74,6 +77,7 @@ export default async function AppLayout({
               })),
               giayTo: d.giay_to.map((g) => ({ ten: g.ten, loai: g.loai })),
             }}
+            locale={locale}
           />
         ) : (
           <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 md:px-6">

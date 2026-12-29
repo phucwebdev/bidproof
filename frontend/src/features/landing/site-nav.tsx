@@ -7,15 +7,18 @@ import { ArrowRightIcon, MenuIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { LanguageToggle } from "@/components/layout/language-toggle"
+import type { Locale } from "@/lib/ngon-ngu"
+import { t } from "@/lib/ngon-ngu"
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 
 const LINKS = [
-  { href: "#cach-lam", label: "Cách làm" },
-  { href: "#man-hinh", label: "Màn hình" },
-  { href: "#nguyen-tac", label: "Nguyên tắc" },
+  { href: "#cach-lam", key: "howItWorks" as const },
+  { href: "#man-hinh", key: "screens" as const },
+  { href: "#nguyen-tac", key: "principles" as const },
 ]
 
-export function SiteNav() {
+export function SiteNav({ locale = "vi" }: { locale?: Locale }) {
   const [cuon, setCuon] = React.useState(false)
   React.useEffect(() => {
     const f = () => setCuon(window.scrollY > 8)
@@ -41,14 +44,15 @@ export function SiteNav() {
         <nav aria-label="Mục trên trang" className="mx-auto hidden items-center md:flex">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} className="rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-              {l.label}
+              {t(locale, l.key)}
             </a>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <LanguageToggle locale={locale} />
           <Button asChild className="hidden rounded-xl sm:inline-flex">
             <Link href="/soi-ho-so">
-              Mở ứng dụng
+              {t(locale, "openApp")}
               <ArrowRightIcon data-icon="inline-end" />
             </Link>
           </Button>
@@ -66,12 +70,12 @@ export function SiteNav() {
                 {LINKS.map((l) => (
                   <SheetClose key={l.href} asChild>
                     <Button variant="ghost" asChild className="justify-start">
-                      <a href={l.href}>{l.label}</a>
+                      <a href={l.href}>{t(locale, l.key)}</a>
                     </Button>
                   </SheetClose>
                 ))}
                 <Button asChild className="mt-3">
-                  <Link href="/soi-ho-so">Mở ứng dụng</Link>
+                  <Link href="/soi-ho-so">{t(locale, "openApp")}</Link>
                 </Button>
               </nav>
             </SheetContent>

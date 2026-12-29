@@ -5,15 +5,18 @@ import { GuaranteeReview } from "@/features/ra-soat/guarantee-review"
 import { NhapBaoLanh } from "@/features/ra-soat/nhap-bao-lanh"
 import { duLieu, toi } from "@/lib/data"
 import { ngay } from "@/lib/format"
+import { cookies } from "next/headers"
+import { LOCALE_COOKIE, localeFrom } from "@/lib/ngon-ngu"
 
 export const metadata: Metadata = { title: "Bảo lãnh" }
 
 export default async function RaSoatPage() {
   const [d, t] = await Promise.all([duLieu(), toi()])
+  const locale = localeFrom((await cookies()).get(LOCALE_COOKIE)?.value)
 
   return (
     <>
-      <PageHeader title="Bảo lãnh">
+      <PageHeader title={locale === "en" ? "Bid guarantee" : "Bảo lãnh"}>
         {t.quyen.includes("sua_bao_lanh") && <NhapBaoLanh ma={d.goi.ma} thu={d.bao_lanh} />}
       </PageHeader>
       <GuaranteeReview

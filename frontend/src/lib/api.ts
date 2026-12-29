@@ -75,6 +75,31 @@ export async function layHoiDap(): Promise<HoiDap[]> {
 }
 
 export const layToi = () => lay<Toi>("/api/toi")
+export interface AgentDeXuat {
+  id: number
+  lan_chay_id: number
+  tieu_de: string
+  viec_can_lam: string
+  ly_do: string
+  cau_trich: string
+  nguoi_phu_trach: string
+  trang_thai: "cho_nhan" | "da_nhan" | "da_bo"
+  ten_nguoi_xu_ly: string | null
+  xu_ly_luc: string | null
+}
+export interface AgentLanChay {
+  id: number
+  goi_id: number
+  thong_bao: string
+  nha_cung_cap: string
+  mo_hinh: string
+  ngon_ngu: string
+  trang_thai: string
+  tao_luc: string
+  ket_thuc_luc: string | null
+}
+export const layAgent = (ma: string) =>
+  layHoac<{ lan_chay: AgentLanChay[]; de_xuat: AgentDeXuat[] }, null>(`/api/goi/${encodeURIComponent(ma)}/agent`, [403, 404, 409], null)
 export const layDsGoi = () => lay<GoiTomTat[]>("/api/goi")
 export const layQuyTrinh = (ma: string) => lay<QuyTrinh>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`)
 /** null khi người này không được xem cả hồ sơ. */
@@ -142,3 +167,27 @@ export const themGiayTo = (g: { ten: string; loai: string; cua_ai: string; het_h
 // Tin thầu toàn quốc do backend thu từ RSS Báo Đấu thầu.
 export const layTinThau = (truyVan: string) => lay<DanhSachTin>(`/api/tin-thau${truyVan ? `?${truyVan}` : ""}`)
 export const layThongKeTinThau = () => lay<ThongKeTin>("/api/tin-thau/thong-ke")
+
+/** Trạng thái mô hình AI (không chứa khóa API). */
+export const layAiTrangThai = () =>
+  layHoac<{ che_do: string; mo_hinh: string; san_sang: boolean; gioi_han_ngay: number }, null>("/api/ai/trang-thai", [404, 500], null)
+
+/** Bảng nháp yêu cầu AI và lịch sử gọi AI của gói. */
+export const layAiNhap = (ma: string) =>
+  layHoac<
+    {
+      nhap: import("@/features/yeu-cau/duyet-ai-panel").DongAiNhapUI[]
+      lan_goi: import("@/features/yeu-cau/duyet-ai-panel").TomTatLanGoiUI[]
+      con_luot_hom_nay: number
+      gioi_han_ngay: number
+    },
+    null
+  >(`/api/goi/${encodeURIComponent(ma)}/ai-nhap`, [403, 404, 409], null)
+
+/** Danh sách nhân sự kèm ID để sửa/xóa. */
+export const layDsNhanSu = () =>
+  layHoac<{ id: number; ho_ten: string; so_dinh_danh: string | null; vai_tro: string[]; chung_chi_het_han: string | null }[], []>(
+    "/api/nhan-su",
+    [403, 409],
+    [],
+  )

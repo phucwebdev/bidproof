@@ -1161,6 +1161,539 @@ pub async fn xac_nhan_giay_to(
     Ok(StatusCode::NO_CONTENT)
 }
 
+// ---------- Sửa thông tin & văn bản sửa đổi của gói ----------
+
+#[derive(Deserialize)]
+pub struct ThongTinGoiMoi {
+    pub ten: String,
+    pub ben_moi_thau: String,
+    pub linh_vuc: String,
+}
+
+/// Sửa tên gói, bên mời thầu, lĩnh vực (chỉ người có quyền chốt yêu cầu, ghi nhật ký trước/sau).
+pub async fn sua_thong_tin(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Json(b): Json<ThongTinGoiMoi>,
+) -> Result<StatusCode, Loi> {
+    nd.can("chot_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let g = goi_pg(pool, &nd, &ma).await?;
+    let ten = o_chu("Tên gói", &b.ten, 300, true)?;
+    let ben = o_chu("Bên mời thầu", &b.ben_moi_thau, 200, true)?;
+    let linh_vuc = b.linh_vuc.trim();
+    if !LINH_VUC.contains(&linh_vuc) {
+        return Err(Loi::SaiDuLieu(format!(
+            "Lĩnh vực phải là một trong: {}",
+            LINH_VUC.join(", ")
+        )));
+    }
+    let cu: (String, String, String) =
+        sqlx::query_as("select ten, ben_moi_thau, linh_vuc from goi_thau where id = $1")
+            .bind(g.id)
+            .fetch_one(pool)
+            .await?;
+    let mut tx = pool.begin().await?;
+    sqlx::query("update goi_thau set ten = $2, ben_moi_thau = $3, linh_vuc = $4 where id = $1")
+        .bind(g.id)
+        .bind(&ten)
+        .bind(&ben)
+        .bind(linh_vuc)
+        .execute(&mut *tx)
+        .await?;
+    let tu = serde_json::json!({ "ten": cu.0, "ben_moi_thau": cu.1, "linh_vuc": cu.2 }).to_string();
+    let den =
+        serde_json::json!({ "ten": ten, "ben_moi_thau": ben, "linh_vuc": linh_vuc }).to_string();
+    let mut doi = Vec::new();
+    if cu.0 != ten {
+        doi.push(format!("tên gói: \"{}\" → \"{}\"", cu.0, ten));
+    }
+    if cu.1 != ben {
+        doi.push(format!("bên mời thầu: \"{}\" → \"{}\"", cu.1, ben));
+    }
+    if cu.2 != linh_vuc {
+        doi.push(format!("lĩnh vực: \"{}\" → \"{}\"", cu.2, linh_vuc));
+    }
+    let ghi_chu = if doi.is_empty() {
+        "Không có trường thay đổi".to_string()
+    } else {
+        doi.join("; ")
+    };
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: Some(g.id),
+            viec: "Sửa thông tin gói thầu",
+            tu: Some(&tu),
+            den: Some(&den),
+            ghi_chu: &ghi_chu,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    st.kho.xoa_dem();
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+pub struct SuaDoiMoi {
+    #[serde(default)]
+    pub ngay_dong_thau: Option<String>,
+    #[serde(default)]
+    pub bao_lanh_so_ngay: Option<i64>,
+    #[serde(default)]
+    pub bao_lanh_so_tien: Option<i64>,
+    #[serde(default)]
+    pub nhan_su_can: Option<IndexMap<String, i64>>,
+    #[serde(default)]
+    pub so_van_ban: Option<String>,
+}
+
+/// Ghi văn bản sửa đổi vào gói thầu (chỉ trưởng phòng có quyền `chot_yeu_cau`; nhân viên thường và khách bị chặn).
+pub async fn luu_sua_doi(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+    Json(b): Json<SuaDoiMoi>,
+) -> Result<StatusCode, Loi> {
+    nd.can("chot_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let g = goi_pg(pool, &nd, &ma).await?;
+    let ngay_moi = match b.ngay_dong_thau.as_deref().map(str::trim) {
+        None | Some("") => None,
+        Some(s) => Some(doc_ngay("Ngày đóng thầu", s)?),
+    };
+    let so_ngay = match b.bao_lanh_so_ngay {
+        None => None,
+        Some(v) => Some(trong("Số ngày bảo lãnh", v, 1, 3650)?),
+    };
+    let so_tien = match b.bao_lanh_so_tien {
+        None => None,
+        Some(v) => Some(trong("Số tiền bảo lãnh", v, 1, TIEN_TOI_DA)?),
+    };
+    let nhan_su_can = match b.nhan_su_can {
+        None => None,
+        Some(m) if m.is_empty() => None,
+        Some(m) => {
+            if m.len() > 30 {
+                return Err(Loi::SaiDuLieu("Tối đa 30 vai trò nhân sự".into()));
+            }
+            let mut out = IndexMap::new();
+            for (vai, n) in m {
+                let vai = o_chu("Tên vai trò", &vai, 60, true)?;
+                let n = trong("Số người cần", n, 0, 500)?;
+                out.insert(vai, n);
+            }
+            Some(out)
+        }
+    };
+    let so_van_ban = b
+        .so_van_ban
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| o_chu("Số văn bản sửa đổi", s, 120, true))
+        .transpose()?;
+    let moi = SuaDoi {
+        ngay_dong_thau: ngay_moi,
+        bao_lanh_so_ngay: so_ngay,
+        bao_lanh_so_tien: so_tien,
+        nhan_su_can,
+    };
+    let cu_json: String = sqlx::query_scalar("select sua_doi::text from goi_thau where id = $1")
+        .bind(g.id)
+        .fetch_one(pool)
+        .await?;
+    let cu: SuaDoi = serde_json::from_str(&cu_json).unwrap_or_default();
+    let moi_json = serde_json::to_string(&moi).map_err(anyhow::Error::from)?;
+    let tu_str = serde_json::to_string(&cu).map_err(anyhow::Error::from)?;
+    let mut tx = pool.begin().await?;
+    sqlx::query("update goi_thau set sua_doi = $2::json where id = $1")
+        .bind(g.id)
+        .bind(&moi_json)
+        .execute(&mut *tx)
+        .await?;
+    let mut mo_ta = Vec::new();
+    if let Some(vb) = &so_van_ban {
+        mo_ta.push(format!("Số văn bản: {vb}"));
+    }
+    if cu.ngay_dong_thau != moi.ngay_dong_thau {
+        mo_ta.push(format!(
+            "ngày đóng thầu: {} → {}",
+            cu.ngay_dong_thau
+                .map(|d| d.to_string())
+                .unwrap_or_else(|| "bản gốc".into()),
+            moi.ngay_dong_thau
+                .map(|d| d.to_string())
+                .unwrap_or_else(|| "bản gốc".into())
+        ));
+    }
+    if cu.bao_lanh_so_ngay != moi.bao_lanh_so_ngay {
+        mo_ta.push(format!(
+            "số ngày bảo lãnh: {} → {}",
+            cu.bao_lanh_so_ngay
+                .map(|n| n.to_string())
+                .unwrap_or_else(|| "bản gốc".into()),
+            moi.bao_lanh_so_ngay
+                .map(|n| n.to_string())
+                .unwrap_or_else(|| "bản gốc".into())
+        ));
+    }
+    if cu.bao_lanh_so_tien != moi.bao_lanh_so_tien {
+        mo_ta.push(format!(
+            "số tiền bảo lãnh: {} → {}",
+            cu.bao_lanh_so_tien
+                .map(|n| n.to_string())
+                .unwrap_or_else(|| "bản gốc".into()),
+            moi.bao_lanh_so_tien
+                .map(|n| n.to_string())
+                .unwrap_or_else(|| "bản gốc".into())
+        ));
+    }
+    if cu.nhan_su_can != moi.nhan_su_can {
+        let cu_ns = cu.nhan_su_can.as_ref();
+        let moi_ns = moi.nhan_su_can.as_ref();
+        let mut keys = Vec::new();
+        if let Some(m) = cu_ns {
+            keys.extend(m.keys().cloned());
+        }
+        if let Some(m) = moi_ns {
+            for k in m.keys() {
+                if !keys.contains(k) {
+                    keys.push(k.clone());
+                }
+            }
+        }
+        for k in keys {
+            let v1 = cu_ns.and_then(|m| m.get(&k)).copied();
+            let v2 = moi_ns.and_then(|m| m.get(&k)).copied();
+            if v1 != v2 {
+                mo_ta.push(format!(
+                    "{k}: {} → {}",
+                    v1.map(|n| n.to_string())
+                        .unwrap_or_else(|| "bản gốc".into()),
+                    v2.map(|n| n.to_string())
+                        .unwrap_or_else(|| "bản gốc".into())
+                ));
+            }
+        }
+    }
+    let ghi_chu = if mo_ta.is_empty() {
+        "Không có trường thay đổi".to_string()
+    } else {
+        mo_ta.join("; ")
+    };
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: Some(g.id),
+            viec: "Ghi văn bản sửa đổi",
+            tu: Some(&tu_str),
+            den: Some(&moi_json),
+            ghi_chu: &ghi_chu,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    st.kho.xoa_dem();
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// ---------- Quản lý nhân sự & nhập CSV ----------
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct DongNhanSu {
+    pub id: i64,
+    pub ho_ten: String,
+    pub so_dinh_danh: Option<String>,
+    pub vai_tro: Vec<String>,
+    pub chung_chi_het_han: Option<NaiveDate>,
+}
+
+#[derive(Deserialize)]
+pub struct NhanSuMoi {
+    pub ho_ten: String,
+    #[serde(default)]
+    pub so_dinh_danh: Option<String>,
+    #[serde(default)]
+    pub vai_tro: Vec<String>,
+    #[serde(default)]
+    pub chung_chi_het_han: Option<String>,
+}
+
+#[allow(clippy::type_complexity)]
+fn chuan_nhan_su(
+    b: &NhanSuMoi,
+) -> Result<(String, Option<String>, Vec<String>, Option<NaiveDate>), Loi> {
+    let ho_ten = o_chu("Họ tên", &b.ho_ten, 120, true)?;
+    let so_dd = b
+        .so_dinh_danh
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| o_chu("Số định danh", s, 40, true))
+        .transpose()?;
+    if b.vai_tro.len() > 15 {
+        return Err(Loi::SaiDuLieu("Tối đa 15 vai trò mỗi người".into()));
+    }
+    let mut vai_tro = Vec::new();
+    for v in &b.vai_tro {
+        let s = v.trim();
+        if !s.is_empty() {
+            let ten = o_chu("Vai trò", s, 60, true)?;
+            if !vai_tro.contains(&ten) {
+                vai_tro.push(ten);
+            }
+        }
+    }
+    let het_han = match b.chung_chi_het_han.as_deref().map(str::trim) {
+        None | Some("") => None,
+        Some(s) => Some(doc_ngay("Hạn chứng chỉ", s)?),
+    };
+    Ok((ho_ten, so_dd, vai_tro, het_han))
+}
+
+pub async fn ds_nhan_su(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+) -> Result<Json<Vec<DongNhanSu>>, Loi> {
+    if !nd.co("xem_ca_ho_so") && !nd.co("sua_yeu_cau") && !nd.co("viec_phong_minh") {
+        return Err(Loi::KhongCoQuyen(
+            "Bạn không có quyền xem danh sách nhân sự".into(),
+        ));
+    }
+    let pool = can_pool(&st)?;
+    let ds: Vec<DongNhanSu> = sqlx::query_as(
+        "select id, ho_ten, so_dinh_danh, vai_tro, chung_chi_het_han from nhan_su order by ho_ten, id",
+    )
+    .fetch_all(pool)
+    .await?;
+    Ok(Json(ds))
+}
+
+pub async fn them_nhan_su(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Json(b): Json<NhanSuMoi>,
+) -> Result<impl IntoResponse, Loi> {
+    nd.can("sua_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let (ho_ten, so_dd, vai_tro, het_han) = chuan_nhan_su(&b)?;
+    let trung: bool = match &so_dd {
+        Some(s) => {
+            sqlx::query_scalar("select exists(select 1 from nhan_su where so_dinh_danh = $1)")
+                .bind(s)
+                .fetch_one(pool)
+                .await?
+        }
+        None => false,
+    };
+    let mut tx = pool.begin().await?;
+    let id: i64 = sqlx::query_scalar(
+        "insert into nhan_su (ho_ten, so_dinh_danh, vai_tro, chung_chi_het_han) values ($1, $2, $3, $4) returning id",
+    )
+    .bind(&ho_ten)
+    .bind(&so_dd)
+    .bind(&vai_tro)
+    .bind(het_han)
+    .fetch_one(&mut *tx)
+    .await?;
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: None,
+            viec: "Thêm nhân sự",
+            tu: None,
+            den: None,
+            ghi_chu: &ho_ten,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    st.kho.xoa_dem();
+    Ok((
+        StatusCode::CREATED,
+        Json(serde_json::json!({ "id": id, "canh_bao_trung": trung })),
+    ))
+}
+
+pub async fn sua_nhan_su(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(id): Path<i64>,
+    Json(b): Json<NhanSuMoi>,
+) -> Result<Json<serde_json::Value>, Loi> {
+    nd.can("sua_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let (ho_ten, so_dd, vai_tro, het_han) = chuan_nhan_su(&b)?;
+    let trung: bool = match &so_dd {
+        Some(s) => {
+            sqlx::query_scalar(
+                "select exists(select 1 from nhan_su where so_dinh_danh = $1 and id <> $2)",
+            )
+            .bind(s)
+            .bind(id)
+            .fetch_one(pool)
+            .await?
+        }
+        None => false,
+    };
+    let mut tx = pool.begin().await?;
+    let n = sqlx::query(
+        "update nhan_su set ho_ten = $2, so_dinh_danh = $3, vai_tro = $4, chung_chi_het_han = $5 where id = $1",
+    )
+    .bind(id)
+    .bind(&ho_ten)
+    .bind(&so_dd)
+    .bind(&vai_tro)
+    .bind(het_han)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if n == 0 {
+        return Err(Loi::KhongCo("Không tìm thấy nhân sự".into()));
+    }
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: None,
+            viec: "Sửa nhân sự",
+            tu: None,
+            den: None,
+            ghi_chu: &ho_ten,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    st.kho.xoa_dem();
+    Ok(Json(serde_json::json!({ "canh_bao_trung": trung })))
+}
+
+pub async fn xoa_nhan_su(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(id): Path<i64>,
+) -> Result<StatusCode, Loi> {
+    nd.can("sua_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let mut tx = pool.begin().await?;
+    let ten: Option<String> =
+        sqlx::query_scalar("delete from nhan_su where id = $1 returning ho_ten")
+            .bind(id)
+            .fetch_optional(&mut *tx)
+            .await?;
+    let Some(ten) = ten else {
+        return Err(Loi::KhongCo("Không tìm thấy nhân sự".into()));
+    };
+    ghi_nhat_ky(
+        &mut *tx,
+        &nd,
+        GhiNhatKy {
+            goi_id: None,
+            viec: "Xóa nhân sự",
+            tu: None,
+            den: None,
+            ghi_chu: &ten,
+        },
+    )
+    .await?;
+    tx.commit().await?;
+    st.kho.xoa_dem();
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Deserialize)]
+pub struct NhapNhanSu {
+    pub danh_sach: Vec<NhanSuMoi>,
+}
+
+/// Nhập nhiều nhân sự từ xem trước CSV: giữ các dòng đúng, báo số dòng lỗi và cảnh báo trùng số định danh.
+pub async fn nhap_nhan_su(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Json(b): Json<NhapNhanSu>,
+) -> Result<Json<serde_json::Value>, Loi> {
+    nd.can("sua_yeu_cau")?;
+    if b.danh_sach.is_empty() {
+        return Err(Loi::SaiDuLieu("Danh sách nhân sự trống".into()));
+    }
+    if b.danh_sach.len() > 200 {
+        return Err(Loi::SaiDuLieu("Mỗi lần nhập tối đa 200 người".into()));
+    }
+    let pool = can_pool(&st)?;
+    let da_co: std::collections::HashSet<String> = sqlx::query_scalar::<_, String>(
+        "select so_dinh_danh from nhan_su where so_dinh_danh is not null and so_dinh_danh <> ''",
+    )
+    .fetch_all(pool)
+    .await?
+    .into_iter()
+    .collect();
+    let mut da_thay = da_co;
+    let mut da_them = 0usize;
+    let mut loi_dong = Vec::<serde_json::Value>::new();
+    let mut canh_bao_trung = Vec::<String>::new();
+    let mut tx = pool.begin().await?;
+    for (idx, item) in b.danh_sach.iter().enumerate() {
+        let dong = idx + 1;
+        match chuan_nhan_su(item) {
+            Err(Loi::SaiDuLieu(msg)) => {
+                loi_dong.push(serde_json::json!({ "dong": dong, "loi": msg }));
+            }
+            Err(e) => return Err(e),
+            Ok((ho_ten, so_dd, vai_tro, het_han)) => {
+                if let Some(s) = &so_dd
+                    && !da_thay.insert(s.clone())
+                {
+                    canh_bao_trung.push(format!("Dòng {dong} ({ho_ten}): trùng số định danh {s}"));
+                }
+                sqlx::query(
+                    "insert into nhan_su (ho_ten, so_dinh_danh, vai_tro, chung_chi_het_han) values ($1, $2, $3, $4)",
+                )
+                .bind(&ho_ten)
+                .bind(&so_dd)
+                .bind(&vai_tro)
+                .bind(het_han)
+                .execute(&mut *tx)
+                .await?;
+                da_them += 1;
+            }
+        }
+    }
+    if da_them > 0 {
+        let ghi = format!(
+            "Nhập {da_them} người (lỗi {} dòng, cảnh báo trùng {})",
+            loi_dong.len(),
+            canh_bao_trung.len()
+        );
+        ghi_nhat_ky(
+            &mut *tx,
+            &nd,
+            GhiNhatKy {
+                goi_id: None,
+                viec: "Nhập danh sách nhân sự",
+                tu: None,
+                den: None,
+                ghi_chu: &ghi,
+            },
+        )
+        .await?;
+    }
+    tx.commit().await?;
+    if da_them > 0 {
+        st.kho.xoa_dem();
+    }
+    Ok(Json(serde_json::json!({
+        "da_them": da_them,
+        "loi_dong": loi_dong,
+        "canh_bao_trung": canh_bao_trung,
+    })))
+}
+
 #[cfg(test)]
 mod kiem_thu {
     use super::*;

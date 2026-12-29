@@ -12,6 +12,8 @@ import { layNguoiNhanViec } from "@/lib/api"
 import { duLieu, soiGoi, toi } from "@/lib/data"
 import { conNgay, ngay } from "@/lib/format"
 import type { MauDiem } from "@/lib/types"
+import { cookies } from "next/headers"
+import { LOCALE_COOKIE, localeFrom, t as translate } from "@/lib/ngon-ngu"
 
 export const metadata: Metadata = { title: "Soi hồ sơ" }
 
@@ -19,6 +21,7 @@ const MAU: MauDiem[] = ["do", "vang", "xam"]
 
 export default async function SoiHoSoPage({ searchParams }: { searchParams: Promise<{ mau?: string; "tom-tat"?: string }> }) {
   const [d, soi, t, sp] = await Promise.all([duLieu(), soiGoi(), toi(), searchParams])
+  const locale = localeFrom((await cookies()).get(LOCALE_COOKIE)?.value)
   const diem = soi?.diem ?? []
   const dem = (m: MauDiem) => diem.filter((x) => x.mau === m).length
   const conHoi = soi ? conNgay(soi.han_hoi) : 0
@@ -26,7 +29,7 @@ export default async function SoiHoSoPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader title="Soi hồ sơ">
+      <PageHeader title={translate(locale, "review")}>
         <DirectorSummary
           defaultOpen={sp["tom-tat"] === "1"}
           goi={{ ten: d.goi.ten, ben: d.goi.ben_moi_thau, dong: ngay(d.goi.ngay_dong_thau) }}

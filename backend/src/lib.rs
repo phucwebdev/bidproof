@@ -1,4 +1,6 @@
 //! BidProof: biết gói thầu cần giấy tờ gì, công ty còn thiếu gì, phải xin ai và chỗ nào sai trước khi nộp.
+pub mod agent;
+pub mod ai;
 pub mod dinh_dang;
 pub mod doc_tep;
 pub mod kho;

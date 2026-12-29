@@ -24,6 +24,8 @@ import { GoiSwitcher, type GoiTomTat } from "@/components/layout/goi-switcher"
 import { navCua, trangDau, type DemKey } from "@/config/nav"
 import type { Toi } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import type { Locale } from "@/lib/ngon-ngu"
+import { t } from "@/lib/ngon-ngu"
 
 export function AppSidebar({
   goi,
@@ -31,6 +33,7 @@ export function AppSidebar({
   dsGoi,
   toi,
   cuoi,
+  locale,
 }: {
   goi: { ten: string; ma: string }
   dem: Record<DemKey, number>
@@ -39,6 +42,7 @@ export function AppSidebar({
   toi: Pick<Toi, "quyen" | "phong">
   /** Khối cuối thanh bên: người đang đăng nhập. */
   cuoi?: React.ReactNode
+  locale: Locale
 }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
@@ -68,7 +72,7 @@ export function AppSidebar({
               {nhom.label && (
                 <SidebarGroupLabel asChild>
                   <CollapsibleTrigger className="group/nhom w-full justify-between tracking-wide uppercase hover:text-foreground">
-                    {nhom.label}
+                    {nhom.label === "Hồ sơ" ? t(locale, "tenderDocument") : nhom.label === "Tra cứu" ? t(locale, "research") : nhom.label === "Công ty" ? t(locale, "company") : nhom.label}
                     <ChevronDownIcon className="transition-transform group-data-[state=closed]/nhom:-rotate-90" />
                   </CollapsibleTrigger>
                 </SidebarGroupLabel>
@@ -95,7 +99,7 @@ export function AppSidebar({
                           >
                             <Link href={it.href} onClick={() => setOpenMobile(false)} aria-current={active ? "page" : undefined}>
                               <it.icon />
-                              <span>{it.title}</span>
+                              <span>{({ "Soi hồ sơ": t(locale, "review"), Việc: t(locale, "work"), "Thay đổi": t(locale, "amendment"), "Thư viện đề phòng": t(locale, "spareLibrary"), "Gói thầu": t(locale, "tender"), "Quy trình": t(locale, "process"), "Yêu cầu": t(locale, "requirements"), "Nhân sự": t(locale, "people"), "Tìm hiểu": t(locale, "research"), "Tin thầu": t(locale, "news"), "Giấy tờ": t(locale, "documents"), "Thành viên": t(locale, "members") } as Record<string, string>)[it.title] ?? it.title}</span>
                             </Link>
                           </SidebarMenuButton>
                           {so > 0 && (

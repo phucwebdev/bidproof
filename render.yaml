@@ -31,6 +31,15 @@ services:
       # Nhập trong dashboard Render, không ghi vào repo. Thiếu biến này thì không ai đăng nhập được.
       - key: BIDPROOF_TAI_KHOAN
         sync: false
+      # Tùy chọn: bật lập bảng yêu cầu bằng Gemini sau khi đã đặt khóa trong Dashboard.
+      - key: BIDPROOF_AI
+        value: "tat"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-2.5-flash"
+      - key: BIDPROOF_AI_GIOI_HAN_NGAY
+        value: "20"
       - key: BIDPROOF_MIGRATE
         value: "1"
       - key: BIDPROOF_THU_THAP

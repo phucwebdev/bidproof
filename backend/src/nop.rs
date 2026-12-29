@@ -952,3 +952,153 @@ async fn dua_vao_ho_so(tx: &mut PgConnection, k: &TepKhoa, y: &YeuCau) -> Result
     }
     Ok(())
 }
+
+// ---------- Danh sách tệp hồ sơ mời thầu & đọc chữ từng trang ----------
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct TomTatHsmt {
+    pub id: i64,
+    pub lan_nop: i32,
+    pub ten: String,
+    pub loai: String,
+    pub kich_thuoc: i64,
+    pub trang_thai: String,
+    pub so_trang: Option<i32>,
+    pub so_trang_quet: i64,
+    pub trang_quet: Vec<i32>,
+    pub ten_nguoi_nop: String,
+    pub nop_luc: DateTime<Utc>,
+}
+
+/// Danh sách tệp hồ sơ mời thầu đã tải lên của gói.
+pub async fn ds_ho_so_moi_thau(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(ma): Path<String>,
+) -> Result<Json<Vec<TomTatHsmt>>, Loi> {
+    let pool = can_pool(&st)?;
+    kiem_xem(pool, &nd, &ma).await?;
+    let ds: Vec<TomTatHsmt> = sqlx::query_as(
+        "select t.id, t.lan_nop, t.ten, t.loai, t.kich_thuoc, t.trang_thai, t.so_trang, \
+         (select count(*) from tep_trang p where p.tep_id = t.id and p.cach_doc = 'chua_doc_duoc') as so_trang_quet, \
+         coalesce((select array_agg(p.trang order by p.trang) from tep_trang p where p.tep_id = t.id and p.cach_doc = 'chua_doc_duoc'), '{}') as trang_quet, \
+         t.ten_nguoi_nop, t.nop_luc \
+         from tep t join goi_thau g on g.id = t.goi_id \
+         where g.ma = $1 and t.yeu_cau_ma is null \
+         order by t.lan_nop desc",
+    )
+    .bind(&ma)
+    .fetch_all(pool)
+    .await?;
+    Ok(Json(ds))
+}
+
+/// Đưa tệp bị lỗi đọc về trạng thái chờ đọc để xử lý lại mà không phải tải lên lại.
+pub async fn doc_lai_tep(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(id): Path<i64>,
+) -> Result<StatusCode, Loi> {
+    nd.can("sua_yeu_cau")?;
+    let pool = can_pool(&st)?;
+    let meta: Option<(String, String, i64)> = sqlx::query_as(
+        "select g.ma, t.ten, t.goi_id from tep t join goi_thau g on g.id = t.goi_id where t.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    let Some((ma_goi, ten, goi_id)) = meta else {
+        return Err(Loi::KhongCo("Không tìm thấy tệp".into()));
+    };
+    kiem_xem(pool, &nd, &ma_goi).await?;
+    let mut tx = pool.begin().await?;
+    let updated = sqlx::query(
+        "update tep set trang_thai = 'cho_doc', so_lan_doc = 0 where id = $1 and trang_thai = 'loi'",
+    )
+    .bind(id)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    if updated == 0 {
+        return Err(Loi::XungDot(
+            "Chỉ đọc lại được tệp đang ở trạng thái lỗi".into(),
+        ));
+    }
+    nhat_ky(&mut tx, &nd, goi_id, "Đọc lại tệp hồ sơ", &ten).await?;
+    tx.commit().await?;
+    tokio::spawn(doc_nen(pool.clone(), id));
+    Ok(StatusCode::ACCEPTED)
+}
+
+#[derive(Deserialize)]
+pub struct ChonTrang {
+    pub trang: Option<i32>,
+}
+
+#[derive(Serialize, sqlx::FromRow)]
+pub struct NoiDungTrang {
+    pub trang: i32,
+    pub chu: String,
+    pub cach_doc: String,
+}
+
+#[derive(Serialize)]
+pub struct KetQuaTrang {
+    pub tep_id: i64,
+    pub ten: String,
+    pub loai: String,
+    pub trang_thai: String,
+    pub so_trang: Option<i32>,
+    pub trang: Vec<NoiDungTrang>,
+}
+
+/// Trả chữ từng trang từ bảng `tep_trang` (có kiểm quyền xem gói sở hữu tệp).
+pub async fn xem_trang(
+    State(st): State<Arc<AppState>>,
+    nd: NguoiDung,
+    Path(id): Path<i64>,
+    Query(q): Query<ChonTrang>,
+) -> Result<Json<KetQuaTrang>, Loi> {
+    let pool = can_pool(&st)?;
+    let meta: Option<(String, String, String, String, Option<i32>)> = sqlx::query_as(
+        "select g.ma, t.ten, t.loai, t.trang_thai, t.so_trang \
+         from tep t join goi_thau g on g.id = t.goi_id where t.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(pool)
+    .await?;
+    let Some((ma_goi, ten, loai, trang_thai, so_trang)) = meta else {
+        return Err(Loi::KhongCo("Không tìm thấy tệp".into()));
+    };
+    kiem_xem(pool, &nd, &ma_goi).await?;
+    let ds: Vec<NoiDungTrang> = match q.trang {
+        Some(n) => {
+            if n < 1 {
+                return Err(Loi::SaiDuLieu("Số trang phải từ 1 trở lên".into()));
+            }
+            sqlx::query_as(
+                "select trang, chu, cach_doc from tep_trang where tep_id = $1 and trang = $2 order by trang",
+            )
+            .bind(id)
+            .bind(n)
+            .fetch_all(pool)
+            .await?
+        }
+        None => {
+            sqlx::query_as(
+                "select trang, chu, cach_doc from tep_trang where tep_id = $1 order by trang",
+            )
+            .bind(id)
+            .fetch_all(pool)
+            .await?
+        }
+    };
+    Ok(Json(KetQuaTrang {
+        tep_id: id,
+        ten,
+        loai,
+        trang_thai,
+        so_trang,
+        trang: ds,
+    }))
+}

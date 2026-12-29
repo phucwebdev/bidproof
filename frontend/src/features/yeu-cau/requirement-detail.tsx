@@ -10,11 +10,25 @@ import { StatusBadge } from "@/components/shared/status-badge"
 import { ngay } from "@/lib/format"
 import type { DongYeuCau } from "@/lib/types"
 
-export function RequirementDetail({ row }: { row: DongYeuCau }) {
+export function RequirementDetail({ row, onOpenPage }: { row: DongYeuCau; onOpenPage?: (trang: number) => void }) {
   const { yc, kq } = row
   const lienKet = yc.loai === "bao_lanh" ? { href: "/ra-soat", t: "Mở bảo lãnh" } : yc.loai === "nhan_su" ? { href: "/nhan-su", t: "Mở nhân sự" } : null
   const thongTin: [string, React.ReactNode][] = [
-    ["Nguồn", `Trang ${yc.trang}`],
+    [
+      "Nguồn",
+      onOpenPage ? (
+        <button
+          key="p"
+          type="button"
+          onClick={() => onOpenPage(yc.trang)}
+          className="so font-medium text-primary underline-offset-2 hover:underline"
+        >
+          Trang {yc.trang} (mở tệp)
+        </button>
+      ) : (
+        `Trang ${yc.trang}`
+      ),
+    ],
     ["Nhóm", yc.nhom],
     ["Giấy tờ", yc.giay_to],
     ["Phụ trách", `${yc.nguoi || "Chưa giao"}, ${yc.phong}`],

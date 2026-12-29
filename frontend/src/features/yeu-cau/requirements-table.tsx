@@ -26,7 +26,17 @@ const MAU_NHOM: Record<string, MauNhom> = { Thiếu: "destructive", "Cần ngư�
 
 const GOM = ["Theo nhóm", "Theo phòng", "Theo kết luận", "Không gom"] as const
 
-export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: DongYeuCau[]; initialKl: string; initialMa?: string }) {
+export function RequirementsTable({
+  rows,
+  initialKl,
+  initialMa = "",
+  onOpenPage,
+}: {
+  rows: DongYeuCau[]
+  initialKl: string
+  initialMa?: string
+  onOpenPage?: (trang: number) => void
+}) {
   const [q, setQ] = React.useState("")
   const [kl, setKl] = React.useState(initialKl)
   const [phong, setPhong] = React.useState("")
@@ -132,7 +142,23 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
               <TableCell className="hidden md:table-cell">
                 <Person name={r.yc.nguoi || "Chưa giao"} />
               </TableCell>
-              <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">{r.yc.trang}</TableCell>
+              <TableCell className="so hidden text-right text-muted-foreground sm:table-cell">
+                {onOpenPage ? (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      onOpenPage(r.yc.trang)
+                    }}
+                    className="rounded px-1.5 py-0.5 font-medium text-primary hover:bg-primary/10 hover:underline"
+                    aria-label={`Mở trang ${r.yc.trang}`}
+                  >
+                    {r.yc.trang}
+                  </button>
+                ) : (
+                  r.yc.trang
+                )}
+              </TableCell>
               <TableCell>
                 <StatusBadge value={r.kq.ket_luan} />
               </TableCell>
@@ -143,7 +169,7 @@ export function RequirementsTable({ rows, initialKl, initialMa = "" }: { rows: D
       <SoDong hien={loc.length} tong={rows.length} />
 
       <Sheet open={!!chon} onOpenChange={(o) => !o && setChon(null)}>
-        <SheetContent className="sm:max-w-lg">{chon && <RequirementDetail row={chon} />}</SheetContent>
+        <SheetContent className="sm:max-w-lg">{chon && <RequirementDetail row={chon} onOpenPage={onOpenPage} />}</SheetContent>
       </Sheet>
     </div>
   )

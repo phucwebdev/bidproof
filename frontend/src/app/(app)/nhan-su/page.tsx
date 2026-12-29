@@ -6,20 +6,26 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { PageHeader } from "@/components/shared/page-header"
 import { Stat, StatGrid } from "@/components/shared/stat"
 import { RoleSlots } from "@/features/nhan-su/role-slots"
+import { ThemNhanSuActions } from "@/features/nhan-su/quan-ly-nhan-su"
 import { StaffTable } from "@/features/nhan-su/staff-table"
+import { layToi } from "@/lib/api"
 import { duLieu } from "@/lib/data"
 
 export const metadata: Metadata = { title: "Nhân sự" }
 
 export default async function NhanSuPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const [d, { q }] = await Promise.all([duLieu(), searchParams])
+  const [d, toi, { q }] = await Promise.all([duLieu(), layToi(), searchParams])
   const can = d.xep.dong.reduce((s, r) => s + r.can, 0)
   const chuaXep = d.xep.nguoi.filter((n) => !n.xep_vao && n.tinh_trang !== "Dự phòng").length
+  const choPhepSua = Boolean(toi?.quyen.includes("sua_yeu_cau"))
   return (
     <>
-      <PageHeader title="Nhân sự"
+      <PageHeader
+        title="Nhân sự"
         info="Mỗi người chỉ tính cho một vai trò; chứng chỉ phải còn hạn đến ngày đóng thầu."
-      />
+      >
+        {choPhepSua && <ThemNhanSuActions />}
+      </PageHeader>
 
       <StatGrid cot={3}>
         <Stat icon={UsersIcon} label="Cần" value={can} />

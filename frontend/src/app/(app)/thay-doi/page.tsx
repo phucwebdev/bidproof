@@ -5,12 +5,16 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { BangDoi } from "@/features/thay-doi/bang-doi"
 import { ChuanBi } from "@/features/thay-doi/chuan-bi"
+import { NhapSuaDoi } from "@/features/thay-doi/nhap-sua-doi"
+import { AgentPanel } from "@/features/thay-doi/agent-panel"
 import { ThuTruoc } from "@/features/thay-doi/thu-truoc"
 import { ThayDoiTabs } from "@/features/thay-doi/tabs"
-import { layDuLieu, thuDoi } from "@/lib/api"
+import { layAgent, layDuLieu, layToi, thuDoi } from "@/lib/api"
 import { coSuaDoi, duLieu, soiGoi } from "@/lib/data"
 import { ngay, so } from "@/lib/format"
 import type { DuLieu } from "@/lib/types"
+import { cookies } from "next/headers"
+import { LOCALE_COOKIE, localeFrom, t } from "@/lib/ngon-ngu"
 
 export const metadata: Metadata = { title: "Thay đổi" }
 
@@ -26,18 +30,41 @@ function truongDoi(sd: DuLieu["van_ban_sua_doi"], goc: DuLieu["goi"]) {
 }
 
 export default async function ThayDoiPage() {
-  const [d, soi] = await Promise.all([duLieu(), soiGoi()])
+  const [d, soi, toi] = await Promise.all([duLieu(), soiGoi(), layToi()])
   if (!soi) return <PageHeader title="Thay đổi" />
   // Phần đã nhận luôn so với bản gốc, dù thanh trên đang chọn bản nào.
   const goc = !coSuaDoi(d) ? null : d.sua_doi ? ((await layDuLieu(false, d.goi.ma))?.goi ?? null) : d.goi
   const daNhan = goc && (await thuDoi(d.goi.ma, false, d.van_ban_sua_doi))
+  const goiGoc = goc ?? d.goi
+  // Chỉ người có quyền chốt yêu cầu (trưởng phòng) mới ghi văn bản sửa đổi; nhân viên thường và khách bị chặn.
+  const choPhepSua = Boolean(toi?.quyen.includes("chot_yeu_cau"))
+  const agent = await layAgent(d.goi.ma)
+  const locale = localeFrom((await cookies()).get(LOCALE_COOKIE)?.value)
 
   return (
     <>
       <PageHeader
-        title="Thay đổi"
+        title={t(locale, "amendment")}
         info="Thử theo quy tắc, không đoán khả năng xảy ra. Không lưu gì vào gói thầu."
-      />
+      >
+        {choPhepSua && (
+          <NhapSuaDoi
+            maGoi={d.goi.ma}
+            goc={{
+              ngay_dong_thau: goiGoc.ngay_dong_thau,
+              bao_lanh_so_ngay: goiGoc.bao_lanh_so_ngay,
+              bao_lanh_so_tien: goiGoc.bao_lanh_so_tien,
+              nhan_su_can: goiGoc.nhan_su_can,
+            }}
+            hienTai={d.van_ban_sua_doi}
+            thongTinGoi={{
+              ten: d.goi.ten,
+              ben_moi_thau: d.goi.ben_moi_thau,
+              linh_vuc: "Số hóa và lưu trữ",
+            }}
+          />
+        )}
+      </PageHeader>
       <ThayDoiTabs
         thu={
           <>
@@ -85,6 +112,7 @@ export default async function ThayDoiPage() {
           )
         }
       />
+      {agent && <AgentPanel maGoi={d.goi.ma} initial={agent} locale={locale} />}
     </>
   )
 }

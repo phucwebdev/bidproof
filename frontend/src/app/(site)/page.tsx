@@ -8,6 +8,8 @@ import { ProductTour } from "@/features/landing/product-tour"
 import { SiteNav } from "@/features/landing/site-nav"
 import { layDuLieuMau } from "@/lib/api"
 import { conNgay, ngay } from "@/lib/format"
+import { cookies } from "next/headers"
+import { LOCALE_COOKIE, localeFrom } from "@/lib/ngon-ngu"
 
 const BUOC = [
   {
@@ -47,6 +49,7 @@ const NGUYEN_TAC = [
 export default async function Landing() {
   // Lấy cả hai trạng thái để phần rà thư bảo lãnh chuyển qua lại mà không tính gì ở trình duyệt.
   const [d, ds] = await Promise.all([layDuLieuMau(false), layDuLieuMau(true)])
+  const locale = localeFrom((await cookies()).get(LOCALE_COOKIE)?.value)
   const viec = d.bang.filter((r) => r.kq.ket_luan !== "Đạt").sort((a, b) => a.han.localeCompare(b.han))
 
   const tour = {
@@ -68,7 +71,7 @@ export default async function Landing() {
         Bỏ qua đến nội dung
       </a>
 
-      <SiteNav />
+      <SiteNav locale={locale} />
 
       <main id="noi-dung" className="flex-1">
         {/* Mở đầu: thư bảo lãnh được rà ngay trên trang */}

@@ -858,9 +858,37 @@ pub fn app(st: Arc<AppState>) -> Router {
             put(quy_trinh::dat_chu_du_an),
         )
         .route("/goi/{ma}/nop", get(nop::xem))
+        .route("/goi/{ma}/thong-tin", put(quy_trinh::sua_thong_tin))
+        .route("/goi/{ma}/sua-doi", put(quy_trinh::luu_sua_doi))
+        .route(
+            "/goi/{ma}/agent",
+            get(crate::agent::xem).post(crate::agent::chay),
+        )
+        .route("/goi/{ma}/ai-nhap", get(crate::ai::ds_ai_nhap))
+        .route(
+            "/goi/{ma}/ai-nhap/nhan-nhanh",
+            post(crate::ai::nhan_nhanh_ai_nhap),
+        )
         .route("/goi/{ma}/yeu-cau/{yc}/duyet", put(nop::duyet))
         .route("/goi/{ma}/yeu-cau/{yc}/thay", post(thu_vien::thay))
         .route("/tep/{id}", get(nop::mo_tep))
+        .route("/tep/{id}/doc-lai", post(nop::doc_lai_tep))
+        .route("/tep/{id}/trang", get(nop::xem_trang))
+        .route("/ai/trang-thai", get(crate::ai::trang_thai_ai))
+        .route("/tep/{id}/trich-yeu-cau", post(crate::ai::trich_yeu_cau))
+        .route("/ai-nhap/{id}", put(crate::ai::sua_ai_nhap))
+        .route("/ai-nhap/{id}/nhan", post(crate::ai::nhan_ai_nhap))
+        .route("/ai-nhap/{id}/bo", post(crate::ai::bo_ai_nhap))
+        .route("/agent/de-xuat/{id}", put(crate::agent::xu_ly))
+        .route(
+            "/nhan-su",
+            get(quy_trinh::ds_nhan_su).post(quy_trinh::them_nhan_su),
+        )
+        .route(
+            "/nhan-su/{id}",
+            put(quy_trinh::sua_nhan_su).delete(quy_trinh::xoa_nhan_su),
+        )
+        .route("/nhan-su/nhap", post(quy_trinh::nhap_nhan_su))
         .route("/thu-vien", get(thu_vien::xem).post(thu_vien::them))
         .route("/thu-vien/{id}", delete(thu_vien::xoa))
         .route("/thu-vien/{id}/duyet", put(thu_vien::duyet))
@@ -887,7 +915,10 @@ pub fn app(st: Arc<AppState>) -> Router {
         .route("/tin-thau/su-kien", get(thu_thap::api::su_kien))
         .layer(RequestBodyLimitLayer::new(16 * 1024))
         // Các đường tải tệp tự giới hạn 20 MB sau khi kiểm quyền.
-        .route("/goi/{ma}/tep", post(nop::tai_ho_so_moi_thau))
+        .route(
+            "/goi/{ma}/tep",
+            get(nop::ds_ho_so_moi_thau).post(nop::tai_ho_so_moi_thau),
+        )
         .route("/goi/{ma}/yeu-cau/{yc}/tep", post(nop::nop))
         .route(
             "/thu-vien/{id}/tep",
