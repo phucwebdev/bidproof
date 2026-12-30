@@ -32,7 +32,7 @@ services:
       - key: BIDPROOF_TAI_KHOAN
         sync: false
       # Bật agent rà thông báo và lập bảng yêu cầu bằng Gemini. Chưa đặt GEMINI_API_KEY trong Dashboard
-      # thì agent chạy bản tìm từ khóa.
+      # thì agent chạy bản tìm từ khóa, còn lập bảng yêu cầu báo lỗi.
       - key: BIDPROOF_AI
         value: "gemini"
       - key: GEMINI_API_KEY
