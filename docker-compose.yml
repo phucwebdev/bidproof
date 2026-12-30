@@ -43,6 +43,10 @@ services:
       BIDPROOF_NAP_MAU: "1"
       # Mật khẩu chỉ dùng trên máy mình (cổng mở ở 127.0.0.1). Máy chủ thật đặt danh sách khác, không ghi vào repo.
       BIDPROOF_TAI_KHOAN: ${BIDPROOF_TAI_KHOAN:-tranquocviet:may-minh-tranquocviet,nguyenhaiyen:may-minh-nguyenhaiyen,phanminhtu:may-minh-phanminhtu,lethanhmai:may-minh-lethanhmai,dangthuha:may-minh-dangthuha,caovanson:may-minh-caovanson,tangocanh:may-minh-tangocanh,maiduclong:may-minh-maiduclong,lyquocbao:may-minh-lyquocbao,quantri:may-minh-quantri}
+      # Agent dùng Gemini khi có khóa trong .env, chưa có thì chạy bản tìm từ khóa.
+      BIDPROOF_AI: ${BIDPROOF_AI:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-}
       BIDPROOF_CACHE_GIAY: "30"
       DB_MAX_CONN: "10"
       RUST_LOG: bidproof=info,tower_http=info

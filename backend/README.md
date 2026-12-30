@@ -21,6 +21,10 @@ Kiểm thử Postgres xóa sạch các bảng của database trong `TEST_DATABAS
 |---|---|---|
 | `DATABASE_URL` | trống | Chuỗi Postgres. Trống thì chạy bằng dữ liệu mẫu trong bộ nhớ |
 | `DB_MAX_CONN` | 10 | Số kết nối tối đa mỗi tiến trình |
+| `BIDPROOF_AI` | `tat` | `gemini` bật agent rà thông báo và lập bảng yêu cầu bằng Gemini |
+| `GEMINI_API_KEY` | trống | Khóa Gemini. Trống thì agent chạy bản tìm từ khóa. Không ghi vào repo |
+| `GEMINI_MODEL` | `gemini-helium` | Tên mô hình |
+| `BIDPROOF_AI_GIOI_HAN_NGAY` | 20 | Số lượt AI mỗi người mỗi ngày. Một lượt agent gọi Gemini nhiều lần |
 | `BIDPROOF_CACHE_GIAY` | 30 | Giữ dữ liệu một gói trong bộ nhớ bao lâu; ghi gì thì xóa ngay |
 | `BIDPROOF_MIGRATE` | 1 | `0` thì không chạy migration lúc khởi động |
 | `BIDPROOF_NAP_MAU` | 0 | `1` thì nạp gói mẫu nếu chưa có |

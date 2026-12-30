@@ -1,5 +1,19 @@
 # Bằng chứng agent BidProof
 
+## Agent dùng mô hình (30/12/2026)
+
+Từ bản này agent gọi mô hình ngôn ngữ khi máy chủ có `BIDPROOF_AI=gemini` và `GEMINI_API_KEY`. Chưa có
+khóa thì chạy bản tìm từ khóa mô tả ở phần dưới, và giao diện ghi rõ “Tìm từ khóa”.
+
+- Mô hình mặc định: `gemini-helium` của Google, gọi qua Interactions API, `store=false`. Đổi bằng `GEMINI_MODEL`.
+- Sáu công cụ: đọc gói, thử thay đổi, tra thư viện đề phòng, đề xuất việc, hỏi người, tóm tắt. Không có công cụ duyệt, ký, nộp hay giao việc.
+- Ngày, tiền, nhân sự do `backend/src/quy_tac/` tính. Lớp chặn từ chối giá trị không có câu trích nguyên văn, bản dự phòng chưa tra hoặc không đủ hạn, và con số không nguồn nào nêu.
+- Mỗi lượt lưu mọi bước, kể cả bước bị chặn. Mô hình lỗi thì báo lỗi, không lưu đề xuất dở.
+- **Chưa đo với mô hình thật.** Kiểm thử trong `backend/tests/agent.rs` dùng mô hình theo kịch bản. Có khóa thì chạy `python scripts/cham_agent.py` và ghi đúng số đạt vào đây.
+- Gói miễn phí của Gemini cho Google dùng nội dung gửi lên, nên chỉ rà thông báo mẫu.
+
+# Bản tìm từ khóa (29/12/2026)
+
 Ngày chạy thử: 29/12/2026.
 
 ## Luồng đã quay

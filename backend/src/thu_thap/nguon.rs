@@ -85,12 +85,17 @@ pub enum KetQuaTai {
     },
 }
 
-pub fn tao_http() -> anyhow::Result<reqwest::Client> {
+/// Gọi trước khi tạo mọi `reqwest::Client`; thiếu thì lần gọi HTTPS đầu tiên làm sập luồng.
+pub fn bat_ma_hoa() {
     // reqwest dùng rustls không kèm bộ mã hóa; chọn ring như sqlx (aws-lc-rs cần thêm công cụ
     // biên dịch C trong ảnh Docker). ring bị đánh dấu cũ chỉ vì chưa có trao đổi khóa hậu lượng
     // tử, đủ cho việc đọc RSS công khai. Đã cài thì bỏ qua.
     #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
+pub fn tao_http() -> anyhow::Result<reqwest::Client> {
+    bat_ma_hoa();
     reqwest::Client::builder()
         .user_agent(USER_AGENT)
         .timeout(Duration::from_secs(20))

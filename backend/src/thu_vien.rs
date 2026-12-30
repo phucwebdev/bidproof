@@ -127,6 +127,25 @@ pub(crate) fn thay_cho(ds: &[Ban], giay_to: &str, dong_thau: NaiveDate) -> Vec<s
         .collect()
 }
 
+/// Rút gọn cho agent rà thông báo.
+pub(crate) async fn cho_agent(
+    pool: &PgPool,
+    ma: &str,
+) -> Result<Vec<crate::agent_ai::BanDuPhong>, Loi> {
+    let nay = hom_nay_vn();
+    Ok(cua_goi(pool, ma)
+        .await?
+        .into_iter()
+        .map(|b| crate::agent_ai::BanDuPhong {
+            san_sang: b.trang_thai(nay) == "san_sang",
+            id: b.id,
+            giay_to: b.giay_to,
+            het_han: b.het_han,
+            nguoi: b.nguoi.unwrap_or_default(),
+        })
+        .collect())
+}
+
 // ---------- Quyền ----------
 
 /// Những điều quyết định người này thấy và duyệt được bản nào.

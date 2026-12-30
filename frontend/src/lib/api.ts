@@ -83,9 +83,18 @@ export interface AgentDeXuat {
   ly_do: string
   cau_trich: string
   nguoi_phu_trach: string
+  hanh_dong: "" | "dung_ban_thay" | "xin_giay_moi" | "them_nguoi"
   trang_thai: "cho_nhan" | "da_nhan" | "da_bo"
   ten_nguoi_xu_ly: string | null
   xu_ly_luc: string | null
+}
+export interface AgentBuoc {
+  luot: number
+  cong_cu: string
+  /** false là lớp chặn từ chối. */
+  duoc: boolean
+  ket_qua: { refused?: string }
+  sau_ms: number
 }
 export interface AgentLanChay {
   id: number
@@ -94,12 +103,17 @@ export interface AgentLanChay {
   nha_cung_cap: string
   mo_hinh: string
   ngon_ngu: string
-  trang_thai: string
+  trang_thai: "dang_chay" | "hoan_tat" | "loi"
   tao_luc: string
   ket_thuc_luc: string | null
+  cac_buoc: AgentBuoc[]
+  cau_hoi: { cau_hoi: string; cau_trich: string }[]
+  tom_tat: string
+  loi: string
 }
+export type AgentDuLieu = { lan_chay: AgentLanChay[]; de_xuat: AgentDeXuat[] }
 export const layAgent = (ma: string) =>
-  layHoac<{ lan_chay: AgentLanChay[]; de_xuat: AgentDeXuat[] }, null>(`/api/goi/${encodeURIComponent(ma)}/agent`, [403, 404, 409], null)
+  layHoac<AgentDuLieu, null>(`/api/goi/${encodeURIComponent(ma)}/agent`, [403, 404, 409], null)
 export const layDsGoi = () => lay<GoiTomTat[]>("/api/goi")
 export const layQuyTrinh = (ma: string) => lay<QuyTrinh>(`/api/goi/${encodeURIComponent(ma)}/quy-trinh`)
 /** null khi người này không được xem cả hồ sơ. */
