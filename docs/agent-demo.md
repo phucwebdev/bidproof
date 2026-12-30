@@ -4,10 +4,16 @@ Ngày chạy thử: 29/12/2026.
 
 ## Luồng đã quay
 
-- Ảnh màn hình: `artifacts/agent-screen.png`
-- Video thay cảnh, dài khoảng 19 giây: `artifacts/agent-demo.mp4`
-- Màn chạy thật trong mã: `frontend/src/features/thay-doi/agent-panel.tsx`
+- Repo public: <https://github.com/phucwebdev/bidproof>
+- Ảnh màn hình: [`artifacts/agent-screen.png`](https://github.com/phucwebdev/bidproof/blob/main/artifacts/agent-screen.png)
+- Video thay cảnh, dài khoảng 19 giây: [`artifacts/agent-demo.mp4`](https://github.com/phucwebdev/bidproof/blob/main/artifacts/agent-demo.mp4)
+- Màn chạy thật trên Render: <https://bidproof-frontend.onrender.com/thay-doi>
+- Màn chạy thật trong mã: [`agent-panel.tsx`](https://github.com/phucwebdev/bidproof/blob/main/frontend/src/features/thay-doi/agent-panel.tsx)
+- Bộ luật và kiểm thử: [`backend/src/agent.rs`](https://github.com/phucwebdev/bidproof/blob/main/backend/src/agent.rs)
+- Migration dữ liệu: [`20261229000020_agent.sql`](https://github.com/phucwebdev/bidproof/blob/main/backend/migrations/20261229000020_agent.sql)
 - API chạy thật: `POST /api/goi/{ma}/agent`, `GET /api/goi/{ma}/agent`, `PUT /api/agent/de-xuat/{id}`
+
+> Màn Render cần tài khoản có quyền xem gói thầu. Nếu chưa đăng nhập, dùng tài khoản trong biến `BIDPROOF_TAI_KHOAN` của Render.
 
 ## Mô hình và thư viện
 
