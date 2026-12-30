@@ -24,7 +24,7 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
     if (!thongBao.trim()) return
     setDangChay(true)
     try {
-      const kq = await chayAgent(maGoi, { thong_bao: thongBao, nha_cung_cap: "mau", mo_hinh: "bidproof-rule-agent", ngon_ngu: "vi" })
+      const kq = await chayAgent(maGoi, { thong_bao: thongBao, nha_cung_cap: "mau", mo_hinh: "bidproof-rule-agent", ngon_ngu: locale })
       if (kq.loi !== null) {
         toast.error("Agent chưa chạy được", { description: kq.loi })
         return
