@@ -340,6 +340,45 @@ fn chu_thuong(c: char) -> char {
 
 // ---------- Công cụ ----------
 
+/// Câu lý do của bộ quy tắc viết sang tiếng Anh, để mô hình không diễn lại sai nghĩa.
+/// `None` khi là câu khác (thiếu người theo vai trò), lúc đó dùng câu của mô hình.
+pub fn ly_do_anh(s: &str) -> Option<String> {
+    static HAN_THU: LazyLock<Regex> = LazyLock::new(|| {
+        bieu_thuc(r"^(\d+) ngày, tính cả ngày đóng thầu (\S+), là đến (\S+), thư thiếu (\d+) ngày$")
+    });
+    static TIEN: LazyLock<Regex> =
+        LazyLock::new(|| bieu_thuc(r"^Thư ghi ([\d.]+) đồng, cần từ ([\d.]+) đồng$"));
+    static HET_HAN: LazyLock<Regex> =
+        LazyLock::new(|| bieu_thuc(r"^Hết hạn (\S+), trước ngày đóng thầu (\S+)$"));
+    let ngay_anh = |s: &str| {
+        NaiveDate::parse_from_str(s, "%d/%m/%Y")
+            .map(|d| d.format("%-d %B %Y").to_string())
+            .ok()
+    };
+    if let Some(c) = HAN_THU.captures(s) {
+        return Some(format!(
+            "The guarantee must be valid until {} ({} days, counting the closing date {}). The current letter ends {} days too early.",
+            ngay_anh(&c[3])?,
+            &c[1],
+            ngay_anh(&c[2])?,
+            &c[4]
+        ));
+    }
+    if let Some(c) = TIEN.captures(s) {
+        return Some(format!(
+            "The current letter is for {} VND. At least {} VND is required.",
+            c[1].replace('.', ","),
+            c[2].replace('.', ",")
+        ));
+    }
+    let c = HET_HAN.captures(s)?;
+    Some(format!(
+        "It expires on {}, before the closing date {}.",
+        ngay_anh(&c[1])?,
+        ngay_anh(&c[2])?
+    ))
+}
+
 /// Bản trong thư viện đề phòng, chỉ phần agent cần.
 #[derive(Debug, Clone)]
 pub struct BanDuPhong {
@@ -977,7 +1016,7 @@ impl HopCongCu {
                 viec_can_lam: viec,
                 // Bản tiếng Việt dùng thẳng câu của bộ quy tắc, không qua lời mô hình.
                 ly_do: if self.tieng_anh {
-                    ly_do_mo_hinh
+                    ly_do_anh(&d.ly_do_sau).unwrap_or(ly_do_mo_hinh)
                 } else {
                     d.ly_do_sau.clone()
                 },

@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use bidproof::agent;
 use bidproof::agent_ai::{
-    BanDuPhong, Gemini, HopCongCu, MoHinh, Phien, TuongLai, ngay_trong, so_trong,
+    BanDuPhong, Gemini, HopCongCu, MoHinh, Phien, TuongLai, ly_do_anh, ngay_trong, so_trong,
 };
 use bidproof::kho::{Kho, nap_ho_so_mau};
 use bidproof::nguoi_dung::NguoiDung;
@@ -208,7 +208,27 @@ fn loi_agent_viet_khong_duoc_co_so_la() {
     h.chay("propose_task", &v).unwrap();
     assert_eq!(
         h.de_xuat[BL].ly_do,
-        "The guarantee is 3 days short of 25 May 2027."
+        "The guarantee must be valid until 25 May 2027 (120 days, counting the closing date 26 January 2027). The current letter ends 3 days too early."
+    );
+    // Hai câu còn lại của bộ quy tắc cũng phải dịch được: đổi câu ở quy_tac thì sửa cả ly_do_anh.
+    let mut h = hop(TB, true);
+    let a = json!({"closing_date": "2027-01-26", "closing_date_quote": "ngày 26/01/2027",
+                   "guarantee_amount_vnd": 180000000, "guarantee_amount_vnd_quote": "180.000.000 đồng"});
+    let v = h.chay("test_change", &a).unwrap();
+    let dich: Vec<_> = v["worse"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|w| {
+            (
+                w["item_id"].as_str().unwrap().to_string(),
+                ly_do_anh(w["reason"].as_str().unwrap()).is_some(),
+            )
+        })
+        .collect();
+    assert!(
+        dich.iter().all(|(ma, co)| *co == (ma != "YC-08")),
+        "{dich:?}"
     );
 }
 
