@@ -186,6 +186,7 @@ fn ban_du_phong_phai_da_tra_va_du_han() {
 #[test]
 fn loi_agent_viet_khong_duoc_co_so_la() {
     let mut h = hop(TB, true);
+    let viec = |khoa: &str, hanh_dong: &str| json!({"item_id": khoa, "action": hanh_dong, "title": "New letter", "instruction": "Ask the bank.", "reason": "Too short."});
     h.chay("test_change", &doi_ngay()).unwrap();
     h.chay("search_library", &json!({"item_id": BL})).unwrap();
     for (truong, chu) in [
@@ -515,6 +516,12 @@ fn ket_thuc_tay_khong_phai_doc_lai_mot_lan() {
             .contains("Read the notice again")
     );
     h.chay("finish", &ket).unwrap();
+    // Thử một giá trị vẫn như cũ thì không bị buộc phải hỏi người.
+    let mut h = hop("Đóng thầu vẫn là ngày 19/01/2027.", false);
+    let a = json!({"closing_date": "2027-01-19", "closing_date_quote": "ngày 19/01/2027"});
+    assert!(h.chay("test_change", &a).is_err());
+    h.chay("finish", &ket).unwrap_err();
+    h.chay("finish", &ket).unwrap();
 }
 
 #[test]
@@ -562,4 +569,17 @@ fn so_co_dau_nghin_truoc_don_vi() {
     assert!(so_trong("1.500 triệu").contains(&1_500_000_000));
     assert!(so_trong("1,5 tỷ").contains(&1_500_000_000));
     assert!(so_trong("0,125 tỷ").contains(&125_000_000));
+}
+
+#[test]
+fn ban_tieng_anh_khong_lan_tieng_viet() {
+    let mut h = hop(TB, true);
+    h.chay("test_change", &doi_ngay()).unwrap();
+    h.chay("search_library", &json!({"item_id": BL})).unwrap();
+    let mut a = json!({"item_id": BL, "action": "request_new_paper", "title": "Get a new guarantee",
+                       "instruction": "Đặng Thu Hà, ask the bank for a new letter.", "reason": "Thư thiếu 3 ngày"});
+    let loi = h.chay("propose_task", &a).unwrap_err();
+    assert!(loi.contains("in English"), "{loi}");
+    a["reason"] = json!("The letter is 3 days short.");
+    h.chay("propose_task", &a).unwrap();
 }

@@ -47,7 +47,7 @@ export function SiteHeader({
             >
               <CalendarClockIcon data-icon="inline-start" />
               {ngayDong.slice(0, 5)}
-              <span className="max-[359px]:hidden">· {con}</span>
+              <span className="max-sm:hidden">· {con}</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-auto text-sm">

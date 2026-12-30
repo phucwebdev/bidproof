@@ -106,6 +106,7 @@ export interface AgentLanChay {
   trang_thai: "dang_chay" | "hoan_tat" | "loi"
   tao_luc: string
   ket_thuc_luc: string | null
+  thay_doi: Record<string, unknown> | null
   cac_buoc: AgentBuoc[]
   cau_hoi: { cau_hoi: string; cau_trich: string }[]
   tom_tat: string

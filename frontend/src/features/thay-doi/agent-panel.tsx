@@ -28,15 +28,25 @@ const TEN_BUOC: Record<string, TranslationKey> = {
 }
 
 function CacBuoc({ ds, dangChay, locale }: { ds: AgentBuoc[]; dangChay: boolean; locale: Locale }) {
+  // Gộp các bước giống nhau liền kề; giờ hiện là thời gian của riêng nhóm đó, không phải mốc từ đầu lượt.
+  const nhom: { b: AgentBuoc; so: number; ms: number }[] = []
+  ds.forEach((b, i) => {
+    const ms = b.sau_ms - (ds[i - 1]?.sau_ms ?? 0)
+    const cuoi = nhom.at(-1)
+    if (cuoi && b.duoc && cuoi.b.duoc && cuoi.b.cong_cu === b.cong_cu) {
+      cuoi.so += 1
+      cuoi.ms += ms
+    } else nhom.push({ b, so: 1, ms })
+  })
   return (
     <ol aria-label={t(locale, "agentSteps")} aria-live="polite" className="divide-y rounded-lg border text-sm">
-      {ds.map((b, i) => (
+      {nhom.map(({ b, so, ms }, i) => (
         <li key={i} className="flex items-center gap-2 px-3 py-2">
           {b.duoc ? <CheckIcon className="size-4 shrink-0 text-success" /> : <ShieldAlertIcon className="size-4 shrink-0 text-warning" />}
-          <span>{TEN_BUOC[b.cong_cu] ? t(locale, TEN_BUOC[b.cong_cu]) : b.cong_cu}</span>
+          <span>{TEN_BUOC[b.cong_cu] ? t(locale, TEN_BUOC[b.cong_cu]) : b.cong_cu}{so > 1 && ` ×${so}`}</span>
           {!b.duoc && <Badge variant="warning">{t(locale, "agentBlocked")}</Badge>}
           {!b.duoc && b.ket_qua.refused && <InfoTip label={t(locale, "agentBlocked")}>{b.ket_qua.refused}</InfoTip>}
-          <span className="so ml-auto text-xs text-muted-foreground">{(b.sau_ms / 1000).toFixed(1)} s</span>
+          <span className="so ml-auto text-xs text-muted-foreground">{ms < 100 ? "" : `${(ms / 1000).toFixed(1)} s`}</span>
         </li>
       ))}
       {dangChay && (
@@ -50,7 +60,7 @@ function CacBuoc({ ds, dangChay, locale }: { ds: AgentBuoc[]; dangChay: boolean;
 }
 
 export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; initial: AgentDuLieu; locale?: Locale }) {
-  const [thongBao, setThongBao] = React.useState("")
+  const [thongBao, setThongBao] = React.useState(initial.lan_chay[0]?.thong_bao ?? "")
   const [duLieu, setDuLieu] = React.useState(initial)
   const [dangGui, setDangGui] = React.useState(false)
   const [dangXuLy, setDangXuLy] = React.useState<number | null>(null)
@@ -78,7 +88,7 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
       const moi = await taiLai().catch(() => null)
       if (bo) return
       if (moi && moi.trang_thai !== "dang_chay") {
-        if (moi.trang_thai === "loi") toast.error(t(locale, "agentFailed"), { description: moi.loi })
+        if (moi.trang_thai === "loi") toast.error(t(locale, "agentFailed"), { description: loiHien(moi.loi, locale) })
         else toast.success(t(locale, "agentDone"))
       } else if (Date.now() - batDau > HOI_TOI_DA_MS) toast.error(t(locale, "agentLost"))
       else hen = setTimeout(hoi, HOI_LAI_MS)
@@ -129,10 +139,16 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
         <CardTitle className="flex items-center gap-2 text-base">
           <BotIcon className="size-4 text-primary" /> {t(locale, "agent")}
           <InfoTip label={t(locale, "agent")}>{t(locale, "agentHint")}</InfoTip>
+          {lan && (
+            <Badge className="ml-auto" variant={lan.trang_thai === "hoan_tat" ? "success" : lan.trang_thai === "loi" ? "destructive" : "outline"}>
+              {t(locale, lan.trang_thai === "hoan_tat" ? "agentStateDone" : lan.trang_thai === "loi" ? "agentStateFailed" : "agentRunning")}
+            </Badge>
+          )}
         </CardTitle>
         {lan && (
           <p className="text-xs text-muted-foreground">
             {lan.nha_cung_cap === "mau" ? t(locale, "agentRules") : lan.mo_hinh} ·{" "}
+            {lan.ket_thuc_luc && `${Math.round((Date.parse(lan.ket_thuc_luc) - Date.parse(lan.tao_luc)) / 1000)} s · `}
             {new Date(lan.tao_luc).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}
           </p>
         )}
@@ -153,12 +169,12 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
         {lan && (lan.cac_buoc.length > 0 || dangChay) && <CacBuoc ds={lan.cac_buoc} dangChay={dangChay} locale={locale} />}
         {lan?.trang_thai === "loi" && (
           <p role="alert" className="text-sm text-destructive">
-            {t(locale, "agentFailed")}. {lan.loi}
+            {t(locale, "agentFailed")}. {loiHien(lan.loi, locale)}
           </p>
         )}
         {lan?.tom_tat && <p className="text-sm">{lan.tom_tat}</p>}
         {lan?.trang_thai === "hoan_tat" && rows.length === 0 && lan.cau_hoi.length === 0 && (
-          <p className="text-sm text-muted-foreground">{t(locale, "agentNoTask")}</p>
+          <p className="text-sm text-muted-foreground">{t(locale, lan.thay_doi || lan.nha_cung_cap === "mau" ? "agentNoTask" : "agentNoTest")}</p>
         )}
         {lan && lan.cau_hoi.length > 0 && (
           <ul aria-label={t(locale, "agentAsks")} className="divide-y rounded-lg border">
@@ -181,23 +197,24 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
             {rows.map((r) => (
               <li key={r.id} className="flex flex-col gap-2 p-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div className="font-medium">{r.tieu_de}</div>
+                  <div className="min-w-0 font-medium [overflow-wrap:anywhere]">{r.tieu_de}</div>
                   <Badge variant={r.trang_thai === "cho_nhan" ? "warning" : r.trang_thai === "da_nhan" ? "success" : "outline"}>
                     {t(locale, r.trang_thai === "cho_nhan" ? "pending" : r.trang_thai === "da_nhan" ? "accepted" : "discarded")}
                   </Badge>
                 </div>
-                <div className="text-sm">{r.viec_can_lam}</div>
-                <div className="text-xs text-muted-foreground">
-                  {r.ly_do} {t(locale, "owner")}: {r.nguoi_phu_trach}
+                <div className="text-sm [overflow-wrap:anywhere]">{r.viec_can_lam}</div>
+                <div className="text-sm">
+                  <span className="text-muted-foreground">{t(locale, "owner")}:</span> {r.nguoi_phu_trach}
                 </div>
+                <div className="text-xs text-muted-foreground">{r.ly_do}</div>
                 <Trich chu={r.cau_trich} />
                 {r.trang_thai === "cho_nhan" && (
                   <div className="flex gap-2 pt-1">
-                    <Button size="sm" disabled={dangXuLy === r.id} onClick={() => void xuLy(r.id, "nhan")}>
+                    <Button size="sm" aria-label={`${t(locale, "acceptSuggestion")}: ${r.tieu_de}`} disabled={dangXuLy === r.id} onClick={() => void xuLy(r.id, "nhan")}>
                       <CheckIcon data-icon="inline-start" />
                       {t(locale, "acceptSuggestion")}
                     </Button>
-                    <Button variant="outline" size="sm" disabled={dangXuLy === r.id} onClick={() => void xuLy(r.id, "bo")}>
+                    <Button variant="outline" size="sm" aria-label={`${t(locale, "discard")}: ${r.tieu_de}`} disabled={dangXuLy === r.id} onClick={() => void xuLy(r.id, "bo")}>
                       <XIcon data-icon="inline-start" />
                       {t(locale, "discard")}
                     </Button>
@@ -212,11 +229,19 @@ export function AgentPanel({ maGoi, initial, locale = "vi" }: { maGoi: string; i
   )
 }
 
+/** Lỗi của máy chủ viết bằng tiếng Việt; bản tiếng Anh dịch những lỗi hay gặp, còn lại chỉ báo chung. */
+function loiHien(loi: string, locale: Locale) {
+  if (locale === "vi") return loi
+  if (loi.startsWith("Hết lượt gọi")) return "Daily model quota used up."
+  if (loi.includes("quá tải") || loi.includes("giây") || loi.includes("giới hạn")) return "The model is busy. Try again in a few minutes."
+  return ""
+}
+
 function Trich({ chu }: { chu: string }) {
   return (
     <blockquote className="flex gap-2 border-l-2 border-primary/40 pl-3 text-xs italic text-muted-foreground">
       <MessageSquareTextIcon className="size-3.5 shrink-0" />
-      {chu}
+      <span className="min-w-0 [overflow-wrap:anywhere]">{chu}</span>
     </blockquote>
   )
 }

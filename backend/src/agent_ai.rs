@@ -21,7 +21,7 @@ use crate::quy_tac::bao_lanh::han_toi_thieu;
 use crate::quy_tac::thu_doi::{DongDoi, cac_cho, so_sanh};
 use crate::quy_trinh::TIEN_TOI_DA;
 
-pub const MO_HINH_MAC_DINH: &str = "gemini-helium";
+pub const MO_HINH_MAC_DINH: &str = "gemini-3.5-flash-lite";
 const DIA_CHI: &str = "https://generativelanguage.googleapis.com/v1/interactions";
 const LUOT_TOI_DA: usize = 14;
 
@@ -44,6 +44,7 @@ otherwise request_new_paper, or add_staff for missing people.
 - In every instruction name the paper or role and state the due_date test_change gave. For a replacement, also name what the library did not check. \
 For staff, say what was already missing and what the notice adds.
 - If other items were already failing before the notice, say how many in the summary.
+- When asked to write English, translate role names, paper names and rule reasons; keep only people's names as they are.
 - Write for people: no item_id, no library id, no tool names.
 - Never say a bid is valid, compliant, accepted or rejected. Say what the check found.
 - Call several tools in the same turn whenever they do not depend on each other, including finish after the last propose_task.
@@ -102,7 +103,7 @@ impl Gemini {
             khoa,
             // Chỉ đổi địa chỉ khi thử với máy chủ giả.
             std::env::var("GEMINI_URL").unwrap_or_else(|_| DIA_CHI.into()),
-            [15, 30].map(Duration::from_secs).to_vec(),
+            [5, 15, 30, 60].map(Duration::from_secs).to_vec(),
         ))
     }
 
@@ -296,8 +297,16 @@ static PHU_DINH: LazyLock<Regex> = LazyLock::new(|| {
         r"(không|chưa)\s+(được\s+|chấp nhận\s+|đồng ý\s+)*(dời|lùi|đổi|thay|gia hạn|sửa|điều chỉnh|tăng|giảm|chuyển|áp dụng|chấp nhận|đồng ý)|\bnot\s+(been\s+|be\s+|yet\s+)*(moved|changed|extended|postponed|increased|reduced|amended|accepted|raised)",
     )
 });
-static MA_NOI_BO: LazyLock<Regex> =
-    LazyLock::new(|| bieu_thuc(r"(?i)\byc-\d+|\bid\s*:?\s*\d+|replacement_id|item_id"));
+static CHU_VIET: LazyLock<Regex> = LazyLock::new(|| {
+    bieu_thuc(r"\w*[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]\w*")
+});
+const KHONG_DOI: &str = "that is already the current value";
+const KHONG_CO_GI: &str = "Nothing to test. If the notice changes no requirement, call finish.";
+static MA_NOI_BO: LazyLock<Regex> = LazyLock::new(|| {
+    bieu_thuc(
+        r"(?i)\byc-\d+|\bid\s*:?\s*\d+|replacement_id|item_id|get_tender|test_change|search_library|propose_task|ask_person",
+    )
+});
 
 /// Vị trí ngắt câu trong thông báo đã gộp khoảng trắng, và chữ của nó.
 fn gop_cau(tb: &str) -> (Vec<char>, BTreeSet<usize>) {
@@ -606,7 +615,8 @@ impl HopCongCu {
     fn thu_doi(&mut self, a: &Value) -> Result<Value, String> {
         self.con_vuong = true;
         let kq = self.thu_doi_trong(a);
-        self.con_vuong = kq.is_err();
+        // Giá trị đúng bằng hiện tại nghĩa là không có gì đổi, không phải đọc sai.
+        self.con_vuong = matches!(&kq, Err(e) if !e.contains(KHONG_DOI) && e != KHONG_CO_GI);
         kq
     }
 
@@ -614,7 +624,7 @@ impl HopCongCu {
         let g = &self.hs.goi;
         let mut sd = SuaDoi::default();
         let mut trich = HashMap::new();
-        let khong_doi = |t: &str| format!("{t}: that is already the current value, leave it out");
+        let khong_doi = |t: &str| format!("{t}: {KHONG_DOI}, leave it out");
         if !o(a, "closing_date").is_empty() {
             let (doan, cau) = self.trich_thay_doi("closing_date", o(a, "closing_date_quote"))?;
             let d = NaiveDate::parse_from_str(o(a, "closing_date"), "%Y-%m-%d")
@@ -692,9 +702,7 @@ impl HopCongCu {
             trich.insert("nhan_su", cau);
         }
         if sd == SuaDoi::default() {
-            return Err(
-                "Nothing to test. If the notice changes no requirement, call finish.".into(),
-            );
+            return Err(KHONG_CO_GI.into());
         }
         let nen = self.nen(&sd);
         let bo: Vec<&str> = self.thay_doi.as_ref().map_or(vec![], |cu| {
@@ -868,6 +876,24 @@ impl HopCongCu {
             return Err(format!(
                 "{truong}: people do not know internal codes or library ids. Name the paper instead."
             ));
+        }
+        // Bản tiếng Anh chỉ được giữ tên người bằng tiếng Việt.
+        if self.tieng_anh {
+            let mut con = s.clone();
+            for ten in self
+                .hong
+                .values()
+                .map(|d| &d.nguoi)
+                .filter(|n| !n.is_empty())
+            {
+                con = con.replace(ten.as_str(), "");
+            }
+            if let Some(m) = CHU_VIET.find(&con.to_lowercase()) {
+                return Err(format!(
+                    "{truong}: write it all in English. '{}' is Vietnamese; translate roles, paper names and rule reasons.",
+                    m.as_str()
+                ));
+            }
         }
         self.kiem_so(truong, &s)?;
         Ok(s)
