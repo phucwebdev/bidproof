@@ -179,7 +179,7 @@ fn ban_du_phong_phai_da_tra_va_du_han() {
     assert!(h.de_xuat[BL].ly_do.contains("thiếu 3 ngày"));
     assert_eq!(
         h.de_xuat[BL].cau_trich,
-        "thay ngày 19/01/2027 bằng ngày 26/01/2027"
+        "1. Thời điểm đóng thầu: thay ngày 19/01/2027 bằng ngày 26/01/2027, 09 giờ 00."
     );
 }
 
@@ -187,6 +187,7 @@ fn ban_du_phong_phai_da_tra_va_du_han() {
 fn loi_agent_viet_khong_duoc_co_so_la() {
     let mut h = hop(TB, true);
     h.chay("test_change", &doi_ngay()).unwrap();
+    h.chay("search_library", &json!({"item_id": BL})).unwrap();
     for (truong, chu) in [
         ("instruction", "Extend it to 30 June 2028."),
         ("reason", "It is 45 days short."),
@@ -265,7 +266,11 @@ fn kich_ban_du() -> KichBan {
             "test_change",
             json!({"closing_date": "2027-01-26", "closing_date_quote": "ngày 26/1/2027"}),
         )],
-        vec![("test_change", doi_ngay())],
+        vec![
+            ("test_change", doi_ngay()),
+            ("search_library", json!({"item_id": BL})),
+            ("search_library", json!({"item_id": "YC-11"})),
+        ],
         vec![
             ("propose_task", viec(BL, "request_new_paper")),
             ("propose_task", viec("YC-08", "add_staff")),
@@ -348,7 +353,7 @@ async fn gemini_thu_lai_khi_qua_tai_va_dung_khi_sai_khoa() {
     let g = Gemini::moi("m".into(), "khoa-thu".into(), url, cho).unwrap();
     let e = g.hoi(&json!({})).await.unwrap_err();
     assert!(
-        e.contains("400") && e.contains("API key not valid") && !e.contains("khoa-thu"),
+        e.contains("400") && !e.contains("API key not valid") && !e.contains("khoa-thu"),
         "{e}"
     );
     assert_eq!(thay.lock().unwrap().len(), 1);
@@ -399,7 +404,7 @@ async fn luu_buoc_de_xuat_va_chan_quyen() {
         (&lan["trang_thai"], &lan["mo_hinh"]),
         (&json!("hoan_tat"), &json!("kich-ban"))
     );
-    assert_eq!(lan["cac_buoc"].as_array().unwrap().len(), 7);
+    assert_eq!(lan["cac_buoc"].as_array().unwrap().len(), 9);
     assert_eq!(lan["thay_doi"]["ngay_dong_thau"], "2027-01-26");
     let dx = v["de_xuat"].as_array().unwrap();
     assert_eq!(dx.len(), 3);
@@ -454,4 +459,107 @@ async fn luu_buoc_de_xuat_va_chan_quyen() {
 
 fn viec_mau() -> Value {
     viec(BL, "request_new_paper")
+}
+
+/// Lỗi do vòng soát 30/12 tìm ra: câu trích cắt cụt, câu phủ định, số lấy nhầm từ ngày.
+#[test]
+fn chan_cau_trich_cat_cut_va_cau_phu_dinh() {
+    let mut h = hop(TB, true);
+    for (a, chu) in [
+        (
+            json!({"guarantee_amount_vnd": 80000000, "guarantee_amount_vnd_quote": "80.000.000 đồng"}),
+            "in half",
+        ),
+        (
+            json!({"closing_date": "2027-01-06", "closing_date_quote": "6/01/2027, 09 giờ"}),
+            "in half",
+        ),
+        (
+            json!({"guarantee_days": 26, "guarantee_days_quote": "bằng ngày 26/01/2027"}),
+            "not written",
+        ),
+        (
+            json!({"staff": {"Kiểm tra": 6}, "staff_quote": "tăng từ 4 người lên 6 người"}),
+            "must be a list",
+        ),
+    ] {
+        let loi = h.chay("test_change", &a).unwrap_err();
+        assert!(loi.contains(chu), "{loi}");
+    }
+    let mut h = hop(
+        "Thời điểm đóng thầu không dời sang ngày 26/01/2027. Phòng họp giữ nguyên.",
+        false,
+    );
+    let a = json!({"closing_date": "2027-01-26", "closing_date_quote": "ngày 26/01/2027"});
+    let loi = h.chay("test_change", &a).unwrap_err();
+    assert!(loi.contains("does not change"), "{loi}");
+    // Bị chặn rồi thì không được kết thúc như thể mọi thứ ổn.
+    let ket = json!({"summary": "Không có gì đổi."});
+    assert!(h.chay("finish", &ket).unwrap_err().contains("refused"));
+    h.chay(
+        "ask_person",
+        &json!({"question": "Hạn nộp có dời không?", "quote": "ngày 26/01/2027"}),
+    )
+    .unwrap();
+    assert!(h.cau_hoi[0].cau_trich.contains("không dời"));
+    h.chay("finish", &ket).unwrap();
+}
+
+#[test]
+fn ket_thuc_tay_khong_phai_doc_lai_mot_lan() {
+    let mut h = hop("Đổi phòng nhận hồ sơ.", false);
+    let ket = json!({"summary": "Chỉ đổi phòng nhận hồ sơ."});
+    assert!(
+        h.chay("finish", &ket)
+            .unwrap_err()
+            .contains("Read the notice again")
+    );
+    h.chay("finish", &ket).unwrap();
+}
+
+#[test]
+fn viec_phai_hop_loai_yeu_cau_va_khong_lo_ma_noi_bo() {
+    let mut h = hop(TB, false);
+    h.chay("test_change", &doi_ngay()).unwrap();
+    assert!(h.chay("propose_task", &viec(BL, "add_staff")).is_err());
+    let loi = h
+        .chay("propose_task", &viec(BL, "request_new_paper"))
+        .unwrap_err();
+    assert!(loi.contains("Search the library"), "{loi}");
+    h.chay("search_library", &json!({"item_id": BL})).unwrap();
+    h.chay("propose_task", &viec(BL, "request_new_paper"))
+        .unwrap();
+    let mut a = viec("YC-08", "add_staff");
+    a["instruction"] = json!("Bổ sung người cho YC-08.");
+    assert!(
+        h.chay("propose_task", &a)
+            .unwrap_err()
+            .contains("internal codes")
+    );
+}
+
+/// Gói đã lưu sửa đổi dời ngày: đổi số ngày bảo lãnh phải tính từ ngày đã dời.
+#[test]
+fn sua_doi_da_luu_van_duoc_tinh() {
+    let mut hs = nap_ho_so_mau();
+    hs.sua_doi.ngay_dong_thau = Some(d("2027-01-26"));
+    let tb = "Hiệu lực bảo đảm dự thầu: 150 ngày.\nĐóng thầu ngày 26/01/2027.";
+    let mut h = HopCongCu::moi(hs, vec![], tb.into(), false);
+    let ngay = json!({"guarantee_days": 150, "guarantee_days_quote": "150 ngày"});
+    let v = h.chay("test_change", &ngay).unwrap();
+    assert_eq!(v["worse"].as_array().unwrap().len(), 1);
+    let v = h.chay("search_library", &json!({"item_id": BL})).unwrap();
+    assert_eq!(v["needed_until"], "2027-06-24");
+    // Rà lại đúng thông báo đã lưu thì vẫn thấy ba chỗ hỏng so với hồ sơ gốc.
+    let a = json!({"closing_date": "2027-01-26", "closing_date_quote": "ngày 26/01/2027"});
+    let v = h.chay("test_change", &a).unwrap();
+    assert_eq!(v["worse"].as_array().unwrap().len(), 3);
+    assert!(v["note"].as_str().unwrap().contains("guarantee_days"));
+}
+
+#[test]
+fn so_co_dau_nghin_truoc_don_vi() {
+    assert!(so_trong("1.500 triệu").contains(&1_500_000_000));
+    assert!(so_trong("1,5 tỷ").contains(&1_500_000_000));
+    assert!(so_trong("0,125 tỷ").contains(&125_000_000));
 }

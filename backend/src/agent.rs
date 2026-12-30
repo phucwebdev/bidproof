@@ -300,7 +300,13 @@ pub async fn chay_mo_hinh(
         ));
     };
     let hop = HopCongCu::moi(dl.ho_so.clone(), thu_vien, thong_bao, ngon_ngu == "en");
-    tokio::spawn(async move {
+    let (pool_cuoi, nguoi_id, ho_ten, ten_mh) = (
+        pool.clone(),
+        nd.id,
+        nd.ho_ten.clone(),
+        mo_hinh.ten().to_string(),
+    );
+    let viec = tokio::spawn(async move {
         let mut phien = Phien::moi(hop);
         let han = Duration::from_secs(PHUT_TOI_DA as u64 * 60 - 60);
         let kq = tokio::time::timeout(han, chay_nen(&pool, lan_id, &mut phien, mo_hinh.as_ref()))
@@ -308,6 +314,19 @@ pub async fn chay_mo_hinh(
             .unwrap_or_else(|_| Err("Agent chạy quá lâu".into()));
         if let Err(e) = ket_thuc(&pool, &nd, goi_id, lan_id, mo_hinh.ten(), &phien, kq).await {
             tracing::error!("không lưu được lượt agent {lan_id}: {:#}", e.thuong());
+        }
+    });
+    // Agent sập hay không lưu được thì vẫn đóng lượt chạy, để gói không bị khóa và lượt vẫn tính vào hạn mức.
+    tokio::spawn(async move {
+        if let Err(e) = viec.await {
+            tracing::error!("lượt agent {lan_id} sập: {e}");
+        }
+        let kq = sqlx::query("with d as (update agent_lan_chay set trang_thai='loi', loi='Không lưu được kết quả', ket_thuc_luc=now() where id=$1 and trang_thai='dang_chay' returning goi_id) \
+                              insert into ai_lan_goi (goi_id, nguoi_dung_id, ten_nguoi_goi, nha_cung_cap, mo_hinh, muc_dich, trang_thai, loi) \
+                              select goi_id, $2, $3, 'gemini', $4, 'agent', 'loi', 'Không lưu được kết quả' from d")
+            .bind(lan_id).bind(nguoi_id).bind(ho_ten).bind(ten_mh).execute(&pool_cuoi).await;
+        if let Err(e) = kq {
+            tracing::error!("không đóng được lượt agent {lan_id}: {e}");
         }
     });
     Ok(json!({"lan_chay_id": lan_id, "trang_thai": "dang_chay"}))
@@ -376,9 +395,13 @@ pub async fn xem(
     Path(ma): Path<String>,
 ) -> Result<Json<serde_json::Value>, Loi> {
     let pool = can_pool(&st)?;
-    quyen_trong_goi(pool, nd, &ma).await?;
-    let lan: Vec<LanChay> = sqlx::query_as("select a.id,a.goi_id,a.thong_bao,a.nha_cung_cap,a.mo_hinh,a.ngon_ngu,case when a.trang_thai='dang_chay' and a.tao_luc < now() - make_interval(mins => $2) then 'loi' else a.trang_thai end as trang_thai,a.tao_luc,a.ket_thuc_luc,a.cac_buoc,a.thay_doi,a.cau_hoi,a.tom_tat,a.loi from agent_lan_chay a join goi_thau g on g.id=a.goi_id where g.ma=$1 order by a.tao_luc desc limit 20").bind(&ma).bind(PHUT_TOI_DA).fetch_all(pool).await?;
+    let nd = quyen_trong_goi(pool, nd, &ma).await?;
+    let mut lan: Vec<LanChay> = sqlx::query_as("select a.id,a.goi_id,a.thong_bao,a.nha_cung_cap,a.mo_hinh,a.ngon_ngu,case when a.trang_thai='dang_chay' and a.tao_luc < now() - make_interval(mins => $2) then 'loi' else a.trang_thai end as trang_thai,a.tao_luc,a.ket_thuc_luc,a.cac_buoc,a.thay_doi,a.cau_hoi,a.tom_tat,a.loi from agent_lan_chay a join goi_thau g on g.id=a.goi_id where g.ma=$1 order by a.tao_luc desc limit 20").bind(&ma).bind(PHUT_TOI_DA).fetch_all(pool).await?;
     let de_xuat: Vec<DeXuat> = sqlx::query_as("select d.id,d.lan_chay_id,d.tieu_de,d.viec_can_lam,d.ly_do,d.cau_trich,d.nguoi_phu_trach,d.khoa,d.hanh_dong,d.ban_thay_id,d.trang_thai,d.ten_nguoi_xu_ly,d.xu_ly_luc from agent_de_xuat d join goi_thau g on g.id=d.goi_id where g.ma=$1 order by d.id").bind(&ma).fetch_all(pool).await?;
+    // Bước tra thư viện nêu cả bản chung của công ty, khách chỉ xem không được thấy.
+    if nd.chi_xem {
+        lan.iter_mut().for_each(|l| l.cac_buoc = json!([]));
+    }
     Ok(Json(json!({"lan_chay": lan, "de_xuat": de_xuat})))
 }
 
@@ -399,8 +422,11 @@ pub async fn xu_ly(
     if trang_thai != "cho_nhan" {
         return Err(Loi::XungDot("Đề xuất này đã được xử lý".into()));
     }
-    sqlx::query("update agent_de_xuat set trang_thai=$2,nguoi_xu_ly_id=$3,ten_nguoi_xu_ly=$4,xu_ly_luc=now() where id=$1").bind(id).bind(trang_thai_moi).bind(nd.id).bind(&nd.ho_ten).execute(pool).await?;
     let mut tx = pool.begin().await?;
+    let doi = sqlx::query("update agent_de_xuat set trang_thai=$2,nguoi_xu_ly_id=$3,ten_nguoi_xu_ly=$4,xu_ly_luc=now() where id=$1 and trang_thai='cho_nhan'").bind(id).bind(trang_thai_moi).bind(nd.id).bind(&nd.ho_ten).execute(&mut *tx).await?;
+    if doi.rows_affected() == 0 {
+        return Err(Loi::XungDot("Đề xuất này đã được xử lý".into()));
+    }
     ghi_nhat_ky(
         &mut *tx,
         &nd,

@@ -16,7 +16,7 @@ use serde::Serialize;
 use serde_json::{Value, json};
 
 use crate::dinh_dang::{gon, ngay};
-use crate::mo_hinh::{HoSo, KetLuan, SuaDoi, ap_dung_sua_doi};
+use crate::mo_hinh::{GoiThau, HoSo, KetLuan, SuaDoi, ap_dung_sua_doi};
 use crate::quy_tac::bao_lanh::han_toi_thieu;
 use crate::quy_tac::thu_doi::{DongDoi, cac_cho, so_sanh};
 use crate::quy_trinh::TIEN_TOI_DA;
@@ -38,7 +38,14 @@ Rules:
 - For each item that gets worse, call search_library first. Use use_replacement only when a replacement is usable, \
 otherwise request_new_paper, or add_staff for missing people.
 - You cannot approve, sign, submit or assign anything. People do that.
-- If nothing the tools can test has changed, propose no task and finish.
+- If the notice is for another tender than get_tender shows, test nothing and ask a person.
+- If nothing the tools can test has changed, propose no task and finish. Say in the summary which changes of the notice you could not test.
+- If a value is announced but not given, or a date has no year, ask a person.
+- In every instruction name the paper or role and state the due_date test_change gave. For a replacement, also name what the library did not check. \
+For staff, say what was already missing and what the notice adds.
+- If other items were already failing before the notice, say how many in the summary.
+- Write for people: no item_id, no library id, no tool names.
+- Never say a bid is valid, compliant, accepted or rejected. Say what the check found.
 - Call several tools in the same turn whenever they do not depend on each other, including finish after the last propose_task.
 Start with get_tender. End with finish.";
 
@@ -57,7 +64,7 @@ pub struct Gemini {
     khoa: String,
     dia_chi: String,
     http: reqwest::Client,
-    /// Nghỉ trước mỗi lần thử lại khi quá tải hoặc quá lượt mỗi phút.
+    /// Nghỉ trước mỗi lần thử lại khi quá tải, quá lượt mỗi phút hoặc quá 60 giây không trả lời.
     cho: Vec<Duration>,
 }
 
@@ -75,7 +82,7 @@ impl Gemini {
             dia_chi,
             cho,
             http: reqwest::Client::builder()
-                .timeout(Duration::from_secs(90))
+                .timeout(Duration::from_secs(60))
                 .build()
                 .map_err(|e| format!("Không tạo được kết nối HTTP: {e}"))?,
         })
@@ -114,24 +121,43 @@ impl Gemini {
             let (thu_lai, loi) = match kq {
                 Ok(r) => {
                     let ma = r.status();
-                    let chu = r.text().await.unwrap_or_default();
+                    let chu = r.text().await;
                     if ma.is_success() {
-                        return serde_json::from_str(&chu)
-                            .map_err(|_| "Gemini trả nội dung không phải JSON".into());
+                        match chu.map(|c| serde_json::from_str(&c)) {
+                            Ok(Ok(v)) => return Ok(v),
+                            Ok(Err(_)) => return Err("Gemini trả nội dung không phải JSON".into()),
+                            Err(_) => {
+                                if let Some(d) = self.cho.get(lan) {
+                                    tokio::time::sleep(*d).await;
+                                    lan += 1;
+                                    continue;
+                                }
+                                return Err("Gemini trả lời bị đứt giữa chừng".into());
+                            }
+                        }
                     }
-                    let nhan: String = serde_json::from_str::<Value>(&chu)
+                    let chu = chu.unwrap_or_default();
+                    // Lời của Google có thể nhắc lại khóa hay tên dự án: chỉ ghi log, đã che khóa.
+                    let nhan = serde_json::from_str::<Value>(&chu)
                         .ok()
                         .and_then(|v| v["error"]["message"].as_str().map(String::from))
                         .unwrap_or_default()
-                        .chars()
-                        .take(300)
-                        .collect();
+                        .replace(&self.khoa, "***");
+                    tracing::warn!("Gemini trả mã {}: {nhan}", ma.as_u16());
+                    let nho = nhan.to_lowercase();
+                    if ma.as_u16() == 429 && (nho.contains("per day") || nho.contains("perday")) {
+                        return Err("Hết lượt gọi Gemini trong ngày".into());
+                    }
                     (
                         matches!(ma.as_u16(), 429 | 500 | 503),
-                        format!("Gemini trả mã {}: {nhan}", ma.as_u16()),
+                        match ma.as_u16() {
+                            429 => "Gemini báo quá giới hạn lượt gọi (mã 429)".to_string(),
+                            500 | 503 => format!("Gemini đang quá tải (mã {})", ma.as_u16()),
+                            m => format!("Gemini từ chối lượt gọi (mã {m})"),
+                        },
                     )
                 }
-                Err(e) if e.is_timeout() => (false, "Gemini quá 90 giây không trả lời".into()),
+                Err(e) if e.is_timeout() => (true, "Gemini quá 60 giây không trả lời".into()),
                 Err(_) => (true, "Không kết nối được Gemini".into()),
             };
             match self.cho.get(lan) {
@@ -235,11 +261,72 @@ pub fn so_trong(s: &str) -> BTreeSet<i64> {
         } else {
             1e9
         };
-        if let Ok(n) = c[1].replace(',', ".").parse::<f64>() {
+        // "1.500 triệu": dấu đứng trước đúng ba chữ số là dấu nghìn, trừ "0,125 tỷ".
+        let nghin = c[1].len() > 4
+            && !c[1].starts_with('0')
+            && c[1].as_bytes()[c[1].len() - 4].is_ascii_punctuation();
+        let chu = if nghin {
+            c[1].replace([',', '.'], "")
+        } else {
+            c[1].replace(',', ".")
+        };
+        if let Ok(n) = chu.parse::<f64>() {
             kq.insert((n * he_so).round() as i64);
         }
     }
     kq
+}
+
+static NGAY_CUT: LazyLock<Regex> = LazyLock::new(|| bieu_thuc(r"\b\d{1,2}/\d{1,2}\b"));
+
+/// Số trong câu trích, bỏ các ngày: "26/01/2027" không phải là số 26.
+fn so_ngoai_ngay(s: &str) -> BTreeSet<i64> {
+    let mut s = thuong(s);
+    for re in [
+        &*NGAY_ISO, &*NGAY_SO, &*NGAY_CHU, &*NGAY_ANH, &*NGAY_MY, &*NGAY_CUT,
+    ] {
+        s = re.replace_all(&s, " ").into_owned();
+    }
+    so_trong(&s)
+}
+
+/// Câu phủ định ngay trước một thay đổi: "không dời", "will not be extended".
+static PHU_DINH: LazyLock<Regex> = LazyLock::new(|| {
+    bieu_thuc(
+        r"(không|chưa)\s+(được\s+|chấp nhận\s+|đồng ý\s+)*(dời|lùi|đổi|thay|gia hạn|sửa|điều chỉnh|tăng|giảm|chuyển|áp dụng|chấp nhận|đồng ý)|\bnot\s+(been\s+|be\s+|yet\s+)*(moved|changed|extended|postponed|increased|reduced|amended|accepted|raised)",
+    )
+});
+static MA_NOI_BO: LazyLock<Regex> =
+    LazyLock::new(|| bieu_thuc(r"(?i)\byc-\d+|\bid\s*:?\s*\d+|replacement_id|item_id"));
+
+/// Vị trí ngắt câu trong thông báo đã gộp khoảng trắng, và chữ của nó.
+fn gop_cau(tb: &str) -> (Vec<char>, BTreeSet<usize>) {
+    let (mut chu, mut ngat): (Vec<char>, _) = (Vec::new(), BTreeSet::from([0]));
+    for dong in tb.lines().map(gon).filter(|d| !d.is_empty()) {
+        if let Some(cuoi) = chu.last().copied() {
+            let dau = dong.chars().next().unwrap_or(' ');
+            // Dòng ngắt giữa câu (chữ chép từ PDF) thì nối lại.
+            if ".;:!?".contains(cuoi) || !dau.is_lowercase() {
+                ngat.insert(chu.len() + 1);
+            }
+            chu.push(' ');
+        }
+        let bat_dau = chu.len();
+        chu.extend(dong.chars());
+        for i in bat_dau + 1..chu.len() {
+            if chu[i] == ' '
+                && ".;!?".contains(chu[i - 1])
+                && !(i >= 2 && chu[i - 2].is_ascii_digit() && chu[i - 1] == '.' && i - bat_dau <= 4)
+            {
+                ngat.insert(i + 1);
+            }
+        }
+    }
+    (chu, ngat)
+}
+
+fn chu_thuong(c: char) -> char {
+    c.to_lowercase().next().unwrap_or(c)
 }
 
 // ---------- Công cụ ----------
@@ -373,6 +460,10 @@ pub struct HopCongCu {
     trich: HashMap<&'static str, String>,
     /// Bản dự phòng đã tra và đủ hạn: (mã bản, khóa chỗ hỏng).
     dung_duoc: BTreeSet<(i64, String)>,
+    da_tra: BTreeSet<String>,
+    /// Lần thử gần nhất bị chặn mà chưa sửa hay hỏi người.
+    con_vuong: bool,
+    da_nhac: bool,
     pub thay_doi: Option<SuaDoi>,
     pub de_xuat: IndexMap<String, DeXuatAi>,
     pub cau_hoi: Vec<CauHoi>,
@@ -389,6 +480,9 @@ impl HopCongCu {
             hong: IndexMap::new(),
             trich: HashMap::new(),
             dung_duoc: BTreeSet::new(),
+            da_tra: BTreeSet::new(),
+            con_vuong: false,
+            da_nhac: false,
             thay_doi: None,
             de_xuat: IndexMap::new(),
             cau_hoi: Vec::new(),
@@ -417,29 +511,115 @@ impl HopCongCu {
             .map(|c| json!({"item": c.ten, "reason": c.ly_do, "person": c.nguoi}))
             .collect();
         json!({"tender": g.ma, "closing_date": g.ngay_dong_thau, "guarantee_days": g.bao_lanh_so_ngay,
-               "guarantee_amount_vnd": g.bao_lanh_so_tien, "staff": g.nhan_su_can, "already_failing": truot})
+               "guarantee_amount_vnd": g.bao_lanh_so_tien, "staff": g.nhan_su_can, "already_failing": truot,
+               "saved_amendment": self.hs.sua_doi,
+               "saved_amendment_note": (self.hs.sua_doi != SuaDoi::default()).then_some(
+                   "Someone already saved these values for this tender, maybe from this same notice. Still test everything the notice itself changes.")})
     }
 
-    fn trich_dung(&self, truong: &str, cau: &str) -> Result<String, String> {
-        let c = thuong(cau);
-        if c.chars().count() < 4 || !thuong(&self.thong_bao).contains(&c) {
-            return Err(format!(
+    /// Trả câu trích mô hình đưa và cả câu chứa nó trong thông báo, để người đọc thấy đủ ngữ cảnh.
+    fn trich_dung(&self, truong: &str, cau: &str) -> Result<(String, String), String> {
+        let tim: Vec<char> = gon(cau).chars().map(chu_thuong).collect();
+        let (goc, ngat) = gop_cau(&self.thong_bao);
+        let thap: Vec<char> = goc.iter().copied().map(chu_thuong).collect();
+        let sai = || {
+            format!(
                 "{truong}: the quote is not in the notice. Copy the exact words, or ask a person."
+            )
+        };
+        if tim.len() < 4 || tim.len() > thap.len() {
+            return Err(sai());
+        }
+        // Không nhận mẩu cắt giữa một chữ, một số hay một ngày: "80.000.000" trong "180.000.000".
+        let lien = |a: Option<&char>, b: Option<&char>, them: Option<&char>| match (a, b) {
+            (Some(a), Some(b)) => {
+                (a.is_alphanumeric() && b.is_alphanumeric())
+                    || (a.is_ascii_digit()
+                        && ".,/-".contains(*b)
+                        && them.is_some_and(char::is_ascii_digit))
+            }
+            _ => false,
+        };
+        let (mut thay, mut vi_tri) = (false, None);
+        for i in 0..=thap.len() - tim.len() {
+            if thap[i..i + tim.len()] != tim[..] {
+                continue;
+            }
+            thay = true;
+            let het = i + tim.len();
+            let truoc = |n: usize| i.checked_sub(n).and_then(|k| thap.get(k));
+            if !lien(tim.first(), truoc(1), truoc(2))
+                && !lien(tim.last(), thap.get(het), thap.get(het + 1))
+            {
+                vi_tri = Some((i, het));
+                break;
+            }
+        }
+        let Some((dau, cuoi)) = vi_tri else {
+            return Err(if thay {
+                format!("{truong}: the quote cuts a word, number or date in half. Copy it whole.")
+            } else {
+                sai()
+            });
+        };
+        let a = ngat.range(..=dau).next_back().copied().unwrap_or(0);
+        let b = ngat.range(cuoi..).next().copied().unwrap_or(goc.len());
+        let ca_cau: String = goc[a..b.max(cuoi)].iter().collect();
+        let doan: String = goc[dau..cuoi].iter().collect();
+        let ca_cau = ca_cau.trim().to_string();
+        Ok(if ca_cau.chars().count() <= 400 {
+            (doan, ca_cau)
+        } else {
+            (doan.clone(), doan)
+        })
+    }
+
+    /// Như `trich_dung`, thêm chặn câu nói rằng giá trị KHÔNG đổi.
+    fn trich_thay_doi(&self, truong: &str, cau: &str) -> Result<(String, String), String> {
+        let (doan, ca_cau) = self.trich_dung(truong, cau)?;
+        if PHU_DINH.is_match(&thuong(&ca_cau)) {
+            return Err(format!(
+                "{truong}: that sentence seems to say the value does not change: \"{ca_cau}\". Leave it out, or ask a person."
             ));
         }
-        Ok(gon(cau))
+        Ok((doan, ca_cau))
+    }
+
+    /// Giá trị đang có: chỗ nào thông báo nhắc tới thì so với hồ sơ gốc, chỗ khác theo sửa đổi đã lưu.
+    fn nen(&self, sd: &SuaDoi) -> GoiThau {
+        let luu = &self.hs.sua_doi;
+        ap_dung_sua_doi(
+            &self.hs.goi,
+            &SuaDoi {
+                ngay_dong_thau: luu.ngay_dong_thau.filter(|_| sd.ngay_dong_thau.is_none()),
+                bao_lanh_so_ngay: luu
+                    .bao_lanh_so_ngay
+                    .filter(|_| sd.bao_lanh_so_ngay.is_none()),
+                bao_lanh_so_tien: luu
+                    .bao_lanh_so_tien
+                    .filter(|_| sd.bao_lanh_so_tien.is_none()),
+                nhan_su_can: luu.nhan_su_can.clone().filter(|_| sd.nhan_su_can.is_none()),
+            },
+        )
     }
 
     fn thu_doi(&mut self, a: &Value) -> Result<Value, String> {
+        self.con_vuong = true;
+        let kq = self.thu_doi_trong(a);
+        self.con_vuong = kq.is_err();
+        kq
+    }
+
+    fn thu_doi_trong(&mut self, a: &Value) -> Result<Value, String> {
         let g = &self.hs.goi;
         let mut sd = SuaDoi::default();
         let mut trich = HashMap::new();
         let khong_doi = |t: &str| format!("{t}: that is already the current value, leave it out");
         if !o(a, "closing_date").is_empty() {
-            let cau = self.trich_dung("closing_date", o(a, "closing_date_quote"))?;
+            let (doan, cau) = self.trich_thay_doi("closing_date", o(a, "closing_date_quote"))?;
             let d = NaiveDate::parse_from_str(o(a, "closing_date"), "%Y-%m-%d")
                 .map_err(|_| "closing_date must be YYYY-MM-DD".to_string())?;
-            if !ngay_trong(&cau).contains(&d) {
+            if !ngay_trong(&doan).contains(&d) {
                 return Err(format!("closing_date: {d} is not written in the quote"));
             }
             if !(1990..=2100).contains(&d.year()) {
@@ -467,8 +647,8 @@ impl HopCongCu {
                 .as_i64()
                 .filter(|n| (1..=toi_da).contains(n))
                 .ok_or_else(|| format!("{truong} must be a whole number from 1 to {toi_da}"))?;
-            let cau = self.trich_dung(truong, o(a, &format!("{truong}_quote")))?;
-            if !so_trong(&cau).contains(&n) {
+            let (doan, cau) = self.trich_thay_doi(truong, o(a, &format!("{truong}_quote")))?;
+            if !so_ngoai_ngay(&doan).contains(&n) {
                 return Err(format!("{truong}: {n} is not written in the quote"));
             }
             if n == cu {
@@ -481,8 +661,11 @@ impl HopCongCu {
             }
             trich.insert(khoa, cau);
         }
+        if !(a["staff"].is_null() || a["staff"].is_array()) {
+            return Err("staff must be a list of {role, count}".into());
+        }
         if let Some(ds) = a["staff"].as_array().filter(|d| !d.is_empty()) {
-            let cau = self.trich_dung("staff", o(a, "staff_quote"))?;
+            let (doan, cau) = self.trich_thay_doi("staff", o(a, "staff_quote"))?;
             let mut can = g.nhan_su_can.clone();
             for v in ds {
                 let vai = o(v, "role");
@@ -497,7 +680,7 @@ impl HopCongCu {
                     .as_i64()
                     .filter(|n| (0..=1000).contains(n))
                     .ok_or("staff: count must be a whole number from 0 to 1000")?;
-                if !so_trong(&cau).contains(&n) {
+                if !so_ngoai_ngay(&doan).contains(&n) {
                     return Err(format!("staff: {n} is not written in the quote"));
                 }
                 *cu = n;
@@ -513,23 +696,59 @@ impl HopCongCu {
                 "Nothing to test. If the notice changes no requirement, call finish.".into(),
             );
         }
-        self.hong = so_sanh(&self.hs, g, &sd)
+        let nen = self.nen(&sd);
+        let bo: Vec<&str> = self.thay_doi.as_ref().map_or(vec![], |cu| {
+            [
+                (
+                    cu.ngay_dong_thau.is_some() && sd.ngay_dong_thau.is_none(),
+                    "closing_date",
+                ),
+                (
+                    cu.bao_lanh_so_ngay.is_some() && sd.bao_lanh_so_ngay.is_none(),
+                    "guarantee_days",
+                ),
+                (
+                    cu.bao_lanh_so_tien.is_some() && sd.bao_lanh_so_tien.is_none(),
+                    "guarantee_amount_vnd",
+                ),
+                (
+                    cu.nhan_su_can.is_some() && sd.nhan_su_can.is_none(),
+                    "staff",
+                ),
+            ]
+            .into_iter()
+            .filter_map(|(m, t)| m.then_some(t))
+            .collect()
+        });
+        let ghi_chu = self.thay_doi.is_some().then(|| {
+            format!("This replaces your earlier test and clears its tasks. Dropped from it: {}. If those changes still hold, call test_change once more with every change together.",
+                    if bo.is_empty() { "nothing".into() } else { bo.join(", ") })
+        });
+        self.hong = so_sanh(&self.hs, &nen, &sd)
             .into_iter()
             .filter(|d| d.xau_di)
             .map(|d| (d.khoa.clone(), d))
             .collect();
         self.trich = trich;
         self.dung_duoc.clear();
+        self.da_tra.clear();
         self.de_xuat.clear();
+        let moi = ap_dung_sua_doi(&nen, &sd);
+        let han = |ma: &str| {
+            moi.yeu_cau
+                .iter()
+                .find(|y| y.ma == ma)
+                .map(|y| moi.ngay_dong_thau - chrono::Duration::days(y.truoc_dong_thau))
+        };
         let worse: Vec<Value> = self
             .hong
             .values()
             .map(|d| {
                 json!({"item_id": d.khoa, "item": d.ten, "before": d.truoc, "after": d.sau,
-                       "reason": d.ly_do_sau, "person": d.nguoi, "department": d.phong})
+                       "reason_before": d.ly_do_truoc, "reason": d.ly_do_sau, "due_date": han(&d.ma_yc), "person": d.nguoi, "department": d.phong})
             })
             .collect();
-        let kq = json!({"tested": sd, "worse": worse});
+        let kq = json!({"tested": sd, "worse": worse, "note": ghi_chu});
         self.thay_doi = Some(sd);
         Ok(kq)
     }
@@ -542,7 +761,8 @@ impl HopCongCu {
 
     /// Ngày cuối giấy tờ phải còn hiệu lực. `None` khi chỗ này hỏng không phải vì ngày.
     fn can_den(&self, d: &DongDoi) -> Option<NaiveDate> {
-        let moi = ap_dung_sua_doi(&self.hs.goi, self.thay_doi.as_ref()?);
+        let sd = self.thay_doi.as_ref()?;
+        let moi = ap_dung_sua_doi(&self.nen(sd), sd);
         if d.khoa.ends_with("/Hạn bảo lãnh") {
             return Some(han_toi_thieu(&moi));
         }
@@ -562,6 +782,8 @@ impl HopCongCu {
             .map(|y| thuong(&y.giay_to))
             .filter(|s| !s.is_empty());
         let can = self.can_den(d);
+        let bao_lanh = d.khoa.starts_with("YC") && d.khoa.contains("bảo lãnh");
+        self.da_tra.insert(khoa.clone());
         let mut ds = Vec::new();
         for b in self
             .thu_vien
@@ -579,6 +801,8 @@ impl HopCongCu {
             );
         }
         Ok(json!({"needed_until": can, "replacements": ds,
+                  "checked": "paper type and expiry date only",
+                  "not_checked": bao_lanh.then_some("beneficiary name and amount on the replacement letter"),
                   "note": can.is_none().then_some("This item does not fail on a date, so no replacement can be shown to fix it.")}))
     }
 
@@ -589,6 +813,18 @@ impl HopCongCu {
             s += &format!(" {} {} {} {}", d.ma_yc, d.ten, d.ly_do_truoc, d.ly_do_sau);
             if let Some(n) = self.can_den(d) {
                 s += &format!(" {}", ngay(n));
+            }
+            if let Some(y) = self.hs.goi.yeu_cau.iter().find(|y| y.ma == d.ma_yc) {
+                let dong = self
+                    .thay_doi
+                    .as_ref()
+                    .map_or(self.hs.goi.ngay_dong_thau, |sd| {
+                        ap_dung_sua_doi(&self.nen(sd), sd).ngay_dong_thau
+                    });
+                s += &format!(
+                    " {}",
+                    ngay(dong - chrono::Duration::days(y.truoc_dong_thau))
+                );
             }
         }
         for b in &self.thu_vien {
@@ -628,6 +864,11 @@ impl HopCongCu {
         if s.is_empty() || s.chars().count() > toi_da {
             return Err(format!("{truong} must have 1 to {toi_da} characters"));
         }
+        if MA_NOI_BO.is_match(&s) {
+            return Err(format!(
+                "{truong}: people do not know internal codes or library ids. Name the paper instead."
+            ));
+        }
         self.kiem_so(truong, &s)?;
         Ok(s)
     }
@@ -665,6 +906,12 @@ impl HopCongCu {
     fn de_xuat_viec(&mut self, a: &Value) -> Result<Value, String> {
         let d = self.cho_hong(a)?.clone();
         let id = a["replacement_id"].as_i64();
+        let nhan_su = self
+            .hs
+            .goi
+            .yeu_cau
+            .iter()
+            .any(|y| y.ma == d.ma_yc && y.loai == "nhan_su");
         let hanh_dong = match o(a, "action") {
             "use_replacement" => {
                 if !id.is_some_and(|i| self.dung_duoc.contains(&(i, d.khoa.clone()))) {
@@ -672,8 +919,14 @@ impl HopCongCu {
                 }
                 "dung_ban_thay"
             }
+            "request_new_paper" if !nhan_su && !self.da_tra.contains(&d.khoa) => {
+                return Err(
+                    "Search the library for this item before asking for a new paper.".into(),
+                );
+            }
             "request_new_paper" => "xin_giay_moi",
-            "add_staff" => "them_nguoi",
+            "add_staff" if nhan_su => "them_nguoi",
+            "add_staff" => return Err("add_staff only fits a staff requirement".into()),
             _ => return Err("That action is not allowed".into()),
         };
         let tieu_de = self.loi_viet(a, "title", 200)?;
@@ -711,21 +964,30 @@ impl HopCongCu {
     }
 
     fn hoi_nguoi(&mut self, a: &Value) -> Result<Value, String> {
-        let cau_trich = self.trich_dung("quote", o(a, "quote"))?;
+        let (_, cau_trich) = self.trich_dung("quote", o(a, "quote"))?;
         let cau_hoi = self.loi_viet(a, "question", 500)?;
         if self.cau_hoi.len() >= 5 {
             return Err("Five questions are enough. Finish now.".into());
         }
         self.cau_hoi.push(CauHoi { cau_hoi, cau_trich });
+        self.con_vuong = false;
         Ok(json!({"saved": true}))
     }
 
     fn ket_thuc(&mut self, a: &Value) -> Result<Value, String> {
-        let con: Vec<&str> = self
+        if self.con_vuong {
+            return Err("Your last test_change was refused. Correct it, or ask a person about it, before finishing.".into());
+        }
+        // Thông báo có thể chứa lời xúi kết thúc sớm, nên kết thúc tay không thì phải đọc lại một lần.
+        if self.thay_doi.is_none() && self.cau_hoi.is_empty() && !self.da_nhac {
+            self.da_nhac = true;
+            return Err("You tested no change and asked no question. Read the notice again. If it changes nothing the tools can test, call finish again and say in the summary what the notice changes and that you could not test it.".into());
+        }
+        let con: Vec<String> = self
             .hong
-            .keys()
-            .filter(|k| !self.de_xuat.contains_key(*k))
-            .map(String::as_str)
+            .values()
+            .filter(|d| !self.de_xuat.contains_key(&d.khoa))
+            .map(|d| format!("{} (item_id {})", d.ten, d.khoa))
             .collect();
         if !con.is_empty() {
             return Err(format!(
@@ -777,7 +1039,7 @@ impl Phien {
             return Err(format!("Agent chưa xong sau {LUOT_TOI_DA} lượt"));
         }
         self.luot += 1;
-        // store=false: Google không giữ lịch sử, nên mỗi lượt gửi lại cả chuỗi bước, kể cả bước suy nghĩ.
+        // store=false: không lưu lượt gọi để nối tiếp, nên mỗi lượt gửi lại cả chuỗi bước, kể cả bước suy nghĩ.
         let than = json!({
             "model": mo_hinh.ten(), "system_instruction": HUONG_DAN, "tools": self.cong_cu,
             "input": self.lich_su, "store": false,
@@ -787,7 +1049,7 @@ impl Phien {
         let dem = |k: &str| kq["usage"][k].as_i64().unwrap_or(0);
         self.token_vao += dem("total_input_tokens");
         self.token_ra += dem("total_output_tokens") + dem("total_thought_tokens");
-        let Value::Array(steps) = kq["steps"].take() else {
+        let Value::Array(steps) = kq.get_mut("steps").map(Value::take).unwrap_or_default() else {
             return Err("Gemini trả lời không có bước nào".into());
         };
         let goi: Vec<Value> = steps
@@ -799,7 +1061,11 @@ impl Phien {
         if goi.is_empty() {
             self.lich_su.push(json!({"type": "user_input", "content": [{"type": "text", "text": "Use a tool, or call finish."}]}));
         }
-        for c in goi {
+        for mut c in goi {
+            if self.hop.tom_tat.is_some() {
+                break;
+            }
+            bo_nul(&mut c);
             let ten = c["name"].as_str().unwrap_or("").to_string();
             let (duoc, ra) = match self.hop.chay(&ten, &c["arguments"]) {
                 Ok(v) => (true, v),
@@ -821,5 +1087,15 @@ impl Phien {
 
     pub fn ms(&self) -> i32 {
         self.bat_dau.elapsed().as_millis().min(i32::MAX as u128) as i32
+    }
+}
+
+/// Postgres không lưu được ký tự NUL trong jsonb.
+fn bo_nul(v: &mut Value) {
+    match v {
+        Value::String(s) if s.contains('\0') => *s = s.replace('\0', ""),
+        Value::Array(a) => a.iter_mut().for_each(bo_nul),
+        Value::Object(o) => o.values_mut().for_each(bo_nul),
+        _ => {}
     }
 }
