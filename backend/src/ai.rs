@@ -23,7 +23,16 @@ use crate::web::{AppState, Loi, kiem_xem, o_chu};
 const GIOI_HAN_MAC_DINH: i64 = 20;
 const SO_CHU_TOI_DA_PROMPT: usize = 280_000;
 
-fn gioi_han_ngay() -> i64 {
+/// `GEMINI_MODEL`, để trống thì dùng mô hình mặc định.
+pub fn ten_mo_hinh() -> String {
+    std::env::var("GEMINI_MODEL")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| crate::agent_ai::MO_HINH_MAC_DINH.into())
+}
+
+pub(crate) fn gioi_han_ngay() -> i64 {
     std::env::var("BIDPROOF_AI_GIOI_HAN_NGAY")
         .ok()
         .and_then(|s| s.trim().parse::<i64>().ok())
@@ -244,10 +253,7 @@ struct PhanHoiAi {
 async fn goi_gemini(
     trang_chu: &[String],
 ) -> Result<(String, i32, PhanHoiAi), (String, i32, String)> {
-    let mo_hinh = std::env::var("GEMINI_MODEL")
-        .unwrap_or_else(|_| "gemini-2.5-flash".into())
-        .trim()
-        .to_string();
+    let mo_hinh = ten_mo_hinh();
     let key = match std::env::var("GEMINI_API_KEY") {
         Ok(k) if !k.trim().is_empty() => k.trim().to_string(),
         _ => return Err((mo_hinh, 0, "Chưa đặt biến môi trường GEMINI_API_KEY".into())),
@@ -281,6 +287,7 @@ async fn goi_gemini(
         }
     });
     let bat_dau = Instant::now();
+    crate::thu_thap::nguon::bat_ma_hoa();
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(120))
         .build()
@@ -359,7 +366,7 @@ async fn goi_gemini(
     ))
 }
 
-async fn da_goi_hom_nay(pool: &PgPool, nguoi_dung_id: i64) -> Result<i64, Loi> {
+pub(crate) async fn da_goi_hom_nay(pool: &PgPool, nguoi_dung_id: i64) -> Result<i64, Loi> {
     let n: i64 = sqlx::query_scalar(
         "select count(*) from ai_lan_goi where nguoi_dung_id = $1 and tao_luc >= current_date",
     )
@@ -406,9 +413,7 @@ pub async fn trang_thai_ai() -> Json<serde_json::Value> {
         CheDoAi::Vnpt => false,
     };
     let mo_hinh = match che_do {
-        CheDoAi::Gemini => {
-            std::env::var("GEMINI_MODEL").unwrap_or_else(|_| "gemini-2.5-flash".into())
-        }
+        CheDoAi::Gemini => ten_mo_hinh(),
         CheDoAi::Vnpt => "chua-noi".into(),
         CheDoAi::Tat => String::new(),
     };

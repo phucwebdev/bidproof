@@ -35,7 +35,7 @@ with sync_playwright() as p:
         "Bổ sung nhân sự chủ chốt."
     )
     page.get_by_role("button", name="Run agent" if LANGUAGE == "en" else "Chạy agent").click()
-    page.get_by_text("Pending review" if LANGUAGE == "en" else "Chờ nhận").first.wait_for()
+    page.get_by_text("Pending review" if LANGUAGE == "en" else "Chờ nhận").first.wait_for(timeout=180_000)
     page.screenshot(path=str(OUT / "agent-screen.png"), full_page=True)
     page.wait_for_timeout(16_000)
     video = page.video

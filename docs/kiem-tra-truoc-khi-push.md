@@ -15,7 +15,7 @@ Ngày rà soát: 29/12/2026.
 ## Còn cần tài khoản hoặc dữ liệu bên ngoài
 
 - Nối VNPT SmartReader/SmartBot thật.
-- Đặt `GEMINI_API_KEY` và chạy đánh giá trên 10 hồ sơ thật đã gán nhãn.
+- Đặt `GEMINI_API_KEY` trên Render (agent đã đo trên 20 thông báo tự soạn, xem `docs/agent-demo.md`), và chạy đánh giá trên 10 hồ sơ thật đã gán nhãn.
 - Nạp dữ liệu mẫu lên database của trang thật và chuyển Render sang gói luôn chạy.
 
 ## Còn thiếu trước khi nhận hồ sơ khách

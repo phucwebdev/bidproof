@@ -5,13 +5,11 @@ import { ghi, type KetQuaGhi } from "@/lib/api"
 
 export interface ChayAgentInput {
   thong_bao: string
-  nha_cung_cap?: string
-  mo_hinh?: string
   ngon_ngu?: string
 }
 
-export async function chayAgent(ma: string, input: ChayAgentInput): Promise<KetQuaGhi<{ lan_chay_id: number; so_de_xuat: number; ngay_moi: string | null }>> {
-  const kq = await ghi<{ lan_chay_id: number; so_de_xuat: number; ngay_moi: string | null }>(`/api/goi/${encodeURIComponent(ma)}/agent`, "POST", input)
+export async function chayAgent(ma: string, input: ChayAgentInput): Promise<KetQuaGhi<{ lan_chay_id: number; trang_thai: string }>> {
+  const kq = await ghi<{ lan_chay_id: number; trang_thai: string }>(`/api/goi/${encodeURIComponent(ma)}/agent`, "POST", input)
   if (kq.loi === null) revalidatePath("/thay-doi")
   return kq
 }

@@ -1,0 +1,17 @@
+TRUNG TÂM LƯU TRỮ MẪU
+THÔNG BÁO SỬA ĐỔI HỒ SƠ MỜI THẦU
+Gói thầu: Số hóa tài liệu lưu trữ giai đoạn 2 (MAU-2027-014)
+
+BẢNG TỔNG HỢP NỘI DUNG SỬA ĐỔI
+
+STT | Nội dung                              | Theo HSMT đã phát hành | Sau sửa đổi
+----+---------------------------------------+------------------------+-----------------
+1   | Thời điểm đóng thầu                   | 09:00, 19-01-2027      | 09:00, 02-02-2027
+2   | Giá trị bảo đảm dự thầu (đồng)        | 150.000.000            | 150.000.000
+3   | Hiệu lực bảo đảm dự thầu (ngày)       | 120                    | 120
+4   | Nhân sự vị trí Biên mục (người)       | 6                      | 8
+5   | Nhân sự vị trí Quét (người)           | 6                      | 6
+6   | Nhân sự vị trí Kiểm tra (người)       | 4                      | 4
+
+Ghi chú: dòng có hai cột giống nhau là nội dung không thay đổi, liệt kê để nhà thầu tiện đối chiếu.
+(Văn bản mẫu do đội tự soạn, không phải thông báo thật, không liên quan tổ chức nào.)

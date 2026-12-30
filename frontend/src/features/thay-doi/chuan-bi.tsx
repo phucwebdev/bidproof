@@ -18,7 +18,7 @@ export function ChuanBi({ ds, tong, yen }: { ds: KetQuaSoi["chuan_bi"]; tong: nu
           </InfoTip>
         </CardTitle>
         <CardAction className="so flex items-center gap-3 text-[13px] text-muted-foreground">
-          Làm hết: đỡ {yen}/{tong}
+          {`Làm hết: đỡ ${yen}/${tong}`}
           <Link href="/thu-vien" className="text-primary outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
             Thư viện
           </Link>

@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/ngon-ngu"
 // Compatibility translations for legacy screens that still render Vietnamese
 // literals. New UI should use the typed dictionary in `lib/ngon-ngu` directly.
 const PAIRS: Record<string, string> = {
+  "Chỗ đổi": "Item", "Trước": "Before", "Sau": "After", "Thử": "Test", "Thư viện": "Library",
   "Hồ sơ": "Tender documents", "Hồ sơ mời thầu": "Tender document", "Soi hồ sơ": "Review",
   "Gói thầu": "Tender", "Yêu cầu": "Requirements", "Nhân sự": "People", "Việc": "Tasks",
   "Thay đổi": "Amendment", "Quy trình": "Process", "Tìm hiểu": "Research", "Tin thầu": "Tender news",
@@ -119,6 +120,8 @@ function translateText(value: string, locale: Locale) {
   if (exact) return value.replace(trimmed, exact)
   const day = trimmed.match(/^(\d+) ngày$/)
   if (day) return value.replace(trimmed, `${day[1]} ${locale === "en" ? "days" : "ngày"}`)
+  const lam = locale === "en" ? trimmed.match(/^Làm hết: đỡ (\d+)\/(\d+)$/) : trimmed.match(/^All done: covers (\d+)\/(\d+)$/)
+  if (lam) return value.replace(trimmed, `${locale === "en" ? "All done: covers" : "Làm hết: đỡ"} ${lam[1]}/${lam[2]}`)
   const page = trimmed.match(/^Trang (\d+)$/)
   if (page) return value.replace(trimmed, `${locale === "en" ? "Page" : "Trang"} ${page[1]}`)
   const remaining = locale === "en" ? trimmed.match(/^còn (\d+) ngày$/) : trimmed.match(/^in (\d+) days$/)
