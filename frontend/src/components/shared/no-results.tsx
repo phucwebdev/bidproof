@@ -10,7 +10,7 @@ export function NoResults({ what, onReset }: { what: string; onReset?: () => voi
         <EmptyMedia variant="icon">
           <SearchXIcon />
         </EmptyMedia>
-        <EmptyTitle>Không có {what} nào khớp</EmptyTitle>
+        <EmptyTitle>{`Không có ${what} nào khớp`}</EmptyTitle>
       </EmptyHeader>
       {onReset && (
         <EmptyContent>

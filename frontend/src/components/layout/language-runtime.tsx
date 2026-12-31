@@ -1,11 +1,19 @@
 "use client"
 
 import * as React from "react"
+import { CHU_EN, LUAT_EN } from "@/lib/dich-en"
 import type { Locale } from "@/lib/ngon-ngu"
 
 // Compatibility translations for legacy screens that still render Vietnamese
 // literals. New UI should use the typed dictionary in `lib/ngon-ngu` directly.
 const PAIRS: Record<string, string> = {
+  "ngày": "days", "việc": "tasks", "· đã đóng": "· closed", "Thêm bản": "Add document", "Lấy ra dùng": "Use this one", "mục đạt": "checks passed", "đã duyệt": "approved", "Máy đang đọc tệp": "Reading the file",
+  "· trang": "· page", "· hạn": "· due", "· hết hạn": "· expires", "Lần": "Version", "trang": "pages", "Trả lời": "Answer", "Bằng chữ": "In words", "Hiệu lực": "Effective",
+  "PDF, DOCX, tối đa 20 MB": "PDF, DOCX, up to 20 MB", "· tr.": "· p.", "yêu cầu chưa đạt": "requirements not met", "Chốt bảng yêu cầu": "Lock requirements", "Dự thầu": "Bid",
+  "Trả lại bảng yêu cầu": "Return requirements", "Mở lại bảng yêu cầu": "Reopen requirements", "Gửi rà soát chéo": "Send for cross-review", "Dừng dự thầu": "Stop bidding",
+  "Trả lại để sửa": "Return for changes", "Duyệt hồ sơ": "Approve the bid", "Ghi nhận đã nộp": "Record submission",
+  "Không chỗ nào đổi": "Nothing changes", "Chưa có bản dự phòng nào": "No replacement documents yet", "Tìm bản dự phòng": "Search replacement documents", "Gom theo": "Group by", "sai": "wrong",
+  "· quá hạn": "· overdue",
   "Chỗ đổi": "Item", "Trước": "Before", "Sau": "After", "Thử": "Test", "Thư viện": "Library",
   "Hồ sơ": "Tender documents", "Hồ sơ mời thầu": "Tender document", "Soi hồ sơ": "Review",
   "Gói thầu": "Tender", "Yêu cầu": "Requirements", "Nhân sự": "People", "Việc": "Tasks",
@@ -54,9 +62,9 @@ const PAIRS: Record<string, string> = {
   "Ngày hết hạn, nếu có": "Expiry date, if available", "Cần xong trước": "Due before", "Tôi tự lo": "I will handle it", "Tất cả": "All",
   "Bản hồ sơ mời thầu": "Tender document version", "Sửa đổi số 1": "Amendment 1", "Khôi phục về bản gốc": "Restore original",
   "Nội dung yêu cầu": "Requirement text", "Giấy tờ cần có": "Required document", "Giấy tờ phải còn hạn khi đóng thầu": "Document must be valid at tender close",
-  "Giấy tờ, người đọc xác nhận": "Document, reviewer confirmation", "Hạn": "Deadline", "Hạn nộp": "Submission deadline", "Nghi vấn": "Concern",
-  "Nghi vấn còn lại": "Remaining concerns", "Chưa soi": "Not reviewed", "Không còn": "None remaining", "Kiểm số": "Verify number",
-  "Sửa số": "Edit number", "Đã kiểm": "Verified", "Chưa kiểm": "Not verified", "Kiểm số trên thư": "Verify number on letter",
+  "Giấy tờ, người đọc xác nhận": "Document, reviewer confirmation", "Hạn": "Deadline", "Hạn nộp": "Submission deadline", "Nghi vấn": "Concerns",
+  "Nghi vấn còn lại": "Remaining concerns", "Chưa soi": "Not reviewed", "Không còn": "None remaining", "Kiểm số": "Check values",
+  "Sửa số": "Edit values", "Đã kiểm": "Verified", "Chưa kiểm": "Not verified", "Kiểm số trên thư": "Check the letter's values",
   "Kiểm hạn giấy tờ": "Verify document expiry", "Không thời hạn": "No expiry", "Hỏi": "Ask", "Câu hỏi": "Questions", "Câu hỏi chung": "General questions",
   "Trạng thái câu hỏi": "Question status", "Chưa hỏi": "Not asked", "Đã hỏi": "Asked", "Đã rõ": "Clear", "Cần hỏi": "Need to ask",
   "Mỗi người chỉ tính cho một vai trò; chứng chỉ phải còn hạn đến ngày đóng thầu.": "Each person counts for one role; certificates must be valid through tender close.",
@@ -86,7 +94,7 @@ const PAIRS: Record<string, string> = {
   "Bên trúng": "Winner", "Cùng bên": "Same entity", "Cùng bên mời thầu": "Same procuring entity", "Cùng loại việc": "Same work type", "Cùng tỉnh": "Same province", "Gói lớn nhất": "Largest tender", "Trúng gần nhất": "Most recent win", "Nhà thầu từng trúng": "Past winning bidder", "Từng trúng": "Won before",
   "Tin thầu mới nhất": "Latest tender news", "Báo chí": "Press", "Báo giá": "Quotation", "Mã trên mạng đấu thầu": "National bidding code", "Nguồn công khai": "Public source", "14 ngày qua": "Last 14 days", "Số tin": "News count", "Tổng tin": "Total news", "Mới": "New", "Trực tiếp": "Live", "Đang kết nối": "Connecting", "Đang kết nối lại": "Reconnecting",
   "Công nghệ thông tin": "Information technology", "Giao thông": "Transport", "Giáo dục": "Education", "Y tế": "Healthcare", "Hàng hóa khác": "Other goods", "Hạ tầng đô thị": "Urban infrastructure", "Xây dựng khác": "Other construction", "Tư vấn và dịch vụ": "Consulting and services", "Thủy lợi và môi trường": "Water resources and environment", "Số hóa và lưu trữ": "Digitization and archiving",
-  "Thử trước": "Test first", "Tình huống": "Scenario", "Tình trạng": "Condition", "Làm được": "Can do", "Phải hỏi": "Must ask", "Cần bù": "Needs coverage", "Còn lại": "Remaining", "Còn nghi vấn": "Still in question", "Còn ô chưa chọn": "Unselected fields remain",
+  "Thử trước": "Test first", "Tình huống": "Scenario", "Tình trạng": "Condition", "Làm được": "Can do", "Phải hỏi": "Must ask", "Cần bù": "Needs coverage", "Còn lại": "Remaining", "Còn nghi vấn": "Open concerns", "Còn ô chưa chọn": "Unselected fields remain",
   "Hạng mục": "Line item", "Hạng mục thuê và đơn giá đã gồm thuế": "Rented item and unit price including tax", "Hạng mục đối tác làm": "Partner work item", "Phương án": "Plan", "Phương án thay": "Replacement plan", "Đối tác": "Partner", "Thanh toán": "Payment", "Tạm ứng": "Advance", "Hỏi thanh toán": "Ask about payment", "Giải quyết kiến nghị": "Handle clarification", "Khảo sát hiện trường": "Site survey",
   "Lấy từ đâu": "Source", "Vì sao": "Why", "Chỗ bị ảnh hưởng": "Affected area", "Nên chuẩn bị sẵn": "Prepare in advance", "Nặng thêm khi": "Worsens when", "Hỏng khi": "Breaks when", "Lùi thêm được": "Can be postponed by", "Phần trăm dự phòng": "Contingency percentage", "Mức giữa": "Middle range", "Mức": "Level",
   "Báo giá đến": "Quotation to", "Báo giá đến ngày": "Quotation through", "Chứng chỉ đến": "Certificate through", "Thời hạn": "Validity", "Thời gian": "Time", "Số ngày bảo lãnh": "Guarantee days", "Số tiền bảo lãnh": "Guarantee amount", "Tên bên thụ hưởng": "Beneficiary name", "Thiếu họ tên": "Full name missing", "Chưa có chứng chỉ": "No certificate", "Chưa có số": "No number",
@@ -105,93 +113,95 @@ const PAIRS: Record<string, string> = {
   "Đối tác phù hợp": "Suitable partners", "Đồng/trang": "VND/page", "Gói đang làm": "Active tender", "Đối tác nhận": "Partner share", "Đối tác nhận bao nhiêu phần trăm hợp đồng": "What percentage of the contract does the partner receive?",
   "Lịch": "Calendar", "Thị trường": "Market", "Các màn hình chính": "Main screens", "Xếp vào": "Assign to", "người": "people", "Dự phòng": "Backup", "Bảng dự trù": "Budget table", "Đúng tên trong kho": "Exact name in library", "Tư cách, Tài chính, Kỹ thuật": "Eligibility, Financial, Technical", "Xong trước đóng thầu (ngày)": "Complete before tender close (date)", "Đang ghi": "Saving",
   "Đơn giá mỗi trang": "Unit price per page", "Gói trước": "Previous tender", "Giảm": "Discount", "Tính": "Calculate", "Còn": "Remaining", "Nộp hồ sơ": "Submit bid", "mốc": "milestones", "Tên, mã, bên mời thầu": "Name, code, procuring entity", "Đã đóng": "Closed", "Từng trúng ở bên này": "Won at this entity", "Cùng việc": "Same work", "Gói đã trúng": "Won tenders", "Đã bỏ dấu": "Unmarked",
-  "Nhập tay, chưa xác nhận": "Entered manually, unconfirmed", "Đã thêm vào kho": "Added to library", "Của ai": "Whose", "Ghi chú": "Notes", "Hết hạn trước ngày đóng thầu": "Expires before tender close", "Đã xem và xác nhận": "Viewed and confirmed", "Chờ tôi": "Waiting for me", "Của tôi": "Mine", "Nộp": "Submit", "Xử lý": "Process", "Đang trượt": "Currently failing", "Đổi là hỏng": "Changing it breaks the check", "Tệp": "File", "Nộp bản khác": "Submit another version", "Nộp tệp": "Submit file", "Đủ cam kết": "Commitment met", "Có ủy quyền": "Authorized", "Số máy đọc được": "Readable number", "So từng ô với bản gốc. Không đọc được thì để trống.": "Compare each field with the original. Leave blank if unreadable.", "Đã thay, máy đang soi lại": "Replaced; the system is reviewing again",
+  "Nhập tay, chưa xác nhận": "Entered manually, unconfirmed", "Đã thêm vào kho": "Added to library", "Của ai": "Whose", "Ghi chú": "Notes", "Hết hạn trước ngày đóng thầu": "Expires before tender close", "Đã xem và xác nhận": "Viewed and confirmed", "Chờ tôi": "Waiting for me", "Của tôi": "Mine", "Nộp": "Submit", "Xử lý": "Process", "Đang trượt": "Failing now", "Đổi là hỏng": "Fails if the tender changes", "Tệp": "File", "Nộp bản khác": "Submit another version", "Nộp tệp": "Submit file", "Đủ cam kết": "Commitments", "Có ủy quyền": "Authorized", "Số máy đọc được": "Values read from the file", "So từng ô với bản gốc. Không đọc được thì để trống.": "Compare each field with the original. Leave blank if unreadable.", "Đã thay, máy đang soi lại": "Replaced; the system is reviewing again",
   "Liên hệ": "Contact", "Liên hệ để làm gì": "What is this contact for?", "Điện thoại cơ quan": "Office phone", "Địa chỉ": "Address", "Giấy có hạn": "Time-limited document", "Đã chép câu hỏi": "Question copied", "Không chép được": "Could not copy", "Tìm chỗ bị khoanh": "Find highlighted issue", "Đấu thầu": "Procurement", "Kế toán": "Accounting", "Kỹ thuật": "Technical", "Hành chính": "Administration", "Nhóm hồ sơ": "Document group", "Mở bảo lãnh": "Open guarantee", "Mở nhân sự": "Open people",
   "Đã đọc": "Read", "Tệp vượt quá 20 MB": "File exceeds 20 MB", "Đã tải lên hồ sơ mời thầu": "Tender document uploaded", "Đã đưa tệp vào hàng chờ đọc lại": "File queued for re-reading", "Đang trích...": "Extracting...", "Chưa có dòng nháp nào trong mục này. Tải hồ sơ mời thầu ở trang Yêu cầu rồi bấm “Lập bảng nháp”.": "No draft rows in this section. Upload a tender document on Requirements, then click “Draft table”.",
   "Đã thêm bản, chưa gửi được tệp": "Backup added, but the file could not be sent", "Thay cho giấy tờ": "Replaces document", "bản dự phòng": "backup document", "chưa có": "not available", "chưa rõ": "unclear", "chỗ": "issues", "chưa đọc được số tiền": "amount could not be read",
   "Bấm số trang để mở đúng trang trong hồ sơ mời thầu gốc.": "Click a page number to open that page in the original tender document.", "Gửi đề nghị làm rõ ít nhất 3 ngày làm việc trước ngày đóng thầu. Chưa trừ ngày nghỉ lễ.": "Send clarification requests at least 3 working days before tender close. Public holidays are not excluded.",
   "Dự trù": "Budget", "Còn lại theo mức giá": "Remaining by price", "Gói cùng loại việc, cùng hình thức, giá từ một nửa đến gấp đôi. Ít hơn 10 gói thì nới dần. Chỉ định thầu không trộn với đấu thầu có cạnh tranh.": "Tenders with the same work type and method, priced from half to double. The range expands below 10 tenders. Direct appointments are not mixed with competitive bids.", "Gói đem tính": "Tender being calculated", "Giảm mức giữa": "Middle discount", "Tám trong mười gói nằm trong khoảng này. Dưới 5 gói thì không nói khoảng.": "Eight out of ten tenders fall in this range. Do not show a range below five tenders.", "Dữ liệu đến": "Data through", "Đầu mối": "Contact point", "Gói đã mời": "Invited tenders", "Mọi lĩnh vực có trong dữ liệu.": "All industries present in the data.", "Tổng giá trúng": "Total winning value", "Đã hủy": "Cancelled",
 }
-const REVERSE = Object.fromEntries(Object.entries(PAIRS).map(([vi, en]) => [en, vi])) as Record<string, string>
 
-function translateText(value: string, locale: Locale) {
-  const trimmed = value.trim()
-  const exact = (locale === "en" ? PAIRS : REVERSE)[trimmed]
-  if (exact) return value.replace(trimmed, exact)
-  const day = trimmed.match(/^(\d+) ngày$/)
-  if (day) return value.replace(trimmed, `${day[1]} ${locale === "en" ? "days" : "ngày"}`)
-  const lam = locale === "en" ? trimmed.match(/^Làm hết: đỡ (\d+)\/(\d+)$/) : trimmed.match(/^All done: covers (\d+)\/(\d+)$/)
-  if (lam) return value.replace(trimmed, `${locale === "en" ? "All done: covers" : "Làm hết: đỡ"} ${lam[1]}/${lam[2]}`)
-  const page = trimmed.match(/^Trang (\d+)$/)
-  if (page) return value.replace(trimmed, `${locale === "en" ? "Page" : "Trang"} ${page[1]}`)
-  const remaining = locale === "en" ? trimmed.match(/^còn (\d+) ngày$/) : trimmed.match(/^in (\d+) days$/)
-  if (remaining) return value.replace(trimmed, `${locale === "en" ? "in" : "còn"} ${remaining[1]} ${locale === "en" ? "days" : "ngày"}`)
-  const step = locale === "en" ? trimmed.match(/^Bước (\d+)$/) : trimmed.match(/^Step (\d+)$/)
-  if (step) return value.replace(trimmed, `${locale === "en" ? "Step" : "Bước"} ${step[1]}`)
-  const pageTitle = locale === "en" ? trimmed.match(/^Trang gốc (\d+)$/) : trimmed.match(/^Original page (\d+)$/)
-  if (pageTitle) return value.replace(trimmed, `${locale === "en" ? "Original page" : "Trang gốc"} ${pageTitle[1]}`)
-  const accepted = locale === "en" ? trimmed.match(/^Đã nhận (.+)$/) : trimmed.match(/^Accepted (.+)$/)
-  if (accepted) return value.replace(trimmed, `${locale === "en" ? "Accepted" : "Đã nhận"} ${accepted[1]}`)
-  const document = locale === "en" ? trimmed.match(/^Giấy tờ: (.+)$/) : trimmed.match(/^Document: (.+)$/)
-  if (document) return value.replace(trimmed, `${locale === "en" ? "Document" : "Giấy tờ"}: ${document[1]}`)
-  const replace = locale === "en" ? trimmed.match(/^Thay cho (.+)$/) : trimmed.match(/^Replaces (.+)$/)
-  if (replace) return value.replace(trimmed, `${locale === "en" ? "Replaces" : "Thay cho"} ${replace[1]}`)
-  const selectedPage = locale === "en" ? trimmed.match(/^Chọn dòng trang (\d+)$/) : trimmed.match(/^Select row on page (\d+)$/)
-  if (selectedPage) return value.replace(trimmed, `${locale === "en" ? "Select row on page" : "Chọn dòng trang"} ${selectedPage[1]}`)
-  const pageData = locale === "en" ? trimmed.match(/^Không có dữ liệu cho trang (\d+)\.$/) : trimmed.match(/^No data for page (\d+)\.$/)
-  if (pageData) return value.replace(trimmed, `${locale === "en" ? "No data for page" : "Không có dữ liệu cho trang"} ${pageData[1]}.`)
-  const readingPage = locale === "en" ? trimmed.match(/^Đang đọc trang (\d+)\.\.\.$/) : trimmed.match(/^Reading page (\d+)\.\.\.$/)
-  if (readingPage) return value.replace(trimmed, `${locale === "en" ? "Reading page" : "Đang đọc trang"} ${readingPage[1]}...`)
-  const bulletDays = locale === "en" ? trimmed.match(/^· (\d+) ngày$/) : trimmed.match(/^· (\d+) days$/)
-  if (bulletDays) return value.replace(trimmed, `· ${bulletDays[1]} ${locale === "en" ? "days" : "ngày"}`)
-  if (locale === "en" && trimmed === "· đã đóng") return value.replace(trimmed, "· closed")
-  if (locale === "vi" && trimmed === "· closed") return value.replace(trimmed, "· đã đóng")
-  const extracted = locale === "en" ? trimmed.match(/^Đã trích (\d+) dòng/) : trimmed.match(/^Extracted (\d+) rows/)
-  if (extracted) return value.replace(locale === "en" ? /^Đã trích/ : /^Extracted/, locale === "en" ? "Extracted" : "Đã trích").replace(locale === "en" ? / dòng/ : / rows/, locale === "en" ? " rows" : " dòng")
-  const showing = locale === "en" ? trimmed.match(/^Đang hiện (\d+) trên (\d+)$/) : trimmed.match(/^Showing (\d+) of (\d+)$/)
-  if (showing) return value.replace(trimmed, `${locale === "en" ? "Showing" : "Đang hiện"} ${showing[1]} ${locale === "en" ? "of" : "trên"} ${showing[2]}`)
-  return value
+/** Mẫu câu ngắn có số hoặc tên đi kèm trên giao diện. */
+const RULES: typeof LUAT_EN = [
+  [/^(·? ?)(\d+) ngày$/, (m) => `${m[1]}${m[2]} days`],
+  [/^còn (\d+) ngày$/, (m) => `in ${m[1]} days`],
+  [/^Làm hết: đỡ (\d+\/\d+)$/, (m) => `All done: covers ${m[1]}`],
+  [/^Trang (\d+)$/, (m) => `Page ${m[1]}`],
+  [/^Trang gốc (\d+)$/, (m) => `Original page ${m[1]}`],
+  [/^Bước (\d+)$/, (m) => `Step ${m[1]}`],
+  [/^Đã nhận (.+)$/, (m) => `Accepted ${m[1]}`],
+  [/^Giấy tờ: (.+)$/, (m, d) => `Document: ${d(m[1])}`],
+  [/^Thay cho (.+)$/, (m, d) => `Replaces ${d(m[1])}`],
+  [/^Chọn dòng trang (\d+)$/, (m) => `Select row on page ${m[1]}`],
+  [/^Không có dữ liệu cho trang (\d+)\.$/, (m) => `No data for page ${m[1]}.`],
+  [/^Đang đọc trang (\d+)\.\.\.$/, (m) => `Reading page ${m[1]}...`],
+  [/^Đã trích (\d+) dòng(.*)$/, (m) => `Extracted ${m[1]} rows${m[2]}`],
+  [/^Đang hiện (\d+) trên (\d+)$/, (m) => `Showing ${m[1]} of ${m[2]}`],
+  ...LUAT_EN,
+]
+
+/** Dịch một đoạn chữ sang tiếng Anh. Không có trong bảng và không khớp mẫu nào thì giữ nguyên. */
+function toEnglish(text: string): string {
+  const exact = PAIRS[text] ?? CHU_EN[text]
+  if (exact) return exact
+  for (const [mau, viet] of RULES) {
+    const m = text.match(mau)
+    if (m) return viet(m, toEnglish)
+  }
+  return text
 }
+
+/** Chữ gốc và chữ đã dịch của từng chỗ, để đổi về tiếng Việt mà không phải đoán ngược. */
+type Goc = { vi: string; en: string }
+const nodeGoc = new WeakMap<Text, Goc>()
+const attrGoc = new WeakMap<Element, Record<string, Goc>>()
+
+function doi(current: string, goc: Goc | undefined, locale: Locale): { next: string; goc?: Goc } {
+  if (locale === "vi") return { next: goc && goc.en === current ? goc.vi : current }
+  if (goc && goc.en === current) return { next: current, goc }
+  const text = current.trim()
+  const en = text && toEnglish(text)
+  if (!en || en === text) return { next: current }
+  const next = current.replace(text, () => en)
+  return { next, goc: { vi: current, en: next } }
+}
+
+const ATTRS = ["placeholder", "title", "aria-label"] as const
 
 function translate(root: HTMLElement, locale: Locale) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
   const nodes: Text[] = []
   while (walker.nextNode()) {
     const node = walker.currentNode as Text
-    if (node.parentElement && !["SCRIPT", "STYLE", "NOSCRIPT"].includes(node.parentElement.tagName)) nodes.push(node)
+    if (node.parentElement && !["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA"].includes(node.parentElement.tagName)) nodes.push(node)
   }
   for (const node of nodes) {
     const current = node.nodeValue ?? ""
-    const next = translateText(current, locale)
+    const { next, goc } = doi(current, nodeGoc.get(node), locale)
+    if (goc) nodeGoc.set(node, goc)
     if (next !== current) node.nodeValue = next
   }
   for (const element of root.querySelectorAll<HTMLElement>("[placeholder], [title], [aria-label]")) {
-    for (const attr of ["placeholder", "title", "aria-label"] as const) {
+    const luu = attrGoc.get(element) ?? {}
+    for (const attr of ATTRS) {
       const value = element.getAttribute(attr)
-      if (value) {
-        const next = translateText(value, locale)
-        if (next !== value) element.setAttribute(attr, next)
-      }
+      if (!value) continue
+      const { next, goc } = doi(value, luu[attr], locale)
+      if (goc) luu[attr] = goc
+      if (next !== value) element.setAttribute(attr, next)
     }
+    attrGoc.set(element, luu)
   }
 }
 
+/** Dịch cả `body`, vì hộp thoại, ngăn chi tiết, danh sách chọn và thông báo được vẽ ngoài cây của trang. */
 export function LanguageRuntime({ locale, children }: { locale: Locale; children: React.ReactNode }) {
-  const root = React.useRef<HTMLDivElement>(null)
-  const translating = React.useRef(false)
   React.useEffect(() => {
-    const element = root.current
-    if (!element) return
-    const apply = () => {
-      if (translating.current) return
-      translating.current = true
-      translate(element, locale)
-      translating.current = false
-    }
+    const apply = () => translate(document.body, locale)
     apply()
     const observer = new MutationObserver(apply)
-    observer.observe(element, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label"] })
+    observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS] })
     return () => observer.disconnect()
   }, [locale])
-  return <div ref={root} className="contents" data-locale={locale}>{children}</div>
+  return children
 }
